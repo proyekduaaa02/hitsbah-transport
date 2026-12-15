@@ -4,7 +4,14 @@
 @section('content')
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     @include('user.partials.subnav')
-    <h1 class="text-2xl font-bold text-ink-900">Riwayat Pemasangan</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 class="text-2xl font-bold text-ink-900">Pemasangan Saya</h1><p class="text-sm text-ink-500">Pemasangan dilakukan di tempat: {{ $site['alamat'] }}</p></div>
+        <a href="{{ route('user.services.booking') }}" class="btn btn-primary"><x-icon name="plus" size="h-4 w-4" /> Booking Baru</a>
+    </div>
+    <div style="display:inline-flex;gap:6px;margin-top:18px;padding:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+        <a href="{{ route('user.services.index') }}" style="padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none;color:#475569;">Jadwal Aktif</a>
+        <a href="{{ route('user.services.history') }}" style="padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none;background:#dc2626;color:#ffffff;">Riwayat Selesai</a>
+    </div>
     @if ($bookings->isEmpty())
         <div class="card mt-6"><x-empty-state icon="clock" title="Belum ada riwayat pemasangan" text="Pemasangan yang sudah selesai atau dibatalkan akan tampil di sini." /></div>
     @else

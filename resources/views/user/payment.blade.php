@@ -2,18 +2,26 @@
 @section('title', 'Pembayaran '.$order->kode)
 
 @section('content')
+<style>
+    .fintar-info-box{padding:18px;border-radius:16px;background:linear-gradient(135deg,#fff5f5 0%,#ffffff 100%);border:1.5px solid #fecaca}
+    .fintar-info-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .fintar-info-badge{padding:3px 10px;border-radius:999px;background:#dc2626;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.04em}
+    .fintar-info-title{font-size:14px;font-weight:800;color:#0f172a}
+    .fintar-info-desc{font-size:13px;line-height:1.55;color:#475569}
+</style>
+
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
     <x-checkout-steps :current="3" />
     <x-breadcrumb :items="['Pesanan' => route('user.orders.index'), $order->kode => route('user.orders.show', $order->id_order), 'Pembayaran' => null]" />
     <h1 class="text-2xl font-bold text-ink-900">Pembayaran Pesanan {{ $order->kode }}</h1>
 
     @if ($order->pembayaran?->status === 'ditolak')
-        <x-alert type="error" class="mt-4"><strong>Pembayaran sebelumnya ditolak.</strong> {{ $order->pembayaran->catatan }} Silakan kirim ulang bukti pembayaran yang valid.</x-alert>
+        <x-alert type="error" class="mt-4"><strong>Pembayaran sebelumnya ditolak.</strong> {{ $order->pembayaran->rejection_reason ?? $order->pembayaran->catatan }} Silakan pilih metode pembayaran atau kirim ulang bukti pembayaran yang valid.</x-alert>
     @endif
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <form method="POST" action="{{ route('user.payment.store', $order->id_order) }}" enctype="multipart/form-data" novalidate class="card space-y-6 p-5 sm:p-6"
-              x-data="{ metode: @js(old('metode', '')), preview: null, pilih(e) { const f = e.target.files[0]; this.preview = f ? URL.createObjectURL(f) : null; } }">
+              x-data="{ metode: @js(old('metode', 'fintar')), preview: null, pilih(e) { const f = e.target.files[0]; this.preview = f ? URL.createObjectURL(f) : null; } }">
             @csrf
             <fieldset>
                 <legend class="form-label">Pilih Metode Pembayaran</legend>
@@ -28,7 +36,17 @@
                 @error('metode')<p class="form-error">{{ $message }}</p>@enderror
             </fieldset>
 
-            <div x-show="metode && metode !== 'tunai'" x-cloak class="space-y-4">
+            <div x-show="metode === 'fintar'" x-cloak class="fintar-info-box">
+                <div class="fintar-info-head">
+                    <span class="fintar-info-badge">OTOMATIS</span>
+                    <span class="fintar-info-title">Fintar (QRIS Dinamis &amp; Virtual Account)</span>
+                </div>
+                <p class="fintar-info-desc">
+                    Pembayaran otomatis via QRIS Dinamis &amp; Virtual Account Fintar. Nominal <strong>Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</strong> akan terisi otomatis di kode QRIS dan status pesanan terverifikasi instan tanpa unggah bukti manual.
+                </p>
+            </div>
+
+            <div x-show="metode && metode !== 'tunai' && metode !== 'fintar'" x-cloak class="space-y-4">
                 <div class="rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4 text-sm">
                     <p class="font-semibold text-ink-900">Petunjuk Pembayaran</p>
                     <p class="mt-1 whitespace-pre-line text-ink-600">{{ $site['info_pembayaran'] ?? 'Hubungi admin untuk informasi pembayaran.' }}</p>
@@ -36,7 +54,7 @@
                 </div>
                 <div>
                     <label for="bukti_pembayaran" class="form-label">Bukti Pembayaran <span class="text-brand-600">*</span></label>
-                    <input id="bukti_pembayaran" type="file" name="bukti_pembayaran" accept="image/png,image/jpeg,image/webp" @change="pilih($event)" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-700">
+                    <input id="bukti_pembayaran" type="file" name="bukti_pembayaran" accept="image/png,image/jpeg,image/webp" :required="metode !== '' && metode !== 'tunai' && metode !== 'fintar'" @change="pilih($event)" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-700">
                     <p class="mt-1 text-xs text-ink-500">Format JPG, PNG, atau WEBP. Maksimal 3 MB.</p>
                     @error('bukti_pembayaran')<p class="form-error">{{ $message }}</p>@enderror
                     <img x-show="preview" :src="preview" alt="Pratinjau bukti pembayaran" class="mt-3 max-h-64 rounded-lg border border-ink-100">
@@ -45,13 +63,13 @@
 
             <div x-show="metode === 'tunai'" x-cloak><x-alert type="info">Anda akan membayar langsung di <strong>{{ $site['alamat'] }}</strong>. Admin akan memverifikasi pembayaran setelah uang diterima.</x-alert></div>
 
-            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode">Kirim Pembayaran</button>
+            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode" x-text="metode === 'fintar' ? 'Lanjutkan Bayar via Fintar (QRIS Dinamis) →' : 'Kirim Pembayaran'">Kirim Pembayaran</button>
         </form>
 
         <aside class="card h-fit p-5">
             <h2 class="font-semibold text-ink-900">Rincian Pesanan</h2>
             <ul class="mt-3 space-y-2 text-sm">
-                @foreach ($order->items as $i)<li class="flex justify-between gap-3"><span class="text-ink-600">{{ $i->produk->nama }} × {{ $i->jumlah }}</span><span class="shrink-0 font-medium">{{ rupiah($i->subtotal) }}</span></li>@endforeach
+                @foreach ($order->items as $i)<li class="flex justify-between gap-3"><span class="text-ink-600">{{ $i->produk->nama }} &times; {{ $i->jumlah }}</span><span class="shrink-0 font-medium">{{ rupiah($i->subtotal) }}</span></li>@endforeach
                 @foreach ($order->bookings as $b)<li class="flex justify-between gap-3"><span class="text-ink-600">Jasa: {{ $b->service->nama }}<br><span class="text-xs text-ink-500">{{ tanggal_id($b->jadwal_pemasangan, true) }}</span></span><span class="shrink-0 font-medium">{{ rupiah($b->harga) }}</span></li>@endforeach
             </ul>
             <div class="mt-4 flex justify-between border-t border-ink-100 pt-3"><span class="font-semibold">Total Pembayaran</span><span class="text-lg font-extrabold">{{ rupiah($order->total_pembayaran) }}</span></div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -29,6 +30,20 @@ class OrderController extends Controller
         return view('user.orders.show', [
             'order' => $order,
             'baru' => $request->boolean('baru'),
+        ]);
+    }
+
+    public function status(Request $request, Order $order): JsonResponse
+    {
+        abort_if((int) $order->id_user !== (int) $request->user()->id_user, 403);
+
+        $order->load('pembayaran');
+
+        return response()->json([
+            'status' => $order->status,
+            'payment_status' => optional($order->pembayaran)->status,
+            'rejection_reason' => $order->rejection_reason ?? optional($order->pembayaran)->rejection_reason ?? optional($order->pembayaran)->catatan,
+            'updated_at' => optional($order->updated_at)->toIso8601String(),
         ]);
     }
 }

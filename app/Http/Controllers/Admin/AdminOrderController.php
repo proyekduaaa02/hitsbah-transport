@@ -42,10 +42,15 @@ class AdminOrderController extends ManageController
 
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
-        $data = $request->validate(['status' => ['required', 'in:diterima,diproses,selesai,ditolak']]);
+        $data = $request->validate([
+            'status' => ['required', 'in:diterima,diproses,selesai,ditolak'],
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $alasan = trim((string) ($data['rejection_reason'] ?? ''));
 
         try {
-            $this->orders->ubahStatus($order, $data['status']);
+            $this->orders->ubahStatus($order, $data['status'], $alasan !== '' ? $alasan : null);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -70,12 +75,13 @@ class AdminOrderController extends ManageController
             $pesanStatus = match ($status) {
                 'diterima' => 'Pesanan Anda telah diterima oleh admin dan menunggu tahap berikutnya.',
                 'diproses' => 'Pesanan Anda sedang diproses oleh tim bengkel HITSBAH Transport.',
-                'ditolak' => 'Mohon maaf, pesanan Anda ditolak oleh admin. Silakan cek detail pesanan.',
+                'ditolak' => $alasan !== '' ? 'Mohon maaf, pesanan Anda ditolak oleh admin. Alasan: '.$alasan : 'Mohon maaf, pesanan Anda ditolak oleh admin. Silakan cek detail pesanan.',
                 default => 'Status pesanan Anda telah diperbarui menjadi '.$labelStatus.'.',
             };
             UserNotification::create([
                 'user_id' => $order->id_user,
                 'order_id' => $order->id_order,
+                'target_url' => '/user/orders/'.$order->id_order,
                 'title' => 'Pesanan #'.$order->kode.' '.$labelStatus,
                 'message' => $pesanStatus,
                 'type' => 'order_status',

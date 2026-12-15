@@ -48,6 +48,7 @@ class CartController extends Controller
         // Permintaan AJAX (tombol "Tambah ke Keranjang") menerima JSON tanpa reload halaman.
         if ($request->expectsJson()) {
             return response()->json([
+                'success' => true,
                 'message' => $pesan,
                 'cart_count' => (int) $cart->items()->sum('jumlah'),
             ]);

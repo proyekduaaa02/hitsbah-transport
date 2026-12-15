@@ -5,25 +5,18 @@
     <style>
         html,body{overflow-x:hidden;max-width:100%}
         .data-table-wrap,.overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .product-card-cat-badge,.product-card-mobile-price,.product-card-mobile-bottom{display:none}
+        @keyframes cartBounceShake{0%{transform:scale(1)}25%{transform:scale(1.25) rotate(-12deg)}50%{transform:scale(1.2) rotate(10deg)}75%{transform:scale(1.1) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
+        @keyframes badgePop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+        .is-cart-shaking{animation:cartBounceShake .55s cubic-bezier(.34,1.56,.64,1)}
+        .is-badge-popping{animation:badgePop .45s cubic-bezier(.34,1.56,.64,1)}
+        .cart-btn-added{background:#059669 !important;border-color:#059669 !important;color:#ffffff !important}
         @media (max-width:768px){
+            body{padding-bottom:92px}
             main#konten{overflow-x:hidden}
             footer,.site-footer{display:none !important}
             .shopee-section{background:#f5f5f5 !important;padding-top:24px !important;padding-bottom:24px !important;padding-left:0 !important;padding-right:0 !important}
             .shopee-section-head{padding-left:12px !important;padding-right:12px !important}
-            .shopee-grid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;padding:0 10px !important}
-            .product-card{background:#ffffff !important;border-radius:8px !important;overflow:hidden !important;box-shadow:0 1px 4px rgba(0,0,0,.06) !important;border:1px solid #f1f5f9 !important;display:flex !important;flex-direction:column !important;justify-content:space-between !important}
-            .product-card-img,.product-card-img > div,.product-card-img img{width:100% !important;aspect-ratio:1/1 !important;object-fit:cover !important;border-radius:0 !important}
-            .product-card-cat-badge{display:inline-block !important;position:absolute;top:0;left:0;z-index:10;background:#dc2626;color:#ffffff;font-size:9px;font-weight:700;padding:2px 6px;border-bottom-right-radius:6px;line-height:1.3;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-            .product-card-body{padding:8px !important}
-            .product-card-cat-text,.product-card-desktop-meta,.product-card-desktop-actions{display:none !important}
-            .product-card-title{margin-top:0 !important;font-size:12.5px !important;line-height:1.35 !important;font-weight:500 !important;color:#1e293b !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;min-height:34px !important}
-            .product-card-mobile-price{display:block !important;margin-top:6px;color:#dc2626;font-size:14.5px;font-weight:700;line-height:1.2}
-            .product-card-mobile-price .rp-prefix{font-size:11px;font-weight:600;margin-right:1px}
-            .product-card-mobile-bottom{display:flex !important;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
-            .product-card-mobile-stat{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-            .product-card-mini-cart{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:0;flex-shrink:0;cursor:pointer;text-decoration:none}
-            .product-card-mini-cart:disabled{opacity:.45;cursor:not-allowed}
+            .shopee-grid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;padding:0 10px !important}
         }
     </style>
     @stack('head')
@@ -159,5 +152,105 @@
         })();
     </script>
     @endif
+    <script>
+        (function () {
+            function findProductImage(form) {
+                var card = form.closest('.product-card, article');
+                if (card) {
+                    var cardImg = card.querySelector('img');
+                    if (cardImg) return cardImg;
+                }
+                var detailGrid = form.closest('.grid');
+                if (detailGrid) {
+                    var detailImg = detailGrid.querySelector('img');
+                    if (detailImg) return detailImg;
+                }
+                return null;
+            }
+
+            function triggerCartBounce() {
+                var cartTarget = document.getElementById('navbarCartTarget');
+                var cartBadge = document.getElementById('navbarCartBadge');
+                if (cartTarget) {
+                    cartTarget.classList.remove('is-cart-shaking');
+                    void cartTarget.offsetWidth;
+                    cartTarget.classList.add('is-cart-shaking');
+                    setTimeout(function () {
+                        cartTarget.classList.remove('is-cart-shaking');
+                    }, 600);
+                }
+                if (cartBadge) {
+                    cartBadge.classList.remove('is-badge-popping');
+                    void cartBadge.offsetWidth;
+                    cartBadge.classList.add('is-badge-popping');
+                    setTimeout(function () {
+                        cartBadge.classList.remove('is-badge-popping');
+                    }, 500);
+                }
+            }
+
+            function flyToCart(form) {
+                var sourceImg = findProductImage(form);
+                var cartTarget = document.getElementById('navbarCartTarget');
+                if (!sourceImg || !cartTarget) return;
+
+                var srcRect = sourceImg.getBoundingClientRect();
+                var dstRect = cartTarget.getBoundingClientRect();
+                if (srcRect.width === 0 || dstRect.width === 0) return;
+
+                var clone = document.createElement('img');
+                clone.src = sourceImg.currentSrc || sourceImg.src;
+                clone.alt = '';
+                clone.style.position = 'fixed';
+                clone.style.zIndex = '9999';
+                clone.style.left = srcRect.left + 'px';
+                clone.style.top = srcRect.top + 'px';
+                clone.style.width = srcRect.width + 'px';
+                clone.style.height = srcRect.height + 'px';
+                clone.style.borderRadius = '50%';
+                clone.style.objectFit = 'cover';
+                clone.style.border = '3px solid #dc2626';
+                clone.style.boxShadow = '0 12px 28px rgba(220,38,38,.35)';
+                clone.style.pointerEvents = 'none';
+                clone.style.opacity = '0.95';
+                clone.style.transition = 'all 650ms cubic-bezier(.22,1,.36,1)';
+                document.body.appendChild(clone);
+
+                var targetX = dstRect.left + (dstRect.width / 2) - 12;
+                var targetY = dstRect.top + (dstRect.height / 2) - 12;
+
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        clone.style.left = targetX + 'px';
+                        clone.style.top = targetY + 'px';
+                        clone.style.width = '24px';
+                        clone.style.height = '24px';
+                        clone.style.transform = 'rotate(15deg)';
+                        clone.style.opacity = '0.2';
+                    });
+                });
+
+                setTimeout(function () {
+                    clone.remove();
+                    triggerCartBounce();
+                }, 660);
+            }
+
+            document.addEventListener('submit', function (e) {
+                var form = e.target;
+                if (!(form instanceof HTMLFormElement) || !form.matches('[data-cart-form]')) return;
+
+                flyToCart(form);
+
+                var btn = form.querySelector('[data-cart-btn]');
+                if (btn) {
+                    btn.classList.add('cart-btn-added');
+                    setTimeout(function () {
+                        btn.classList.remove('cart-btn-added');
+                    }, 1200);
+                }
+            }, true);
+        })();
+    </script>
 </body>
 </html>

@@ -31,6 +31,7 @@ class Pembayaran extends Model
         'bukti_pembayaran',
         'tanggal_bayar',
         'catatan',
+        'rejection_reason',
     ];
 
     protected function casts(): array

@@ -45,6 +45,11 @@
     ];
 
     $menuGrup = $panel === 'superadmin' ? $grupSuper : $grupAdmin;
+    $adminNotifs = $pengguna->userNotifications()->latest('id')->take(12)->get();
+    $adminUnread = $pengguna->userNotifications()->where('is_read', false)->count();
+    $adminPollUrl = route($panel === 'superadmin' ? 'superadmin.notifications.poll' : 'admin.notifications.poll');
+    $adminReadAllUrl = route($panel === 'superadmin' ? 'superadmin.notifications.read_all' : 'admin.notifications.read_all');
+    $adminOpenRoute = $panel === 'superadmin' ? 'superadmin.notifications.open' : 'admin.notifications.open';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -82,21 +87,58 @@
         .adm-site-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
         .adm-logout-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:10px 14px;border-radius:12px;border:0;background:rgba(220,38,38,.12);color:#f87171;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
         .adm-logout-btn:hover{background:#dc2626;color:#ffffff;box-shadow:0 4px 12px rgba(220,38,38,.35)}
-        .adm-backdrop{background:rgba(15,23,42,.5);z-index:1040}
+        .adm-push-shield{display:none}
         .table-scroll-wrapper{max-height:calc(100vh - 220px);overflow-y:auto;overflow-x:auto;position:relative;-webkit-overflow-scrolling:touch}
         .table-scroll-wrapper table{width:100%;border-collapse:separate;border-spacing:0}
         .table-scroll-wrapper thead th{position:sticky;top:0;z-index:10;background:#f8fafc;box-shadow:0 1px 0 #e2e8f0}
         .adm-total-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#f1f5f9;border:1px solid #e2e8f0;color:#0f172a;font-size:12.5px;font-weight:700}
-        @media (min-width:769px){
-            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;height:100vh;transform:none !important;display:flex !important}
-            .adm-main-wrap{margin-left:260px;width:calc(100% - 260px);min-width:0}
+        .adm-notif-wrap{position:relative}
+        .adm-notif-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;color:#334155;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+        .adm-notif-bell:hover{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+        .adm-notif-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(220,38,38,.4)}
+        .adm-notif-badge.is-pulsing{animation:admNotifPulse 1.8s ease-in-out infinite}
+        @keyframes admNotifPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+        .adm-notif-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:360px;max-width:calc(100vw - 24px);border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 18px 40px rgba(15,23,42,.14);overflow:hidden;z-index:90;display:none}
+        .adm-notif-dropdown.is-open{display:block}
+        .adm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
+        .adm-notif-head-left{display:inline-flex;align-items:center;gap:8px}
+        .adm-notif-head-title{font-size:13.5px;font-weight:800;color:#0f172a}
+        .adm-notif-count-pill{padding:2px 8px;border-radius:999px;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700}
+        .adm-notif-readall{border:0;background:transparent;color:#dc2626;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px}
+        .adm-notif-readall:hover{text-decoration:underline}
+        .adm-notif-list{max-height:340px;overflow-y:auto}
+        .adm-notif-item{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border-bottom:1px solid #f1f5f9;text-decoration:none;transition:background-color .16s ease}
+        .adm-notif-item:last-child{border-bottom:0}
+        .adm-notif-item:hover{background:#f8fafc}
+        .adm-notif-item.is-unread{background:#fef2f2}
+        .adm-notif-item.is-unread:hover{background:#fee2e2}
+        .adm-notif-cat{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+        .adm-cat-order{background:#eff6ff;color:#2563eb}
+        .adm-cat-payment{background:#ecfdf5;color:#059669}
+        .adm-cat-booking{background:#f5f3ff;color:#7c3aed}
+        .adm-cat-review{background:#fffbeb;color:#d97706}
+        .adm-notif-body{min-width:0;flex:1}
+        .adm-notif-title{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.35}
+        .adm-notif-msg{margin-top:2px;font-size:12px;color:#475569;line-height:1.4}
+        .adm-notif-time{margin-top:4px;font-size:11px;color:#94a3b8}
+        .adm-notif-dot{width:8px;height:8px;border-radius:50%;background:#dc2626;margin-top:6px;flex-shrink:0}
+        .adm-notif-empty{padding:30px 16px;text-align:center;font-size:13px;color:#64748b}
+        .dashboard-shell{position:relative;overflow-x:hidden;width:100%;min-height:100vh}
+        @media (min-width:1025px){
+            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;height:100vh;transform:none !important;opacity:1 !important;display:flex !important}
+            .adm-main-wrap{margin-left:260px;width:calc(100% - 260px);min-width:0;transform:none !important;border-radius:0 !important;box-shadow:none !important}
             .adm-topbar{display:flex !important;position:sticky;top:0;height:64px;z-index:30}
-            .adm-mobile-btn,.adm-backdrop{display:none !important}
+            .adm-mobile-btn,.adm-push-shield{display:none !important}
             main#konten{padding:24px}
         }
+        @media (max-width:1024px){
+            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;z-index:10;transform:translateX(-24px);opacity:.92;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+            .dashboard-shell.sidebar-open .adm-sidebar{transform:translateX(0);opacity:1}
+            .adm-main-wrap{position:relative;z-index:20;min-height:100vh;background:#f8fafc;width:100% !important;margin-left:0 !important;transition:transform .32s cubic-bezier(.22,1,.36,1),border-radius .32s ease,box-shadow .32s ease}
+            .dashboard-shell.sidebar-open .adm-main-wrap{transform:translateX(260px);border-top-left-radius:20px;border-bottom-left-radius:20px;box-shadow:-12px 0 32px rgba(15,23,42,.22);overflow:hidden}
+            .dashboard-shell.sidebar-open .adm-push-shield{display:block;position:absolute;inset:0;z-index:60;background:transparent;cursor:pointer}
+        }
         @media (max-width:768px){
-            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;z-index:1050;transition:transform .25s ease}
-            .adm-main-wrap{margin-left:0 !important;width:100% !important}
             main#konten{padding:14px 12px !important;width:100% !important;overflow-x:hidden}
             main#konten > div[data-stagger].grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
             main#konten > div[data-stagger].grid > a,main#konten > div[data-stagger].grid > div{padding:14px !important}
@@ -117,13 +159,8 @@
     @stack('head')
 </head>
 <body x-data="{ sidebar: false }" class="bg-surface-alt">
-    <div class="flex min-h-screen">
-        <div x-show="sidebar" x-cloak
-             x-transition:enter="transition duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-             x-transition:leave="transition duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             @click="sidebar = false" class="adm-backdrop fixed inset-0 backdrop-blur-sm lg:hidden"></div>
-
-        <aside :class="sidebar ? 'translate-x-0' : '-translate-x-full'" class="adm-sidebar fixed inset-y-0 left-0 z-50 flex flex-col transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" aria-label="Sidebar">
+    <div class="dashboard-shell flex min-h-screen" :class="sidebar ? 'sidebar-open' : ''">
+        <aside class="adm-sidebar flex flex-col" aria-label="Sidebar">
             <div class="adm-brand-head">
                 <a href="{{ $pengguna->dashboardUrl() }}" class="adm-brand-link">
                     @if (! empty($site['logo']))
@@ -149,7 +186,13 @@
                                 <a href="{{ route($rute) }}" @click="sidebar = false" class="adm-item {{ $aktif ? 'is-active' : '' }}" @if ($aktif) aria-current="page" @endif>
                                     <x-icon :name="$ikon" size="h-5 w-5" />
                                     <span class="adm-item-label">{{ $label }}</span>
-                                    @if ($badge)<span class="adm-badge">{{ $badge }}</span>@endif
+                                    @if (str_contains($rute, 'orders.index'))
+                                        <span class="adm-badge" data-sidebar-badge="orders" style="{{ $badge ? '' : 'display:none;' }}">{{ $badge }}</span>
+                                    @elseif (str_contains($rute, 'payments.index'))
+                                        <span class="adm-badge" data-sidebar-badge="payments" style="{{ $badge ? '' : 'display:none;' }}">{{ $badge }}</span>
+                                    @elseif ($badge)
+                                        <span class="adm-badge">{{ $badge }}</span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>
@@ -173,12 +216,61 @@
         </aside>
 
         <div class="adm-main-wrap flex min-w-0 flex-1 flex-col">
+            <div class="adm-push-shield" @click="sidebar = false" aria-hidden="true"></div>
             <header class="adm-topbar nav-in sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
                 <div class="flex min-w-0 items-center gap-3">
-                    <button type="button" class="adm-mobile-btn rounded-xl p-2 text-fg transition hover:bg-surface-alt lg:hidden" @click="sidebar = true" aria-label="Buka sidebar"><x-icon name="menu" size="h-6 w-6" /></button>
+                    <button type="button" class="adm-mobile-btn rounded-xl p-2 text-fg transition hover:bg-surface-alt" @click="sidebar = !sidebar" aria-label="Buka sidebar"><x-icon name="menu" size="h-6 w-6" /></button>
                     <h1 class="truncate text-lg font-bold text-fg">@yield('title', 'Dashboard')</h1>
                 </div>
                 <div class="flex items-center gap-3">
+                    <div class="adm-notif-wrap" id="adminNotifWrap">
+                        <button type="button" id="adminNotifBtn" class="adm-notif-bell no-loading" data-no-loading="true" aria-label="Notifikasi Admin" aria-expanded="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+                            <span id="adminNotifBadge" class="adm-notif-badge {{ $adminUnread > 0 ? 'is-pulsing' : '' }}" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread > 99 ? '99+' : $adminUnread }}</span>
+                        </button>
+                        <div id="adminNotifDropdown" class="adm-notif-dropdown" role="region" aria-label="Notifikasi Admin">
+                            <div class="adm-notif-head">
+                                <div class="adm-notif-head-left">
+                                    <span class="adm-notif-head-title">Notifikasi Admin</span>
+                                    <span id="adminNotifHeaderCount" class="adm-notif-count-pill" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread }} baru</span>
+                                </div>
+                                <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                            </div>
+                            <div id="adminNotifList" class="adm-notif-list">
+                                @forelse ($adminNotifs as $an)
+                                    @php
+                                        $catClass = match ($an->type) {
+                                            'admin_payment' => 'adm-cat-payment',
+                                            'admin_booking' => 'adm-cat-booking',
+                                            'admin_review' => 'adm-cat-review',
+                                            default => 'adm-cat-order',
+                                        };
+                                    @endphp
+                                    <a href="{{ route($adminOpenRoute, $an->id) }}" class="adm-notif-item {{ $an->is_read ? '' : 'is-unread' }}">
+                                        <span class="adm-notif-cat {{ $catClass }}">
+                                            @if ($an->type === 'admin_payment')
+                                                <x-icon name="credit-card" size="h-4 w-4" />
+                                            @elseif ($an->type === 'admin_booking')
+                                                <x-icon name="calendar" size="h-4 w-4" />
+                                            @elseif ($an->type === 'admin_review')
+                                                <x-icon name="chat" size="h-4 w-4" />
+                                            @else
+                                                <x-icon name="list" size="h-4 w-4" />
+                                            @endif
+                                        </span>
+                                        <span class="adm-notif-body">
+                                            <span class="adm-notif-title block">{{ $an->title }}</span>
+                                            <span class="adm-notif-msg block">{{ $an->message }}</span>
+                                            <span class="adm-notif-time block">{{ $an->created_at?->diffForHumans() }}</span>
+                                        </span>
+                                        @if (! $an->is_read)<span class="adm-notif-dot"></span>@endif
+                                    </a>
+                                @empty
+                                    <div class="adm-notif-empty">Belum ada notifikasi aktivitas pelanggan.</div>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
                     <div class="hidden text-right sm:block">
                         <p class="text-sm font-semibold leading-tight text-fg">{{ $pengguna->nama }}</p>
                         <p class="text-xs text-muted">{{ $pengguna->roleLabel() }}</p>
@@ -201,5 +293,197 @@
     </div>
     <x-confirm-dialog />
     @stack('scripts')
+    <script>
+        (function () {
+            var wrap = document.getElementById('adminNotifWrap');
+            var btn = document.getElementById('adminNotifBtn');
+            var dropdown = document.getElementById('adminNotifDropdown');
+            var badge = document.getElementById('adminNotifBadge');
+            var headerCount = document.getElementById('adminNotifHeaderCount');
+            var readAllBtn = document.getElementById('adminNotifReadAll');
+            var listEl = document.getElementById('adminNotifList');
+            if (!wrap || !btn || !dropdown || !listEl) return;
+
+            var pollUrl = @js($adminPollUrl);
+            var readAllUrl = @js($adminReadAllUrl);
+            var storageKey = 'hitsbah_admin_last_notif_' + @js($pengguna->id_user);
+            var lastKnownId = Number(localStorage.getItem(storageKey) || @js($adminNotifs->first()?->id ?? 0));
+            var csrf = document.querySelector('meta[name="csrf-token"]');
+
+            function askNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission().catch(function () {});
+                }
+            }
+
+            function playDing() {
+                try {
+                    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    var ctx = new AudioCtx();
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.36);
+                } catch (e) {}
+            }
+
+            function showAdminPush(item) {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                var n = new Notification(item.title, {
+                    body: item.message || '',
+                    icon: '/favicon.ico'
+                });
+                n.onclick = function () {
+                    window.focus();
+                    if (item.open_url) window.location.href = item.open_url;
+                };
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, function (m) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                });
+            }
+
+            function categoryIcon(type) {
+                if (type === 'admin_payment') {
+                    return { cls: 'adm-cat-payment', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>' };
+                }
+                if (type === 'admin_booking') {
+                    return { cls: 'adm-cat-booking', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' };
+                }
+                if (type === 'admin_review') {
+                    return { cls: 'adm-cat-review', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' };
+                }
+                return { cls: 'adm-cat-order', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>' };
+            }
+
+            function renderNotifications(data) {
+                var unread = Number(data.unread_count || 0);
+                if (badge) {
+                    if (unread > 0) {
+                        badge.textContent = unread > 99 ? '99+' : String(unread);
+                        badge.style.display = 'inline-flex';
+                        badge.classList.add('is-pulsing');
+                    } else {
+                        badge.style.display = 'none';
+                        badge.classList.remove('is-pulsing');
+                    }
+                }
+                if (headerCount) {
+                    if (unread > 0) {
+                        headerCount.textContent = unread + ' baru';
+                        headerCount.style.display = 'inline-block';
+                    } else {
+                        headerCount.style.display = 'none';
+                    }
+                }
+                if (readAllBtn) {
+                    readAllBtn.style.display = unread > 0 ? 'inline-block' : 'none';
+                }
+
+                var ordersBadge = document.querySelector('[data-sidebar-badge="orders"]');
+                if (ordersBadge) {
+                    var oc = Number(data.orders_pending || 0);
+                    ordersBadge.textContent = String(oc);
+                    ordersBadge.style.display = oc > 0 ? 'inline-flex' : 'none';
+                }
+
+                var payBadge = document.querySelector('[data-sidebar-badge="payments"]');
+                if (payBadge) {
+                    var pc = Number(data.payments_pending || 0);
+                    payBadge.textContent = String(pc);
+                    payBadge.style.display = pc > 0 ? 'inline-flex' : 'none';
+                }
+
+                var items = Array.isArray(data.notifications) ? data.notifications : [];
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="adm-notif-empty">Belum ada notifikasi aktivitas pelanggan.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = items.map(function (n) {
+                    var cat = categoryIcon(n.type);
+                    return '<a href="' + escapeHtml(n.open_url) + '" class="adm-notif-item ' + (n.is_read ? '' : 'is-unread') + '">' +
+                        '<span class="adm-notif-cat ' + cat.cls + '">' + cat.svg + '</span>' +
+                        '<span class="adm-notif-body">' +
+                            '<span class="adm-notif-title block">' + escapeHtml(n.title) + '</span>' +
+                            '<span class="adm-notif-msg block">' + escapeHtml(n.message) + '</span>' +
+                            '<span class="adm-notif-time block">' + escapeHtml(n.created_at_human) + '</span>' +
+                        '</span>' +
+                        (n.is_read ? '' : '<span class="adm-notif-dot"></span>') +
+                    '</a>';
+                }).join('');
+            }
+
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                askNotificationPermission();
+                var open = dropdown.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target) && dropdown.classList.contains('is-open')) {
+                    dropdown.classList.remove('is-open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && dropdown.classList.contains('is-open')) {
+                    dropdown.classList.remove('is-open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            if (readAllBtn) {
+                readAllBtn.addEventListener('click', function () {
+                    fetch(readAllUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+                        },
+                        credentials: 'same-origin'
+                    }).then(function (r) {
+                        if (r.ok) pollAdminNotifications();
+                    }).catch(function () {});
+                });
+            }
+
+            function pollAdminNotifications() {
+                fetch(pollUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (!data) return;
+                    renderNotifications(data);
+                    var newestId = Number(data.latest_id || 0);
+                    if (newestId > lastKnownId) {
+                        lastKnownId = newestId;
+                        localStorage.setItem(storageKey, String(newestId));
+                        if (data.notifications && data.notifications[0] && !data.notifications[0].is_read) {
+                            playDing();
+                            showAdminPush(data.notifications[0]);
+                        }
+                    }
+                })
+                .catch(function () {});
+            }
+
+            setInterval(pollAdminNotifications, 8000);
+        })();
+    </script>
 </body>
 </html>

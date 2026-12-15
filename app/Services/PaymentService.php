@@ -76,9 +76,12 @@ class PaymentService
             throw new DomainException('Hanya pembayaran berstatus menunggu verifikasi yang dapat ditolak.');
         }
 
+        $alasanFinal = $alasan ?: 'Bukti pembayaran tidak valid.';
+
         $pembayaran->update([
             'status' => 'ditolak',
-            'catatan' => $alasan ?: 'Bukti pembayaran tidak valid.',
+            'catatan' => $alasanFinal,
+            'rejection_reason' => $alasanFinal,
         ]);
     }
 }

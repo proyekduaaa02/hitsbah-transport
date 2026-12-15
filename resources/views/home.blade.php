@@ -88,16 +88,67 @@
     @endif
 </section>
 
-{{-- ============ KATEGORI ============ --}}
+<style>
+    .cat-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+    .cat-sec-eyebrow{color:#dc2626;letter-spacing:2px;font-size:11.5px;font-weight:700;text-transform:uppercase}
+    .cat-sec-all{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:border-color .2s ease,color .2s ease,background-color .2s ease}
+    .cat-sec-all:hover{border-color:#fecaca;background:#fef2f2;color:#dc2626}
+    .cat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+    .cat-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:linear-gradient(180deg,#ffffff 0%,#fcfcfd 100%);border:1px solid #e2e8f0;border-radius:22px;padding:24px 16px;text-decoration:none;box-shadow:0 4px 16px rgba(15,23,42,.04);transition:all .3s cubic-bezier(.22,1,.36,1)}
+    .cat-card::before{content:"";position:absolute;top:-26px;right:-26px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(220,38,38,.08) 0%,rgba(220,38,38,0) 70%);pointer-events:none}
+    .cat-card::after{content:"";position:absolute;bottom:0;left:50%;width:0;height:3px;border-radius:999px;background:linear-gradient(90deg,#dc2626,#ef4444);transform:translateX(-50%);transition:width .3s cubic-bezier(.22,1,.36,1)}
+    .cat-card:hover{transform:translateY(-5px);border-color:#fecaca;box-shadow:0 14px 30px rgba(220,38,38,.10)}
+    .cat-card:hover::after{width:65%}
+    .cat-icon-box{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);color:#dc2626;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px rgba(220,38,38,.10);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease}
+    .cat-icon-box svg{width:24px;height:24px}
+    .cat-card:hover .cat-icon-box{background:linear-gradient(135deg,#dc2626,#991b1b);color:#ffffff;transform:scale(1.08) rotate(-3deg)}
+    .cat-info{display:flex;flex-direction:column;align-items:center}
+    .cat-name{font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:8px}
+    .cat-count-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#64748b;background:#f1f5f9;padding:3px 10px;border-radius:999px;transition:background-color .25s ease,color .25s ease}
+    .cat-card:hover .cat-count-pill{background:#fef2f2;color:#dc2626}
+    @media (max-width:1024px) and (min-width:769px){
+        .cat-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+    }
+    @media (max-width:768px){
+        .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .cat-card{padding:20px 12px}
+        .cat-card:last-child:nth-child(odd){grid-column:span 2;flex-direction:row;text-align:left;justify-content:flex-start;gap:16px;padding:18px 20px}
+        .cat-card:last-child:nth-child(odd) .cat-icon-box{margin-bottom:0}
+        .cat-card:last-child:nth-child(odd) .cat-info{align-items:flex-start}
+    }
+</style>
 <section class="border-y border-line bg-surface-alt">
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div data-reveal><p class="eyebrow">Telusuri</p><h2 class="h2 mt-2">Kategori Produk</h2></div>
-        <div data-stagger="70" class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <div data-reveal class="cat-sec-head">
+            <div>
+                <p class="cat-sec-eyebrow">Telusuri</p>
+                <h2 class="h2 mt-1.5">Kategori Produk</h2>
+            </div>
+            <a href="{{ route('produk.index') }}" class="cat-sec-all">Lihat Semua &rarr;</a>
+        </div>
+        <div data-stagger="70" class="cat-grid">
             @foreach ($kategori as $k)
-                <a href="{{ route('kategori.show', $k) }}" class="group card flex flex-col items-center p-6 text-center transition duration-300 hover:-translate-y-1.5 hover:border-accent/40 hover:shadow-lg">
-                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent transition duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-white"><x-icon name="tag" size="h-7 w-7" /></span>
-                    <span class="mt-4 text-sm font-semibold text-fg">{{ $k->nama }}</span>
-                    <span class="caption mt-1">{{ $k->produk_count }} produk</span>
+                @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
+                <a href="{{ route('kategori.show', $k) }}" class="cat-card">
+                    <span class="cat-icon-box">
+                        @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
+                        @elseif (str_contains($namaLower, 'eksterior'))
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+                        @elseif (str_contains($namaLower, 'interior'))
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 10.2h6.3m4.2 0h6.3M12 14.2V21"/></svg>
+                        @elseif (str_contains($namaLower, 'keamanan') || str_contains($namaLower, 'perlindungan'))
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.2v5.3c0 4.8 3.2 8.9 7.5 10.5 4.3-1.6 7.5-5.7 7.5-10.5V6.2L12 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.2 2 2 4-4"/></svg>
+                        @elseif (str_contains($namaLower, 'lampu') || str_contains($namaLower, 'pencahayaan'))
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>
+                        @else
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                        @endif
+                    </span>
+                    <div class="cat-info">
+                        <span class="cat-name">{{ $k->nama }}</span>
+                        <span class="cat-count-pill">{{ $k->produk_count }} produk</span>
+                    </div>
                 </a>
             @endforeach
         </div>

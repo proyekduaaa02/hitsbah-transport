@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
 use App\Models\InstallationService;
+use App\Services\AdminNotificationService;
 use App\Services\BookingService;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
@@ -54,6 +55,14 @@ class ServiceBookingController extends Controller
             $request->integer('id_services'),
             $request->input('tanggal'),
             $request->input('jam'),
+        );
+
+        AdminNotificationService::notifyAdmins(
+            'Booking jasa pemasangan baru dari '.$request->user()->nama,
+            'Pesanan #'.$order->kode.' dijadwalkan pada '.$request->input('tanggal').' '.$request->input('jam').'.',
+            'admin_booking',
+            $order->id_order,
+            '/admin/bookings'
         );
 
         return redirect()->route('user.orders.show', ['order' => $order->id_order, 'baru' => 1])

@@ -2,7 +2,28 @@
 @section('title', 'Detail Pesanan '.$order->kode)
 
 @section('content')
-@php $bayar = $order->pembayaran; @endphp
+@php
+    $bayar = $order->pembayaran;
+    $alasanTolak = $order->rejection_reason ?: $bayar?->rejection_reason ?: $bayar?->catatan;
+    $quickChips = [
+        'Bukti transfer buram atau tidak terbaca',
+        'Nominal transfer tidak sesuai total pesanan',
+        'Dana pembayaran belum masuk ke rekening/mutasi',
+        'Pelanggan tidak hadir / pembatalan konfirmasi COD',
+        'Stok produk habis / jadwal bengkel penuh',
+    ];
+@endphp
+<style>
+    .adm-reject-box{margin-top:14px;padding:14px 16px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;line-height:1.5}
+    .adm-reject-reason{margin-top:6px;padding:8px 11px;border-radius:10px;background:#ffffff;border:1px solid #fecaca;color:#7f1d1d;font-weight:700;word-break:break-word}
+    .adm-reject-panel{padding:14px;border-radius:14px;background:#fff7f7;border:1px solid #fecaca}
+    .adm-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+    .adm-chip-btn{padding:5px 10px;border-radius:999px;border:1px solid #fecaca;background:#ffffff;color:#991b1b;font-size:11.5px;font-weight:600;cursor:pointer;text-align:left;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+    .adm-chip-btn:hover{background:#dc2626;border-color:#dc2626;color:#ffffff}
+    .adm-reject-textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:13px;line-height:1.45;outline:none;resize:vertical}
+    .adm-reject-textarea:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+</style>
+
 <a href="{{ route($prefix.'.orders.index') }}" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-brand-600"><x-icon name="arrow-left" size="h-4 w-4" /> Kembali ke daftar pesanan</a>
 
 <div class="grid gap-6 xl:grid-cols-3">
@@ -12,6 +33,12 @@
                 <div><h2 class="text-xl font-bold text-ink-900">{{ $order->kode }}</h2><p class="text-sm text-ink-500">{{ tanggal_id($order->tanggal_order, true) }}</p></div>
                 <div class="flex flex-wrap gap-2"><x-badge :status="$order->status" type="order" /><x-badge :status="$order->status_pembayaran" type="pembayaran" /></div>
             </div>
+            @if ($order->status === 'ditolak' || $bayar?->status === 'ditolak')
+                <div class="adm-reject-box">
+                    <p class="font-bold">Pesanan / Pembayaran ditolak oleh admin.</p>
+                    <p class="adm-reject-reason">Alasan: {{ $alasanTolak ?? 'Tidak ada catatan spesifik.' }}</p>
+                </div>
+            @endif
         </section>
 
         @if ($order->items->isNotEmpty())
@@ -23,7 +50,7 @@
 
         @if ($order->bookings->isNotEmpty())
         <section class="card overflow-hidden"><h2 class="border-b border-ink-100 px-5 py-4 font-semibold text-ink-900">Jasa Pemasangan (di tempat)</h2>
-            <ul class="divide-y divide-ink-100">@foreach ($order->bookings as $b)<li class="flex flex-wrap items-center justify-between gap-3 p-4"><div><p class="font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-sm text-ink-600">{{ tanggal_id($b->jadwal_pemasangan, true) }} · ± {{ $b->service->durasi_label }}</p></div><div class="text-right"><x-badge :status="$b->status_pemasangan" type="pemasangan" /><p class="mt-1 font-semibold">{{ rupiah($b->harga) }}</p></div></li>@endforeach</ul>
+            <ul class="divide-y divide-ink-100">@foreach ($order->bookings as $b)<li class="flex flex-wrap items-center justify-between gap-3 p-4"><div><p class="font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-sm text-ink-600">{{ tanggal_id($b->jadwal_pemasangan, true) }} &middot; &plusmn; {{ $b->service->durasi_label }}</p></div><div class="text-right"><x-badge :status="$b->status_pemasangan" type="pemasangan" /><p class="mt-1 font-semibold">{{ rupiah($b->harga) }}</p></div></li>@endforeach</ul>
         </section>
         @endif
 
@@ -52,15 +79,36 @@
                 <p class="mt-2 text-sm text-ink-500">Pesanan sudah final, tidak ada tindakan lanjutan.</p>
             @else
                 <p class="mt-1 text-xs text-ink-500">Ubah status pesanan ke tahap berikutnya.</p>
-                <div class="mt-3 space-y-2">
+                <div class="mt-3 space-y-3">
                     @foreach ($transisi as $s)
-                        <form method="POST" action="{{ route($prefix.'.orders.status', $order) }}" @if ($s === 'ditolak') data-confirm="Tolak pesanan ini? Stok akan dikembalikan dan jadwal pemasangan dibatalkan." @endif>
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="status" value="{{ $s }}">
-                            <button type="submit" class="btn w-full {{ $s === 'ditolak' ? 'btn-outline border-accent/40! text-accent! hover:bg-accent-soft!' : 'btn-primary' }}">
-                                {{ ['diterima' => 'Terima Pesanan', 'diproses' => 'Proses Pesanan', 'selesai' => 'Tandai Selesai', 'ditolak' => 'Tolak Pesanan'][$s] }}
-                            </button>
-                        </form>
+                        @if ($s === 'ditolak')
+                            <div id="orderRejectBox">
+                                <button type="button" id="orderRejectOpenBtn" class="btn btn-outline w-full border-accent/40! text-accent! hover:bg-accent-soft! no-loading" data-no-loading="true">Tolak Pesanan</button>
+                                <form id="orderRejectForm" method="POST" action="{{ route($prefix.'.orders.status', $order) }}" class="adm-reject-panel mt-2 space-y-2" style="display:none;">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="ditolak">
+                                    <label for="order-rejection-reason" class="block text-xs font-bold uppercase tracking-wider text-red-700">Alasan Penolakan</label>
+                                    <div class="adm-chip-list">
+                                        @foreach ($quickChips as $chip)
+                                            <button type="button" class="adm-chip-btn no-loading" data-no-loading="true" data-chip-target="order-rejection-reason" data-chip-text="{{ $chip }}">{{ $chip }}</button>
+                                        @endforeach
+                                    </div>
+                                    <textarea id="order-rejection-reason" name="rejection_reason" rows="2" class="adm-reject-textarea" placeholder="Pilih alasan cepat di atas atau ketik alasan penolakan...">{{ old('rejection_reason') }}</textarea>
+                                    <div class="flex gap-2">
+                                        <button type="button" id="orderRejectCancelBtn" class="btn btn-outline btn-sm flex-1 no-loading" data-no-loading="true">Batal</button>
+                                        <button type="submit" class="btn btn-primary btn-sm flex-1" style="background:#dc2626;">Konfirmasi Tolak</button>
+                                    </div>
+                                </form>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route($prefix.'.orders.status', $order) }}">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $s }}">
+                                <button type="submit" class="btn btn-primary w-full">
+                                    {{ ['diterima' => 'Terima Pesanan', 'diproses' => 'Proses Pesanan', 'selesai' => 'Tandai Selesai'][$s] }}
+                                </button>
+                            </form>
+                        @endif
                     @endforeach
                 </div>
                 @if (in_array('diproses', $transisi) && ($bayar?->status !== 'diverifikasi'))<p class="mt-3 text-xs text-accent">Verifikasi pembayaran terlebih dahulu agar pesanan dapat diproses.</p>@endif
@@ -68,4 +116,36 @@
         </section>
     </div>
 </div>
+
+<script>
+    (function () {
+        var openBtn = document.getElementById('orderRejectOpenBtn');
+        var cancelBtn = document.getElementById('orderRejectCancelBtn');
+        var rejectForm = document.getElementById('orderRejectForm');
+        var reasonEl = document.getElementById('order-rejection-reason');
+
+        if (openBtn && rejectForm) {
+            openBtn.addEventListener('click', function () {
+                rejectForm.style.display = 'block';
+                openBtn.style.display = 'none';
+                if (reasonEl) reasonEl.focus();
+            });
+        }
+        if (cancelBtn && openBtn && rejectForm) {
+            cancelBtn.addEventListener('click', function () {
+                rejectForm.style.display = 'none';
+                openBtn.style.display = 'inline-flex';
+            });
+        }
+
+        document.querySelectorAll('[data-chip-target]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var target = document.getElementById(btn.getAttribute('data-chip-target'));
+                if (!target) return;
+                target.value = btn.getAttribute('data-chip-text') || '';
+                target.focus();
+            });
+        });
+    })();
+</script>
 @endsection

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminReviewController;
@@ -57,6 +58,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/profile/password-otp', [ProfileController::class, 'sendPasswordOtp'])->middleware(['auth', 'throttle:5,1'])->name('profile.password.otp');
+Route::post('/profile/password-otp/verify', [ProfileController::class, 'verifyPasswordOtp'])->middleware(['auth', 'throttle:10,1'])->name('profile.password.otp.verify');
 Route::post('/fintar/webhook', [FintarWebhookController::class, 'handle'])->name('fintar.webhook');
 
 /*
@@ -80,9 +83,11 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     // Pesanan & pembayaran
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
     Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
     Route::post('/payment/{order}', [PaymentController::class, 'store'])->name('payment.store');
-    Route::post('/payment/{order}/fintar-check', [PaymentController::class, 'checkFintarStatus'])->name('payment.fintar.check');
+    Route::get('/payment/{order}/fintar-qris', [PaymentController::class, 'showFintarQris'])->name('payment.fintar.qris');
+    Route::match(['get', 'post'], '/payment/{order}/fintar-check', [PaymentController::class, 'checkFintarStatus'])->name('payment.fintar.check');
 
     // Jasa pemasangan
     Route::get('/services', [ServiceBookingController::class, 'index'])->name('services.index');
@@ -133,10 +138,9 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
-    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
-    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
-    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
+    Route::get('/notifications/poll', [AdminNotificationController::class, 'poll'])->name('notifications.poll');
+    Route::get('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read_all');
 });
 
 /*
@@ -186,8 +190,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
-    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
-    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
-    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
+    Route::get('/notifications/poll', [AdminNotificationController::class, 'poll'])->name('notifications.poll');
+    Route::get('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read_all');
 });

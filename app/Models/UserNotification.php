@@ -12,6 +12,7 @@ class UserNotification extends Model
     protected $fillable = [
         'user_id',
         'order_id',
+        'target_url',
         'title',
         'message',
         'type',

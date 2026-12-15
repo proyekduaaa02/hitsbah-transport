@@ -7,6 +7,12 @@
     $bisaBayar = in_array($order->status, ['pending', 'diterima']) && (! $bayar || $bayar->status === 'ditolak');
     $tahap = ['pending' => 1, 'diterima' => 2, 'diproses' => 3, 'selesai' => 4];
     $posisi = $tahap[$order->status] ?? 0;
+    $isRejected = in_array($order->status, ['ditolak', 'rejected'], true) || ($bayar && in_array($bayar->status, ['ditolak', 'rejected'], true));
+    $alasanTolak = $bayar?->rejection_reason ?: $bayar?->catatan ?: $order->rejection_reason ?: null;
+    $rawWa = preg_replace('/\D+/', '', (string) ($site['kontak'] ?? '085759185305'));
+    $waNumber = str_starts_with($rawWa, '0') ? '62'.substr($rawWa, 1) : (str_starts_with($rawWa, '62') ? $rawWa : ($rawWa !== '' ? '62'.$rawWa : '6285759185305'));
+    $waPesanTolak = 'Halo Admin HITSBAH Transport, saya ingin menanyakan alasan mengapa pembayaran / pesanan saya dengan nomor *'.$order->kode.'* (Total: Rp '.number_format((float) $order->total_pembayaran, 0, ',', '.').') ditolak. Mohon informasinya, terima kasih.';
+    $waRejectUrl = 'https://wa.me/'.$waNumber.'?text='.urlencode($waPesanTolak);
 @endphp
 <style>
     .ord-done-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:18px 22px;border-radius:16px;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);border:1px solid #a7f3d0;color:#065f46}
@@ -18,6 +24,13 @@
     .ord-done-btn:hover{background:#047857;transform:translateY(-1px)}
     .ord-notif-toast{position:fixed;top:80px;right:20px;z-index:1100;display:flex;align-items:center;gap:10px;max-width:min(360px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:#0f172a;color:#ffffff;font-size:13px;font-weight:600;box-shadow:0 16px 32px -12px rgba(15,23,42,.45);transition:opacity .35s ease,transform .35s ease}
     .ord-notif-toast.is-hidden{opacity:0;transform:translateY(-8px);pointer-events:none}
+    .ord-reject-box{margin-top:14px;padding:14px 16px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;line-height:1.5}
+    .ord-reject-reason{margin-top:6px;padding:8px 11px;border-radius:10px;background:#ffffff;border:1px solid #fecaca;color:#7f1d1d;font-weight:600;word-break:break-word}
+    .ord-wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 16px;margin-top:12px;border-radius:12px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;text-align:center;box-shadow:0 6px 16px rgba(22,163,74,.25);transition:transform .2s ease,box-shadow .2s ease}
+    .ord-wa-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(22,163,74,.32)}
+    .ord-wa-btn svg{width:17px;height:17px;flex-shrink:0}
+    .ord-reorder-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 16px;margin-top:8px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;color:#334155;font-size:13px;font-weight:600;text-decoration:none;text-align:center;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+    .ord-reorder-btn:hover{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
 </style>
 
 <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -38,6 +51,7 @@
     @if ($langkahCheckout)<x-checkout-steps :current="$langkahCheckout" />@endif
     <x-breadcrumb :items="['Pesanan' => route('user.orders.index'), $order->kode => null]" />
 
+    <div id="orderDetailContainer">
     @if ($order->status === 'selesai')
         <div class="ord-done-banner">
             <div class="ord-done-left">
@@ -65,9 +79,16 @@
         <div class="flex flex-wrap gap-2"><x-badge :status="$order->status" type="order" class="text-sm!" /><x-badge :status="$order->status_pembayaran" type="pembayaran" class="text-sm!" /></div>
     </div>
 
-    {{-- Tahapan status --}}
-    @if ($order->status === 'ditolak')
-        <x-alert type="error" class="mt-5">Pesanan ini ditolak oleh admin. Stok produk telah dikembalikan dan jadwal pemasangan (jika ada) dibatalkan.</x-alert>
+    @if (in_array($order->status, ['ditolak', 'rejected'], true))
+        <div class="ord-reject-box">
+            <p class="font-bold">Pesanan ini ditolak oleh admin.</p>
+            <p class="mt-1">Stok produk telah dikembalikan dan jadwal pemasangan (jika ada) dibatalkan.</p>
+            @if ($alasanTolak)
+                <p class="ord-reject-reason">Alasan: {{ $alasanTolak }}</p>
+            @else
+                <p class="mt-2">Butuh kejelasan mengenai penolakan ini? Hubungi admin kami melalui tombol di bawah dengan menyertakan nomor pesanan Anda.</p>
+            @endif
+        </div>
     @else
         <ol class="mt-6 grid grid-cols-4 gap-2 text-center text-xs sm:text-sm" aria-label="Tahapan pesanan">
             @foreach (['Pending', 'Diterima', 'Diproses', 'Selesai'] as $i => $nama)
@@ -110,26 +131,109 @@
                         <div class="flex justify-between gap-3"><dt class="text-ink-500">Dikirim</dt><dd class="font-medium">{{ tanggal_id($bayar->tanggal_bayar, true) }}</dd></div>
                     </dl>
                     @if ($bayar->bukti_url)<a href="{{ $bayar->bukti_url }}" target="_blank" rel="noopener" class="mt-3 block"><img src="{{ $bayar->bukti_url }}" alt="Bukti pembayaran" loading="lazy" class="max-h-48 w-full rounded-lg border border-ink-100 object-cover"></a>@endif
-                    @if ($bayar->status === 'ditolak' && $bayar->catatan)<x-alert type="error" class="mt-3">{{ $bayar->catatan }}</x-alert>@endif
-                    @if ($bayar->metode === 'fintar' && ! in_array($bayar->status, ['diverifikasi', 'berhasil'], true))
-                        <div class="mt-4 space-y-2.5">
-                            @if ($bayar->payment_url)
-                                <a href="{{ $bayar->payment_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full justify-center" style="background:#dc2626;color:#ffffff;">Bayar Sekarang via Fintar</a>
+                    @if ($isRejected)
+                        <div class="ord-reject-box">
+                            @if ($alasanTolak)
+                                <p class="font-bold">Alasan: {{ $alasanTolak }}</p>
+                            @else
+                                <p>Butuh kejelasan mengenai penolakan ini? Hubungi admin kami melalui tombol di bawah dengan menyertakan nomor pesanan Anda.</p>
                             @endif
+                        </div>
+                        <a href="{{ $waRejectUrl }}" target="_blank" rel="noopener noreferrer" class="ord-wa-btn no-loading" data-no-loading="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43Zm-8.47 18.3h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+                            <span>Tanyakan Alasan ke Admin via WhatsApp</span>
+                        </a>
+                        <a href="{{ route('produk.index') }}" class="ord-reorder-btn">Lihat Katalog / Pesan Ulang</a>
+                    @endif
+                    @if ($bayar->metode === 'fintar' && ! in_array($order->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai'], true) && ! in_array($bayar->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai', 'berhasil', 'lunas', 'diverifikasi'], true))
+                        <div class="mt-4">
                             <form method="POST" action="{{ route('user.payment.fintar.check', $order->id_order) }}">
                                 @csrf
                                 <button type="submit" class="btn btn-outline w-full justify-center">Cek Status Pembayaran</button>
                             </form>
                         </div>
-                    @elseif ($bayar->status === 'pending')
+                    @elseif ($bayar->status === 'pending' && ! $isRejected)
                         <p class="mt-3 text-xs text-ink-500">Pembayaran Anda sedang diperiksa admin.</p>
                     @endif
                 @else
                     <p class="mt-2 text-sm text-ink-600">Pembayaran belum dilakukan.</p>
+                    @if ($isRejected)
+                        <div class="ord-reject-box">
+                            <p>Butuh kejelasan mengenai penolakan ini? Hubungi admin kami melalui tombol di bawah dengan menyertakan nomor pesanan Anda.</p>
+                        </div>
+                        <a href="{{ $waRejectUrl }}" target="_blank" rel="noopener noreferrer" class="ord-wa-btn no-loading" data-no-loading="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43Zm-8.47 18.3h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+                            <span>Tanyakan Alasan ke Admin via WhatsApp</span>
+                        </a>
+                        <a href="{{ route('produk.index') }}" class="ord-reorder-btn">Lihat Katalog / Pesan Ulang</a>
+                    @endif
                 @endif
                 @if ($bisaBayar)<a href="{{ route('user.payment.show', $order->id_order) }}" class="btn btn-primary mt-4 w-full">{{ $bayar ? 'Kirim Ulang Pembayaran' : 'Bayar Sekarang' }}</a>@endif
             </section>
         </div>
     </div>
+    </div>
 </div>
+
+<script>
+    (function () {
+        var statusUrl = @js(route('user.orders.status', $order->id_order));
+        var currentStatus = @js($order->status);
+        var currentPaymentStatus = @js(optional($order->pembayaran)->status);
+        var currentRejectionReason = @js($alasanTolak);
+        var finalStatuses = ['selesai', 'ditolak', 'dibatalkan'];
+        var timer = null;
+
+        function pollOrderDetail() {
+            if (finalStatuses.indexOf(currentStatus) !== -1) {
+                if (timer) clearInterval(timer);
+                return;
+            }
+            fetch(statusUrl, {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+                if (!data) return;
+                var changed = data.status !== currentStatus ||
+                    (data.payment_status || null) !== (currentPaymentStatus || null) ||
+                    (data.rejection_reason || null) !== (currentRejectionReason || null);
+
+                if (!changed) return;
+
+                currentStatus = data.status;
+                currentPaymentStatus = data.payment_status || null;
+                currentRejectionReason = data.rejection_reason || null;
+
+                fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.text() : null; })
+                .then(function (html) {
+                    if (!html) return;
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var fresh = doc.getElementById('orderDetailContainer');
+                    var current = document.getElementById('orderDetailContainer');
+                    if (fresh && current) {
+                        current.innerHTML = fresh.innerHTML;
+                    }
+                    if (typeof window.toast === 'function') {
+                        window.toast('Status pesanan berhasil diperbarui secara otomatis', 'success');
+                    }
+                    if (finalStatuses.indexOf(currentStatus) !== -1 && timer) {
+                        clearInterval(timer);
+                    }
+                })
+                .catch(function () {});
+            })
+            .catch(function () {});
+        }
+
+        if (finalStatuses.indexOf(currentStatus) === -1) {
+            timer = setInterval(pollOrderDetail, 4000);
+        }
+    })();
+</script>
 @endsection

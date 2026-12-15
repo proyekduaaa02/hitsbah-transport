@@ -122,9 +122,9 @@ class OrderService
      *
      * @throws DomainException bila transisi tidak diizinkan
      */
-    public function ubahStatus(Order $order, string $statusBaru): Order
+    public function ubahStatus(Order $order, string $statusBaru, ?string $rejectionReason = null): Order
     {
-        return DB::transaction(function () use ($order, $statusBaru) {
+        return DB::transaction(function () use ($order, $statusBaru, $rejectionReason) {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id_order);
 
             if (! in_array($statusBaru, self::TRANSISI[$order->status] ?? [], true)) {
@@ -146,11 +146,21 @@ class OrderService
             }
 
             if ($statusBaru === Order::STATUS_DITOLAK) {
+                $alasanFinal = $rejectionReason ?: 'Pesanan ditolak oleh admin.';
                 $this->kembalikanStok($order);
                 $order->bookings()->whereIn('status_pemasangan', ['menunggu', 'dijadwalkan'])->update(['status_pemasangan' => 'dibatalkan']);
                 if ($order->pembayaran && $order->pembayaran->status === 'pending') {
-                    $order->pembayaran->update(['status' => 'ditolak', 'catatan' => 'Pesanan ditolak oleh admin.']);
+                    $order->pembayaran->update([
+                        'status' => 'ditolak',
+                        'catatan' => $alasanFinal,
+                        'rejection_reason' => $alasanFinal,
+                    ]);
                 }
+                $order->update([
+                    'status' => $statusBaru,
+                    'rejection_reason' => $alasanFinal,
+                ]);
+                return $order;
             }
 
             $order->update(['status' => $statusBaru]);

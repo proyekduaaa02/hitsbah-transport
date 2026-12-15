@@ -13,10 +13,17 @@
     .pf-banner::after{content:"";position:absolute;right:24px;bottom:-28px;width:120px;height:120px;border-radius:9999px;border:1px solid rgba(255,255,255,.12);pointer-events:none}
     .pf-identity{padding:0 28px 22px;text-align:center;border-bottom:1px solid #f1f5f9}
     .pf-avatar-wrap{position:relative;width:76px;height:76px;margin:-38px auto 12px;z-index:2}
-    .pf-avatar{position:relative;width:76px;height:76px;border-radius:50%;border:4px solid #ffffff;background:#111827;color:#ffffff;box-shadow:0 6px 16px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;text-transform:uppercase;overflow:hidden;cursor:pointer}
+    .pf-avatar{position:relative;width:76px;height:76px;border-radius:50%;border:4px solid #ffffff;background:#111827;color:#ffffff;box-shadow:0 6px 16px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;text-transform:uppercase;overflow:hidden;cursor:pointer;padding:0;transition:transform .2s ease,box-shadow .2s ease}
+    .pf-avatar:hover{transform:scale(1.04);box-shadow:0 10px 22px rgba(15,23,42,.2)}
     .pf-avatar-img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-    .pf-avatar-overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease}
-    .pf-avatar:hover .pf-avatar-overlay{opacity:1}
+    .pf-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+    .pf-lightbox.is-open{display:flex}
+    .pf-lightbox-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92vw}
+    .pf-lightbox-close{position:fixed;top:20px;right:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.65);color:#ffffff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+    .pf-lightbox-close:hover{background:rgba(220,38,38,.9);transform:scale(1.06)}
+    .pf-lightbox-img{max-width:340px;max-height:340px;width:85vw;height:85vw;object-fit:cover;object-position:center;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.2);background:#111827}
+    .pf-lightbox-init{max-width:340px;max-height:340px;width:85vw;height:85vw;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.2);background:linear-gradient(135deg,#111827 0%,#7f1d1d 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:800;text-transform:uppercase}
+    .pf-lightbox-name{color:#ffffff;font-size:16px;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.4)}
     .pf-avatar-actions{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
     .pf-pill-change{display:inline-flex;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer;transition:background-color .18s ease,border-color .18s ease}
     .pf-pill-change:hover{background:#f1f5f9;border-color:#94a3b8}
@@ -54,8 +61,24 @@
     .pf-pw-toggle-btn:hover{background:#fef2f2}
     .pf-pw-box.is-open .pf-pw-toggle-btn{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
     .pf-pw-box.is-open .pf-pw-toggle-btn:hover{background:#e2e8f0;color:#0f172a}
-    .pf-pw-fields{max-height:0;opacity:0;overflow:hidden;margin-top:0;transition:max-height .3s ease,opacity .22s ease,margin-top .22s ease}
-    .pf-pw-box.is-open .pf-pw-fields{max-height:520px;opacity:1;margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}
+    .pf-pw-fields{max-height:0;opacity:0;overflow:hidden;margin-top:0;transition:max-height .35s ease,opacity .22s ease,margin-top .22s ease}
+    .pf-pw-box.is-open .pf-pw-fields{max-height:680px;opacity:1;margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}
+    .pf-otp-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#ffffff;border:1px solid #e2e8f0;margin-bottom:14px}
+    .pf-otp-info{font-size:12.5px;color:#475569;line-height:1.45}
+    .pf-otp-info strong{color:#0f172a}
+    .pf-otp-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .18s ease,color .18s ease}
+    .pf-otp-btn:hover:not(:disabled){background:#dc2626;color:#ffffff}
+    .pf-otp-btn:disabled{opacity:.6;cursor:not-allowed}
+    .pf-otp-status{margin-bottom:12px;font-size:12px;font-weight:600;display:none}
+    .pf-otp-status.is-ok{display:block;color:#047857}
+    .pf-otp-status.is-err{display:block;color:#dc2626}
+    .pf-otp-input{letter-spacing:4px;text-align:center;font-weight:700;font-size:16px}
+    .pf-otp-row{display:flex;align-items:center;gap:10px}
+    .pf-otp-row .pf-input{flex:1;min-width:0}
+    .pf-otp-verify-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;border:0;background:#dc2626;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background-color .18s ease,transform .15s ease}
+    .pf-otp-verify-btn:hover:not(:disabled){background:#b91c1c;transform:translateY(-1px)}
+    .pf-otp-verify-btn:disabled{opacity:.6;cursor:not-allowed}
+    .pf-verified-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:13px;font-weight:700;margin-bottom:14px;width:100%}
     .pf-actions{margin-top:22px;display:flex;justify-content:flex-end}
     .pf-btn-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:0;border-radius:12px;background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%);color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 10px 20px -8px rgba(220,38,38,.65);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
     .pf-btn-save:hover{transform:translateY(-1px);box-shadow:0 14px 24px -8px rgba(185,28,28,.75);filter:brightness(1.03)}
@@ -83,11 +106,10 @@
 
                 <div class="pf-identity">
                     <div class="pf-avatar-wrap">
-                        <label for="pf-avatar-input" class="pf-avatar" title="Ganti foto profil">
+                        <button type="button" id="pf-avatar-btn" class="pf-avatar" aria-label="Lihat foto profil">
                             <img id="pf-avatar-preview" src="{{ $user->avatar_url ?? '' }}" alt="{{ $user->nama }}" class="pf-avatar-img" style="{{ $user->avatar_url ? '' : 'display:none;' }}">
                             <span id="pf-avatar-initial" style="{{ $user->avatar_url ? 'display:none;' : '' }}">{{ mb_substr($user->nama, 0, 1) }}</span>
-                            <span class="pf-avatar-overlay">Ganti</span>
-                        </label>
+                        </button>
                         <input id="pf-avatar-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden>
                         <input id="pf-remove-avatar" type="hidden" name="hapus_avatar" value="0">
                     </div>
@@ -139,7 +161,8 @@
                     </div>
 
                     @php
-                        $pwOpen = $errors->has('current_password') || $errors->has('password') || $errors->has('password_lama') || $errors->has('password_baru') || $errors->has('password_confirmation');
+                        $otpVerified = \Illuminate\Support\Facades\Cache::get('pwd_verified_'.$user->id_user) === true;
+                        $pwOpen = $errors->hasAny(['password', 'password_confirmation']);
                     @endphp
                     <div id="pf-pw-box" class="pf-pw-box {{ $pwOpen ? 'is-open' : '' }}">
                         <div id="pf-pw-head" class="pf-pw-head" role="button" tabindex="0" aria-expanded="{{ $pwOpen ? 'true' : 'false' }}" aria-controls="pf-pw-fields">
@@ -156,36 +179,51 @@
                         </div>
 
                         <div id="pf-pw-fields" class="pf-pw-fields">
-                            <div class="pf-field">
-                                <label for="pf-password-lama" class="pf-label">Password Lama</label>
-                                <div class="pf-input-wrap">
-                                    <input id="pf-password-lama" type="password" name="password_lama" autocomplete="current-password" class="pf-input pf-input-pw {{ $errors->has('password_lama') ? 'is-invalid' : '' }}">
-                                    <button type="button" class="pf-eye" data-pf-toggle="pf-password-lama" aria-label="Tampilkan password">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-                                    </button>
+                            <div id="pf-step-1" style="{{ $otpVerified ? 'display:none;' : '' }}">
+                                <div class="pf-otp-banner">
+                                    <div class="pf-otp-info">
+                                        Kode verifikasi 6 digit akan dikirim ke:<br>
+                                        <strong>{{ $user->email }}</strong>
+                                    </div>
+                                    <button type="button" id="pf-otp-send" class="pf-otp-btn no-loading" data-no-loading="true" data-otp-url="{{ route('profile.password.otp') }}">Kirim Kode Verifikasi</button>
                                 </div>
-                                @error('password_lama')<p class="pf-err">{{ $message }}</p>@enderror
+                                <p id="pf-otp-status" class="pf-otp-status" role="status"></p>
+
+                                <div id="pf-otp-row-wrap" class="pf-field" style="display:none;">
+                                    <label for="pf-password-otp" class="pf-label">Kode Verifikasi Email (6 Digit)</label>
+                                    <div class="pf-otp-row">
+                                        <input id="pf-password-otp" type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" class="pf-input pf-otp-input">
+                                        <button type="button" id="pf-otp-verify" class="pf-otp-verify-btn no-loading" data-no-loading="true" data-verify-url="{{ route('profile.password.otp.verify') }}">Verifikasi Kode</button>
+                                    </div>
+                                    <p id="pf-otp-err" class="pf-err" style="display:none;"></p>
+                                </div>
                             </div>
 
-                            <div class="pf-row-2">
-                                <div class="pf-field">
-                                    <label for="pf-password" class="pf-label">Password Baru</label>
-                                    <div class="pf-input-wrap">
-                                        <input id="pf-password" type="password" name="password" autocomplete="new-password" class="pf-input pf-input-pw {{ $errors->has('password') ? 'is-invalid' : '' }}">
-                                        <button type="button" class="pf-eye" data-pf-toggle="pf-password" aria-label="Tampilkan password">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-                                        </button>
-                                    </div>
-                                    @error('password')<p class="pf-err">{{ $message }}</p>@enderror
+                            <div id="pf-step-2" style="{{ $otpVerified ? '' : 'display:none;' }}">
+                                <div class="pf-verified-pill">
+                                    <span>&#10003; Email Terverifikasi &mdash; Silakan masukkan password baru Anda</span>
                                 </div>
 
-                                <div class="pf-field">
-                                    <label for="pf-password-confirmation" class="pf-label">Konfirmasi Password</label>
-                                    <div class="pf-input-wrap">
-                                        <input id="pf-password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="pf-input pf-input-pw {{ $errors->has('password') ? 'is-invalid' : '' }}">
-                                        <button type="button" class="pf-eye" data-pf-toggle="pf-password-confirmation" aria-label="Tampilkan password">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-                                        </button>
+                                <div class="pf-row-2">
+                                    <div class="pf-field">
+                                        <label for="pf-password" class="pf-label">Password Baru</label>
+                                        <div class="pf-input-wrap">
+                                            <input id="pf-password" type="password" name="password" autocomplete="new-password" class="pf-input pf-input-pw {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                                            <button type="button" class="pf-eye" data-pf-toggle="pf-password" aria-label="Tampilkan password">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                                            </button>
+                                        </div>
+                                        @error('password')<p class="pf-err">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div class="pf-field">
+                                        <label for="pf-password-confirmation" class="pf-label">Konfirmasi Password Baru</label>
+                                        <div class="pf-input-wrap">
+                                            <input id="pf-password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="pf-input pf-input-pw {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                                            <button type="button" class="pf-eye" data-pf-toggle="pf-password-confirmation" aria-label="Tampilkan password">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -204,12 +242,21 @@
     </div>
 </div>
 
+<div id="pf-lightbox" class="pf-lightbox" role="dialog" aria-modal="true" aria-label="Preview Foto Profil">
+    <button type="button" id="pf-lightbox-close" class="pf-lightbox-close" aria-label="Tutup preview">&times;</button>
+    <div class="pf-lightbox-box">
+        <img id="pf-lightbox-img" src="{{ $user->avatar_url ?? '' }}" alt="{{ $user->nama }}" class="pf-lightbox-img" style="{{ $user->avatar_url ? '' : 'display:none;' }}">
+        <div id="pf-lightbox-init" class="pf-lightbox-init" style="{{ $user->avatar_url ? 'display:none;' : '' }}">{{ mb_substr($user->nama, 0, 1) }}</div>
+        <p class="pf-lightbox-name">{{ $user->nama }}</p>
+    </div>
+</div>
+
 <script>
     (function () {
         var box = document.getElementById('pf-pw-box');
         var head = document.getElementById('pf-pw-head');
         var btn = document.getElementById('pf-pw-btn');
-        var pwIds = ['pf-password-lama', 'pf-password', 'pf-password-confirmation'];
+        var pwIds = ['pf-password-otp', 'pf-password', 'pf-password-confirmation'];
 
         function togglePasswordBox() {
             if (!box || !head || !btn) return;
@@ -221,10 +268,146 @@
                     var el = document.getElementById(id);
                     if (el) {
                         el.value = '';
-                        el.type = 'password';
+                        if (id !== 'pf-password-otp') el.type = 'password';
                     }
                 });
             }
+        }
+
+        var otpBtn = document.getElementById('pf-otp-send');
+        var otpStatus = document.getElementById('pf-otp-status');
+        var otpRowWrap = document.getElementById('pf-otp-row-wrap');
+        var otpInput = document.getElementById('pf-password-otp');
+        var otpVerifyBtn = document.getElementById('pf-otp-verify');
+        var otpErr = document.getElementById('pf-otp-err');
+        var step1 = document.getElementById('pf-step-1');
+        var step2 = document.getElementById('pf-step-2');
+        var pwNewInput = document.getElementById('pf-password');
+        var otpTimer = null;
+
+        function startOtpCountdown(seconds) {
+            if (!otpBtn) return;
+            if (otpTimer) clearInterval(otpTimer);
+            var sisa = seconds;
+            otpBtn.disabled = true;
+            otpBtn.textContent = 'Kirim Ulang (' + sisa + 's)';
+            otpTimer = setInterval(function () {
+                sisa -= 1;
+                if (sisa <= 0) {
+                    clearInterval(otpTimer);
+                    otpBtn.disabled = false;
+                    otpBtn.textContent = 'Kirim Ulang Kode';
+                } else {
+                    otpBtn.textContent = 'Kirim Ulang (' + sisa + 's)';
+                }
+            }, 1000);
+        }
+
+        if (otpBtn) {
+            otpBtn.addEventListener('click', function () {
+                var url = otpBtn.getAttribute('data-otp-url');
+                var csrf = document.querySelector('meta[name="csrf-token"]');
+                if (!url) return;
+                otpBtn.disabled = true;
+                otpBtn.textContent = 'Mengirim...';
+                if (otpStatus) {
+                    otpStatus.className = 'pf-otp-status';
+                    otpStatus.textContent = '';
+                }
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(function (res) {
+                    return res.json().then(function (data) {
+                        return { ok: res.ok, data: data };
+                    });
+                })
+                .then(function (result) {
+                    if (result.ok && result.data.ok) {
+                        if (otpStatus) {
+                            otpStatus.className = 'pf-otp-status is-ok';
+                            otpStatus.textContent = result.data.message;
+                        }
+                        if (otpRowWrap) otpRowWrap.style.display = 'block';
+                        if (otpInput) otpInput.focus();
+                        startOtpCountdown(60);
+                    } else {
+                        if (otpStatus) {
+                            otpStatus.className = 'pf-otp-status is-err';
+                            otpStatus.textContent = (result.data && result.data.message) ? result.data.message : 'Gagal mengirim kode verifikasi.';
+                        }
+                        otpBtn.disabled = false;
+                        otpBtn.textContent = 'Kirim Kode Verifikasi';
+                    }
+                })
+                .catch(function () {
+                    if (otpStatus) {
+                        otpStatus.className = 'pf-otp-status is-err';
+                        otpStatus.textContent = 'Terjadi kesalahan jaringan saat mengirim kode.';
+                    }
+                    otpBtn.disabled = false;
+                    otpBtn.textContent = 'Kirim Kode Verifikasi';
+                });
+            });
+        }
+
+        if (otpVerifyBtn && otpInput) {
+            otpVerifyBtn.addEventListener('click', function () {
+                var url = otpVerifyBtn.getAttribute('data-verify-url');
+                var csrf = document.querySelector('meta[name="csrf-token"]');
+                var otpVal = (otpInput.value || '').trim();
+                if (!url) return;
+                if (otpErr) {
+                    otpErr.style.display = 'none';
+                    otpErr.textContent = '';
+                }
+                otpVerifyBtn.disabled = true;
+                otpVerifyBtn.textContent = 'Memeriksa...';
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ otp: otpVal })
+                })
+                .then(function (res) {
+                    return res.json().then(function (data) {
+                        return { ok: res.ok, data: data };
+                    });
+                })
+                .then(function (result) {
+                    if (result.ok && result.data.verified) {
+                        if (step1) step1.style.display = 'none';
+                        if (step2) step2.style.display = 'block';
+                        if (pwNewInput) pwNewInput.focus();
+                    } else {
+                        if (otpErr) {
+                            otpErr.style.display = 'block';
+                            otpErr.textContent = (result.data && result.data.message) ? result.data.message : 'Kode verifikasi salah atau sudah kedaluwarsa.';
+                        }
+                        otpVerifyBtn.disabled = false;
+                        otpVerifyBtn.textContent = 'Verifikasi Kode';
+                    }
+                })
+                .catch(function () {
+                    if (otpErr) {
+                        otpErr.style.display = 'block';
+                        otpErr.textContent = 'Terjadi kesalahan jaringan saat memverifikasi kode.';
+                    }
+                    otpVerifyBtn.disabled = false;
+                    otpVerifyBtn.textContent = 'Verifikasi Kode';
+                });
+            });
         }
 
         if (head) {
@@ -272,6 +455,49 @@
                 removeBtn.style.display = 'none';
             });
         }
+
+        var avatarBtn = document.getElementById('pf-avatar-btn');
+        var lightbox = document.getElementById('pf-lightbox');
+        var lightboxClose = document.getElementById('pf-lightbox-close');
+        var lightboxImg = document.getElementById('pf-lightbox-img');
+        var lightboxInit = document.getElementById('pf-lightbox-init');
+
+        function syncLightboxSource() {
+            if (!lightboxImg || !lightboxInit) return;
+            var hasPhoto = avatarPreview && avatarPreview.style.display !== 'none' && avatarPreview.getAttribute('src');
+            if (hasPhoto) {
+                lightboxImg.src = avatarPreview.src;
+                lightboxImg.style.display = 'block';
+                lightboxInit.style.display = 'none';
+            } else {
+                lightboxImg.style.display = 'none';
+                lightboxInit.style.display = 'flex';
+            }
+        }
+
+        function closeLightbox() {
+            if (lightbox) lightbox.classList.remove('is-open');
+        }
+
+        if (avatarBtn && lightbox) {
+            avatarBtn.addEventListener('click', function () {
+                syncLightboxSource();
+                lightbox.classList.add('is-open');
+            });
+            lightbox.addEventListener('click', function (e) {
+                if (e.target === lightbox) closeLightbox();
+            });
+        }
+
+        if (lightboxClose) {
+            lightboxClose.addEventListener('click', closeLightbox);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+                closeLightbox();
+            }
+        });
 
         document.querySelectorAll('[data-pf-toggle]').forEach(function (eyeBtn) {
             eyeBtn.addEventListener('click', function () {

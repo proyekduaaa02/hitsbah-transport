@@ -9,9 +9,13 @@
         $pesan[] = ['tipe' => 'error', 'teks' => 'Periksa kembali isian formulir Anda.'];
     }
 @endphp
-{{-- Wadah toast global (kanan bawah). Dipakai juga oleh JavaScript: window.toast('pesan', 'success|error') --}}
+<style>
+    @media (min-width:769px){
+        .ht-toast-stack{bottom:92px !important;right:24px !important}
+    }
+</style>
 <div x-data x-init="@foreach ($pesan as $p) $store.toasts.push(@js($p['teks']), @js($p['tipe'])); @endforeach"
-     class="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[calc(100%-2rem)] flex-col items-end gap-2 sm:w-96" aria-live="polite" aria-atomic="false">
+     class="ht-toast-stack pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[calc(100%-2rem)] flex-col items-end gap-2 sm:w-96" aria-live="polite" aria-atomic="false">
     <template x-for="t in $store.toasts.items" :key="t.id">
         <div role="status" :class="t.leaving ? 'toast-out' : 'toast-in'"
              class="pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_40px_-18px_rgba(17,17,17,0.35)]">

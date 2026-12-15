@@ -20,13 +20,15 @@ class ProfileRequest extends FormRequest
             'alamat' => ['required', 'string', 'max:500'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'hapus_avatar' => ['nullable', 'boolean'],
-            'password_lama' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
 
     public function attributes(): array
     {
-        return ['password_lama' => 'password lama'];
+        return [
+            'password_otp' => 'kode verifikasi email',
+            'password' => 'password baru',
+        ];
     }
 }

@@ -20,7 +20,7 @@ class Order extends Model
 
     protected $primaryKey = 'id_order';
 
-    protected $fillable = ['id_user', 'tanggal_order', 'total_pembayaran', 'status'];
+    protected $fillable = ['id_user', 'tanggal_order', 'total_pembayaran', 'status', 'rejection_reason'];
 
     protected function casts(): array
     {

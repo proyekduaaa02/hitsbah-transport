@@ -31,9 +31,10 @@
     .wa-send{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 14px;border:0;border-radius:10px;background:#25D366;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .2s}
     .wa-send:hover{background:#1ebe5d}
     @media (max-width:768px){
-        .wa-widget{bottom:16px;right:16px}
+        .wa-widget{bottom:calc(98px + env(safe-area-inset-bottom));right:16px;transition:bottom .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+        body.bottom-nav-hidden .wa-widget,.wa-widget.dock-synced-down{bottom:calc(18px + env(safe-area-inset-bottom)) !important}
         .wa-fab{width:52px;height:52px}
-        .wa-popup{bottom:64px}
+        .wa-popup{bottom:64px;max-height:calc(100vh - 130px);overflow-y:auto}
     }
 </style>
 

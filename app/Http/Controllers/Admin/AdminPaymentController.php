@@ -60,12 +60,30 @@ class AdminPaymentController extends ManageController
 
     public function reject(Request $request, Pembayaran $payment): RedirectResponse
     {
-        $data = $request->validate(['catatan' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $alasan = trim((string) ($data['rejection_reason'] ?? $data['catatan'] ?? ''));
 
         try {
-            $this->payments->tolak($payment, $data['catatan'] ?? null);
+            $this->payments->tolak($payment, $alasan !== '' ? $alasan : null);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        $payment->loadMissing('order');
+        if ($payment->order) {
+            UserNotification::create([
+                'user_id' => $payment->order->id_user,
+                'order_id' => $payment->order->id_order,
+                'target_url' => '/user/orders/'.$payment->order->id_order,
+                'title' => 'Pembayaran Pesanan #'.$payment->order->kode.' Ditolak',
+                'message' => $alasan !== '' ? 'Alasan penolakan: '.$alasan : 'Bukti pembayaran tidak valid. Silakan kirim ulang bukti pembayaran.',
+                'type' => 'order_status',
+                'is_read' => false,
+            ]);
         }
 
         return back()->with('success', 'Pembayaran ditolak. Pelanggan dapat mengirim ulang bukti pembayaran.');

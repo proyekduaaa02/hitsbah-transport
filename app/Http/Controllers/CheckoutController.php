@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\InstallationService;
 use App\Models\Pembayaran;
+use App\Services\AdminNotificationService;
 use App\Services\FintarService;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,14 @@ class CheckoutController extends Controller
             : null;
 
         $order = $this->orders->checkoutKeranjang($request->user(), $jasa);
+
+        AdminNotificationService::notifyAdmins(
+            'Pesanan baru #'.$order->kode.' dari '.$request->user()->nama,
+            'Total '.rupiah($order->total_pembayaran).'. Klik untuk melihat detail pesanan.',
+            'admin_order',
+            $order->id_order,
+            '/admin/orders/'.$order->id_order
+        );
 
         if ($request->input('metode_pembayaran') === 'fintar') {
             try {

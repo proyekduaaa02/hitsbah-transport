@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Produk;
 use App\Models\Review;
+use App\Services\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -44,6 +45,14 @@ class ReviewController extends Controller
         Review::updateOrCreate(
             ['id_user' => $user->id_user, 'id_produk' => $request->integer('id_produk')],
             ['rating' => $request->integer('rating'), 'komen' => $request->input('komen')]
+        );
+
+        AdminNotificationService::notifyAdmins(
+            'Ulasan baru dari '.$user->nama,
+            'Memberikan rating '.$request->integer('rating').'/5 untuk produk.',
+            'admin_review',
+            null,
+            '/admin/reviews'
         );
 
         return back()->with('success', 'Terima kasih! Ulasan Anda berhasil disimpan.');

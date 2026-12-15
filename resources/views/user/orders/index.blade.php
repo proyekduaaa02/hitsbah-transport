@@ -14,6 +14,7 @@
         </form>
     </div>
 
+    <div id="ordersListContainer">
     @if ($orders->isEmpty())
         <div class="card mt-6"><x-empty-state icon="list" title="Belum ada pesanan" text="Pesanan Anda akan muncul di sini."><a href="{{ route('produk.index') }}" class="btn btn-primary">Mulai Belanja</a></x-empty-state></div>
     @else
@@ -39,5 +40,32 @@
         </div>
         <x-pagination :paginator="$orders" />
     @endif
+    </div>
 </div>
+
+<script>
+    (function () {
+        var container = document.getElementById('ordersListContainer');
+        if (!container) return;
+
+        function syncOrdersList() {
+            fetch(window.location.href, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (res) { return res.ok ? res.text() : null; })
+            .then(function (html) {
+                if (!html) return;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.getElementById('ordersListContainer');
+                if (fresh && fresh.innerHTML !== container.innerHTML) {
+                    container.innerHTML = fresh.innerHTML;
+                }
+            })
+            .catch(function () {});
+        }
+
+        setInterval(syncOrdersList, 6000);
+    })();
+</script>
 @endsection
