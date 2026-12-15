@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Pembayaran extends Model
 {
     public const METODE = [
+        'fintar' => 'Fintar (QRIS & Virtual Account)',
         'qris' => 'QRIS',
         'dana' => 'DANA',
         'ovo' => 'OVO',
@@ -19,7 +20,18 @@ class Pembayaran extends Model
 
     protected $primaryKey = 'id_pembayaran';
 
-    protected $fillable = ['id_order', 'metode', 'total_pembayaran', 'status', 'bukti_pembayaran', 'tanggal_bayar', 'catatan'];
+    protected $fillable = [
+        'id_order',
+        'metode',
+        'external_id',
+        'payment_url',
+        'gateway_reference',
+        'total_pembayaran',
+        'status',
+        'bukti_pembayaran',
+        'tanggal_bayar',
+        'catatan',
+    ];
 
     protected function casts(): array
     {

@@ -6,11 +6,9 @@ use App\Http\Requests\ProfileRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
-/**
- * Profil dipakai bersama oleh User, Admin, dan Super Admin; layout menyesuaikan role.
- */
 class ProfileController extends Controller
 {
     public function edit(Request $request): View
@@ -36,6 +34,20 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $user->fill($request->only('nama', 'email', 'alamat'));
+
+        if ($request->boolean('hapus_avatar') && ! $request->hasFile('avatar')) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $user->avatar = null;
+        }
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+        }
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->input('password'));

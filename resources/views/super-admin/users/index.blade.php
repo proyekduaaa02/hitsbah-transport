@@ -4,14 +4,14 @@
 @section('content')
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <form method="GET" class="relative w-full sm:w-80"><x-icon name="search" size="h-5 w-5" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / email..." class="form-input pl-10" aria-label="Cari user"></form>
-    <p class="text-sm text-ink-500">{{ $users->total() }} pelanggan terdaftar</p>
+    <p class="text-sm text-ink-500">{{ $users->count() }} pelanggan terdaftar</p>
 </div>
 
 <div class="card overflow-hidden">
     @if ($users->isEmpty())
         <x-empty-state icon="users" title="User tidak ditemukan" />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Pelanggan</th><th>Alamat</th><th class="text-center">Pesanan</th><th>Terdaftar</th><th></th></tr></thead>
             <tbody>@foreach ($users as $u)
                 <tr>
@@ -28,8 +28,6 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$users" />
-
 @foreach ($users as $u)
     @php $err = old('_form') === 'user-'.$u->id_user; @endphp
     <x-modal :name="'user-'.$u->id_user" title="Edit Akun Pelanggan" :show="$err">

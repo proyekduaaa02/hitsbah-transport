@@ -34,6 +34,5 @@
             </article>
         @endforeach
     </div>
-    <x-pagination :paginator="$reviews" />
 @endif
 @endsection

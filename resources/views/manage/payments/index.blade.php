@@ -12,7 +12,7 @@
     @if ($payments->isEmpty())
         <x-empty-state icon="credit-card" title="Belum ada pembayaran" text="Pembayaran yang dikirim pelanggan akan muncul di sini." />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Metode</th><th>Tanggal Bayar</th><th class="text-right">Total</th><th>Status</th><th></th></tr></thead>
             <tbody>@foreach ($payments as $p)
                 <tr>
@@ -27,5 +27,4 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$payments" />
 @endsection

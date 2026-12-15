@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -21,7 +22,7 @@ class User extends Authenticatable
     protected $primaryKey = 'id_user';
 
     /** `role` sengaja tidak masuk $fillable (mass assignment protection). */
-    protected $fillable = ['nama', 'email', 'password', 'alamat'];
+    protected $fillable = ['nama', 'email', 'avatar', 'password', 'alamat'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -50,6 +51,11 @@ class User extends Authenticatable
     public function serviceBookings(): HasMany
     {
         return $this->hasMany(ServiceBooking::class, 'id_user', 'id_user');
+    }
+
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class, 'user_id', 'id_user');
     }
 
     public function isUser(): bool
@@ -85,7 +91,19 @@ class User extends Authenticatable
         };
     }
 
-    /** Ambil (atau buat) keranjang milik user. */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($this->avatar)) {
+            return null;
+        }
+
+        return asset('storage/'.$this->avatar);
+    }
+
     public function getOrCreateCart(): Cart
     {
         return $this->cart()->firstOrCreate([]);

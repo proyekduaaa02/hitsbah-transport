@@ -23,8 +23,7 @@ class AdminBookingController extends ManageController
             ->when($request->query('tanggal'), fn ($q, $t) => $q->whereDate('jadwal_pemasangan', $t))
             ->when($request->query('q'), fn ($q, $kata) => $q->whereHas('user', fn ($u) => $u->where('nama', 'like', "%{$kata}%")))
             ->orderBy('jadwal_pemasangan', 'desc')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.bookings.index', [
             'bookings' => $daftar,

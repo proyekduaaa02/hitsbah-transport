@@ -4,15 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckoutRequest;
 use App\Models\InstallationService;
+use App\Models\Pembayaran;
+use App\Services\FintarService;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private OrderService $orders)
-    {
+    public function __construct(
+        private OrderService $orders,
+        private FintarService $fintar
+    ) {
     }
 
     public function show(Request $request): View|RedirectResponse
@@ -37,6 +42,32 @@ class CheckoutController extends Controller
             : null;
 
         $order = $this->orders->checkoutKeranjang($request->user(), $jasa);
+
+        if ($request->input('metode_pembayaran') === 'fintar') {
+            try {
+                $fintar = $this->fintar->createPayment($order);
+
+                Pembayaran::updateOrCreate(
+                    ['id_order' => $order->id_order],
+                    [
+                        'metode' => 'fintar',
+                        'external_id' => $fintar['external_id'],
+                        'payment_url' => $fintar['payment_url'],
+                        'gateway_reference' => $fintar['gateway_reference'],
+                        'total_pembayaran' => $order->total_pembayaran,
+                        'status' => 'pending',
+                        'bukti_pembayaran' => null,
+                        'tanggal_bayar' => now(),
+                        'catatan' => null,
+                    ]
+                );
+
+                return redirect()->away($fintar['payment_url']);
+            } catch (Throwable $e) {
+                return redirect()->route('user.orders.show', ['order' => $order->id_order, 'baru' => 1])
+                    ->with('error', 'Pesanan berhasil dibuat, namun gagal membuat link pembayaran Fintar: '.$e->getMessage());
+            }
+        }
 
         return redirect()->route('user.orders.show', ['order' => $order->id_order, 'baru' => 1])
             ->with('success', 'Pesanan berhasil dibuat. Silakan lanjutkan ke pembayaran.');

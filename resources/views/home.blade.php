@@ -1,37 +1,50 @@
 @extends('layouts.app')
 
-@section('title', 'Aksesoris Mobil Berkualitas & Jasa Pemasangan Profesional')
+@section('full_title', 'HITSBAH Transport | Aksesoris & Pemasangan Mobil')
 @section('meta_description', 'Beli aksesoris mobil berkualitas dan pesan jasa pemasangan profesional langsung di bengkel HITSBAH Transport, Lelea, Indramayu.')
 
 @section('content')
-{{-- ============ HERO ============ --}}
-<section class="relative overflow-hidden bg-white">
+<style>
+    .hero-section{overflow-x:hidden}
+    @media (max-width:768px){
+        .hero-grid{padding-top:32px;padding-bottom:40px;gap:32px}
+        .hero-title{font-size:clamp(1.75rem,6.5vw,2.25rem) !important;line-height:1.2 !important}
+        .hero-stats{gap:12px !important;margin-top:28px !important;padding-top:20px !important}
+        .hero-stats dd{font-size:1.25rem !important;line-height:1.3 !important;white-space:nowrap}
+        .hero-visual,.hero-car-wrapper,img[src*="hero-car"]{display:none !important}
+    }
+    @media (max-width:400px){
+        .hero-cta{flex-direction:column}
+        .hero-cta a{width:100%;justify-content:center}
+    }
+</style>
+<section class="hero-section relative overflow-hidden bg-white">
     <div class="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-accent-soft" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 opacity-[0.5]" aria-hidden="true" style="background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to bottom, #000, transparent 85%);"></div>
 
-    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
+    <div class="hero-grid relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
         <div>
             <span class="anim-up eyebrow inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 shadow-sm" style="--d: 0ms"><span class="h-1.5 w-1.5 rounded-full bg-accent pulse-dot"></span> Toko &amp; Bengkel Aksesoris Mobil</span>
-            <h1 class="h1 anim-up mt-5 text-fg" style="--d: 80ms">Aksesoris Mobil Berkualitas &amp; <span class="text-accent">Jasa Pemasangan</span> Profesional</h1>
+            <h1 class="hero-title h1 anim-up mt-5 text-fg" style="--d: 80ms">Aksesoris Mobil Berkualitas &amp; <span class="text-accent">Jasa Pemasangan</span> Profesional</h1>
             <p class="anim-up mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg" style="--d: 180ms">Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.</p>
-            <div class="anim-up mt-8 flex flex-wrap gap-3" style="--d: 280ms">
+            <div class="hero-cta anim-up mt-8 flex flex-wrap gap-3" style="--d: 280ms">
                 <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 text-base">Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" /></a>
                 <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="btn btn-outline px-6 py-3 text-base"><x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa</a>
             </div>
-            <dl class="anim-up mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-8" style="--d: 380ms">
+            <dl class="hero-stats anim-up mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-8" style="--d: 380ms">
                 <div><dt class="caption uppercase tracking-wider">Produk</dt><dd class="mt-1 text-2xl font-bold text-fg">{{ $totalProduk }}+</dd></div>
                 <div><dt class="caption uppercase tracking-wider">Layanan</dt><dd class="mt-1 text-2xl font-bold text-fg">{{ $totalJasa }}</dd></div>
                 <div><dt class="caption uppercase tracking-wider">Pemasangan</dt><dd class="mt-1 text-2xl font-bold text-fg">Di Tempat</dd></div>
             </dl>
         </div>
 
-        <div class="anim-right relative" style="--d: 200ms">
-            <x-hero-car class="relative z-10 w-full drop-shadow-sm" />
-            <div class="float-slow absolute -top-2 left-0 z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
+        <div class="hero-visual anim-right relative mx-auto w-full max-w-[520px]" style="--d: 200ms">
+            <img src="{{ asset('images/hero-car.png') }}" alt="HITSBAH Transport Mobil & Aksesoris" class="relative z-10 mx-auto h-auto w-full max-w-[520px] object-contain mix-blend-multiply drop-shadow-xl" loading="eager" fetchpriority="high">
+            <div style="top: 14%; left: -1rem;" class="float-slow absolute z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon name="wrench" size="h-5 w-5" /></span>
                 <span class="text-sm"><span class="block font-semibold text-fg">Pemasangan di Tempat</span><span class="caption">Teknisi berpengalaman</span></span>
             </div>
-            <div class="float-slower absolute -bottom-2 right-0 z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
+            <div style="bottom: 10%; right: -0.5rem;" class="float-slower absolute z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon name="calendar" size="h-5 w-5" /></span>
                 <span class="text-sm"><span class="block font-semibold text-fg">Booking Jadwal Online</span><span class="caption">Pilih jam yang tersedia</span></span>
             </div>
@@ -61,15 +74,15 @@
 </section>
 
 {{-- ============ PRODUK UNGGULAN ============ --}}
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
+<section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div data-reveal class="shopee-section-head flex flex-wrap items-end justify-between gap-4">
         <div><p class="eyebrow">Pilihan Terbaik</p><h2 class="h2 mt-2">Produk Unggulan</h2></div>
         <a href="{{ route('produk.index') }}" class="btn btn-outline">Semua Produk <x-icon name="arrow-right" size="h-4 w-4" /></a>
     </div>
     @if ($produkUnggulan->isEmpty())
         <x-empty-state class="mt-8" icon="cube" title="Produk belum tersedia" text="Katalog produk akan segera ditampilkan." />
     @else
-        <div data-stagger="80" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-stagger="80" class="shopee-grid mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($produkUnggulan as $produk)<x-product-card :produk="$produk" />@endforeach
         </div>
     @endif
@@ -92,8 +105,8 @@
 </section>
 
 {{-- ============ JASA PEMASANGAN ============ --}}
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
+<section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div data-reveal class="shopee-section-head flex flex-wrap items-end justify-between gap-4">
         <div><p class="eyebrow">Layanan Kami</p><h2 class="h2 mt-2">Jasa Pemasangan Profesional</h2><p class="mt-2 max-w-xl text-sm text-muted">Pemasangan dilakukan di bengkel HITSBAH Transport. Pilih jasa, tentukan jadwal, lalu datang sesuai waktu yang dipilih.</p></div>
         <a href="{{ route('jasa.index') }}" class="btn btn-outline">Lihat Semua Jasa <x-icon name="arrow-right" size="h-4 w-4" /></a>
     </div>
@@ -127,19 +140,78 @@
     </ol>
 </section>
 
-{{-- ============ TESTIMONI ============ --}}
 @if ($testimoni->isNotEmpty())
+@php $avgTesti = number_format((float) ($testimoni->avg('rating') ?: 4.9), 1); @endphp
+<style>
+    .ts-eyebrow{color:#dc2626;letter-spacing:2px;font-weight:700;font-size:12px;text-transform:uppercase}
+    .ts-rating-pill{display:inline-flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #e2e8f0;padding:6px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(15,23,42,.04);margin-top:12px;font-size:13px;color:#334155}
+    .ts-rating-pill strong{color:#0f172a;font-weight:800}
+    .ts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;margin-top:40px}
+    .ts-card{display:flex;flex-direction:column;justify-content:space-between;height:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+    .ts-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#dc2626,#ef4444);opacity:0;transition:opacity .25s ease}
+    .ts-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.07);border-color:#fecaca}
+    .ts-card:hover::before{opacity:1}
+    .ts-quote-mark{color:rgba(220,38,38,.07);font-size:72px;font-family:Georgia,serif;line-height:1;position:absolute;top:8px;right:20px;pointer-events:none;user-select:none}
+    .ts-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:2}
+    .ts-stars{display:inline-flex;align-items:center;gap:2px}
+    .ts-star-on{color:#f59e0b;font-size:16px;line-height:1}
+    .ts-star-off{color:#cbd5e1;font-size:16px;line-height:1}
+    .ts-score{margin-left:6px;font-size:12.5px;font-weight:700;color:#0f172a}
+    .ts-verified{background:#ecfdf5;color:#059669;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+    .ts-text{position:relative;z-index:2;font-size:14.5px;line-height:1.65;color:#334155;margin:14px 0 18px;flex:1}
+    .ts-foot{position:relative;z-index:2;border-top:1px solid #f1f5f9;padding-top:14px;display:flex;align-items:center;gap:12px}
+    .ts-avatar-img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center;border:2px solid #f1f5f9;flex-shrink:0}
+    .ts-avatar-init{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0f172a,#991b1b);color:#ffffff;font-size:15px;font-weight:800;text-transform:uppercase;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ts-name{display:block;font-weight:700;font-size:14px;color:#0f172a;line-height:1.3}
+    .ts-prod{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:12px;color:#64748b;line-height:1.35}
+    .ts-prod svg{width:13px;height:13px;color:#dc2626;flex-shrink:0}
+    @media (max-width:768px){
+        .ts-grid{grid-template-columns:1fr;gap:14px;margin-top:28px}
+        .ts-card{padding:20px}
+    }
+</style>
 <section class="border-y border-line bg-surface-alt">
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div data-reveal class="mx-auto max-w-2xl text-center"><p class="eyebrow">Testimoni</p><h2 class="h2 mt-2">Kata Pelanggan Kami</h2></div>
-        <div data-stagger="100" class="mt-10 grid gap-6 md:grid-cols-3">
+        <div data-reveal class="mx-auto max-w-2xl text-center">
+            <p class="ts-eyebrow">Testimoni</p>
+            <h2 class="h2 mt-2">Kata Pelanggan Kami</h2>
+            <p class="mt-2 text-sm text-muted">Pengalaman nyata pelanggan yang berbelanja aksesoris dan memasang langsung di bengkel kami.</p>
+            <div class="ts-rating-pill">
+                <span style="color:#f59e0b;font-size:15px;line-height:1;">&#9733;</span>
+                <strong>{{ $avgTesti }}/5.0</strong>
+                <span>Kepuasan Pelanggan Bengkel &amp; Aksesoris</span>
+            </div>
+        </div>
+        <div data-stagger="100" class="ts-grid">
             @foreach ($testimoni as $t)
-                <figure class="card flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                    <x-rating-stars :rating="$t->rating" />
-                    <blockquote class="mt-3 flex-1 text-sm leading-relaxed text-fg">“{{ $t->komen }}”</blockquote>
-                    <figcaption class="mt-4 flex items-center gap-3 border-t border-line pt-4">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-white">{{ mb_substr($t->user->nama, 0, 1) }}</span>
-                        <span><span class="block text-sm font-semibold text-fg">{{ $t->user->nama }}</span><span class="caption block">Membeli {{ $t->produk->nama }}</span></span>
+                @php $bintang = (int) round((float) $t->rating); @endphp
+                <figure class="ts-card">
+                    <span class="ts-quote-mark" aria-hidden="true">&rdquo;</span>
+                    <div>
+                        <div class="ts-top">
+                            <div class="ts-stars" aria-label="Rating {{ $bintang }} dari 5">
+                                @for ($s = 1; $s <= 5; $s++)
+                                    <span class="{{ $s <= $bintang ? 'ts-star-on' : 'ts-star-off' }}">&#9733;</span>
+                                @endfor
+                                <span class="ts-score">{{ number_format((float) $t->rating, 1) }}</span>
+                            </div>
+                            <span class="ts-verified">&#10003; Terverifikasi</span>
+                        </div>
+                        <blockquote class="ts-text">&ldquo;{{ $t->komen }}&rdquo;</blockquote>
+                    </div>
+                    <figcaption class="ts-foot">
+                        @if ($t->user?->avatar_url)
+                            <img src="{{ $t->user->avatar_url }}" alt="{{ $t->user->nama }}" class="ts-avatar-img" loading="lazy">
+                        @else
+                            <span class="ts-avatar-init">{{ mb_substr($t->user->nama ?? 'P', 0, 1) }}</span>
+                        @endif
+                        <div style="min-width:0;">
+                            <span class="ts-name">{{ $t->user->nama }}</span>
+                            <span class="ts-prod">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Zm3 0V6a3 3 0 0 1 6 0v1"/></svg>
+                                <span>{{ $t->produk->nama }}</span>
+                            </span>
+                        </div>
                     </figcaption>
                 </figure>
             @endforeach

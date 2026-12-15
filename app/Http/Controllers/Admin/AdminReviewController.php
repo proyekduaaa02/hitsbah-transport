@@ -21,8 +21,7 @@ class AdminReviewController extends ManageController
                     ->orWhereHas('user', fn ($u) => $u->where('nama', 'like', "%{$kata}%"));
             }))
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.reviews.index', ['reviews' => $daftar]);
     }

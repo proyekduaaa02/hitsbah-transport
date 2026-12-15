@@ -34,6 +34,26 @@
             </section>
 
             <section class="card p-5 text-sm text-ink-600">
+                <h2 class="font-semibold text-ink-900">Metode Pembayaran</h2>
+                <div class="mt-3 space-y-3">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
+                        <input type="radio" name="metode_pembayaran" value="fintar" class="mt-1 accent-red-600" @checked(old('metode_pembayaran') === 'fintar')>
+                        <div>
+                            <p class="font-semibold text-ink-900">Bayar Online Otomatis via Fintar (QRIS &amp; Virtual Account)</p>
+                            <p class="mt-0.5 text-xs text-ink-500">Langsung diarahkan ke halaman pembayaran Fintar Sandbox dan terverifikasi otomatis.</p>
+                        </div>
+                    </label>
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
+                        <input type="radio" name="metode_pembayaran" value="manual" class="mt-1 accent-red-600" @checked(old('metode_pembayaran', 'manual') === 'manual')>
+                        <div>
+                            <p class="font-semibold text-ink-900">Bayar di Tempat (Tunai) / Transfer Manual</p>
+                            <p class="mt-0.5 text-xs text-ink-500">Pilih metode tunai atau unggah bukti pembayaran manual setelah pesanan dibuat.</p>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card p-5 text-sm text-ink-600">
                 <h2 class="font-semibold text-ink-900">Alamat Akun</h2>
                 <p class="mt-2">{{ auth()->user()->nama }} · {{ auth()->user()->alamat }}</p>
                 <p class="mt-2 text-xs text-ink-500">Produk diambil / dipasang di {{ $site['alamat'] }}.</p>

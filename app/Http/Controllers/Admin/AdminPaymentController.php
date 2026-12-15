@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Pembayaran;
+use App\Models\UserNotification;
 use App\Services\PaymentService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -22,8 +23,7 @@ class AdminPaymentController extends ManageController
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('q'), fn ($q, $kata) => $q->whereHas('order.user', fn ($u) => $u->where('nama', 'like', "%{$kata}%")))
             ->latest('tanggal_bayar')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.payments.index', ['payments' => $daftar]);
     }
@@ -41,6 +41,18 @@ class AdminPaymentController extends ManageController
             $this->payments->verifikasi($payment);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        $payment->loadMissing('order');
+        if ($payment->order) {
+            UserNotification::create([
+                'user_id' => $payment->order->id_user,
+                'order_id' => $payment->order->id_order,
+                'title' => 'Pembayaran Pesanan #'.$payment->order->kode.' Diverifikasi',
+                'message' => 'Pembayaran Anda telah dikonfirmasi oleh Admin. Pesanan kini sedang diproses.',
+                'type' => 'payment_verified',
+                'is_read' => false,
+            ]);
         }
 
         return back()->with('success', 'Pembayaran berhasil diverifikasi. Pesanan masuk ke tahap diproses.');

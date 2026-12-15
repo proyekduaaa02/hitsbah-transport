@@ -25,8 +25,7 @@ class SuperAdminProductController extends ManageController
             ->when($request->query('kategori'), fn ($q, $k) => $q->where('id_kategori', (int) $k))
             ->when($request->query('stok') === 'menipis', fn ($q) => $q->where('stok', '<=', 5))
             ->urut($request->query('urut'))
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return $this->render('super-admin.products.index', [
             'products' => $daftar,

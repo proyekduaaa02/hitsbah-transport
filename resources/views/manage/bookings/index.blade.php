@@ -14,7 +14,7 @@
     @if ($bookings->isEmpty())
         <x-empty-state icon="calendar" title="Belum ada jadwal pemasangan" />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Jadwal</th><th>Jasa</th><th>Pelanggan</th><th>Pesanan</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead>
             <tbody>@foreach ($bookings as $b)
                 <tr>
@@ -30,8 +30,6 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$bookings" />
-
 @foreach ($bookings as $b)
     <x-modal :name="'booking-'.$b->id_services_booking" title="Atur Jadwal Pemasangan" :show="$errors->any() && (int) old('_booking') === $b->id_services_booking">
         <form method="POST" action="{{ route($prefix.'.bookings.update', $b) }}" class="space-y-4" novalidate>

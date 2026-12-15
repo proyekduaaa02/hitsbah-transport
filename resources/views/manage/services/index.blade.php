@@ -12,7 +12,7 @@
     @if ($services->isEmpty())
         <x-empty-state icon="wrench" title="Belum ada jasa pemasangan" text="Tambahkan jasa agar pelanggan dapat melakukan booking." />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Nama Jasa</th><th>Deskripsi</th><th class="text-right">Harga</th><th>Durasi</th><th class="text-center">Booking</th><th></th></tr></thead>
             <tbody>@foreach ($services as $s)
                 <tr>
@@ -30,8 +30,6 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$services" />
-
 {{-- Modal tambah --}}
 <x-modal name="create" title="Tambah Jasa Pemasangan" :show="$formBaru">
     <form method="POST" action="{{ route($prefix.'.services.store') }}" class="space-y-4" novalidate>

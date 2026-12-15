@@ -44,9 +44,36 @@ class Produk extends Model
     }
 
     /** URL gambar produk, atau null jika belum ada (view menampilkan placeholder). */
+    /** URL gambar produk, atau null jika belum ada. */
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar ? asset('storage/'.$this->gambar) : null;
+        $gambar = trim((string) ($this->attributes['gambar'] ?? ''));
+
+        if ($gambar === '') {
+            return null;
+        }
+
+        // Ubah backslash Windows menjadi slash biasa.
+        $gambar = str_replace('\\', '/', $gambar);
+
+        // Jika gambar menggunakan URL eksternal, gunakan URL tersebut.
+        if (filter_var($gambar, FILTER_VALIDATE_URL)) {
+            return $gambar;
+        }
+
+        // Bersihkan path absolut Windows menjadi path relatif.
+        if (preg_match('~storage/app/public/(.+)$~i', $gambar, $matches)) {
+            $gambar = $matches[1];
+        }
+
+        // Hilangkan awalan folder jika masih ada.
+        $gambar = preg_replace('~^(?:(?:public|storage)/)+~i', '', $gambar);
+
+        $gambar = ltrim($gambar, '/');
+
+        return $gambar !== ''
+            ? asset('storage/' . $gambar)
+            : null;
     }
 
     /** Rating rata-rata; memakai withAvg() bila tersedia agar tidak N+1. */

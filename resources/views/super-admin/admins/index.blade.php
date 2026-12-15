@@ -12,7 +12,7 @@
     @if ($admins->isEmpty())
         <x-empty-state icon="shield" title="Belum ada akun admin" text="Tambahkan admin untuk membantu mengelola pesanan." />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Admin</th><th>Alamat</th><th>Dibuat</th><th></th></tr></thead>
             <tbody>@foreach ($admins as $a)
                 <tr>
@@ -28,8 +28,6 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$admins" />
-
 <x-modal name="create" title="Tambah Akun Admin" :show="$baru">
     <form method="POST" action="{{ route('superadmin.admins.store') }}" class="space-y-4" novalidate>
         @csrf <input type="hidden" name="_form" value="create">

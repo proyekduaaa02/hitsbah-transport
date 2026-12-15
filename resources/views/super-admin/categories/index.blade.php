@@ -12,7 +12,7 @@
     @if ($categories->isEmpty())
         <x-empty-state icon="tag" title="Belum ada kategori" text="Tambahkan kategori untuk mengelompokkan produk." />
     @else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="table-scroll-wrapper"><table class="data-table">
             <thead><tr><th>Nama</th><th>Deskripsi</th><th class="text-center">Produk</th><th></th></tr></thead>
             <tbody>@foreach ($categories as $c)
                 <tr>
@@ -28,8 +28,6 @@
         </table></div>
     @endif
 </div>
-<x-pagination :paginator="$categories" />
-
 <x-modal name="create" title="Tambah Kategori" :show="$baru">
     <form method="POST" action="{{ route('superadmin.categories.store') }}" class="space-y-4" novalidate>
         @csrf <input type="hidden" name="_form" value="create">

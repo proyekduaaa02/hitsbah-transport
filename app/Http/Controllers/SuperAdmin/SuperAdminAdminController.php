@@ -23,8 +23,7 @@ class SuperAdminAdminController extends ManageController
             'admins' => User::role(User::ROLE_ADMIN)
                 ->search($request->query('q'))
                 ->latest('id_user')
-                ->paginate(10)
-                ->withQueryString(),
+                ->get(),
         ]);
     }
 

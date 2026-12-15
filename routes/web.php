@@ -11,6 +11,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\FintarWebhookController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceBookingController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\SuperAdmin\SalesReportController;
 use App\Http\Controllers\SuperAdmin\SuperAdminAdminController;
 use App\Http\Controllers\SuperAdmin\SuperAdminBookingController;
@@ -55,6 +57,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/fintar/webhook', [FintarWebhookController::class, 'handle'])->name('fintar.webhook');
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +82,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
     Route::post('/payment/{order}', [PaymentController::class, 'store'])->name('payment.store');
+    Route::post('/payment/{order}/fintar-check', [PaymentController::class, 'checkFintarStatus'])->name('payment.fintar.check');
 
     // Jasa pemasangan
     Route::get('/services', [ServiceBookingController::class, 'index'])->name('services.index');
@@ -92,6 +96,10 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
+    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
 });
 
 /*
@@ -125,6 +133,10 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
+    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
 });
 
 /*
@@ -174,4 +186,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
+    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
 });

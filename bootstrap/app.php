@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
 
+        $middleware->validateCsrfTokens(except: [
+            'fintar/webhook',
+        ]);
+
         // Pengguna yang sudah login diarahkan ke dashboard sesuai role-nya.
         $middleware->redirectUsersTo(fn () => auth()->user()?->dashboardUrl() ?? '/');
     })

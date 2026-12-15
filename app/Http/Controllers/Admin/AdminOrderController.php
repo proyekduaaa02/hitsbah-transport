@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Order;
+use App\Models\UserNotification;
 use App\Services\OrderService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -24,8 +25,7 @@ class AdminOrderController extends ManageController
             ->status($request->query('status'))
             ->tanggal($request->query('dari'), $request->query('sampai'))
             ->latest('tanggal_order')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.orders.index', ['orders' => $daftar]);
     }
@@ -48,6 +48,39 @@ class AdminOrderController extends ManageController
             $this->orders->ubahStatus($order, $data['status']);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        $status = $data['status'];
+        if ($status === 'selesai') {
+            UserNotification::create([
+                'user_id' => $order->id_user,
+                'order_id' => $order->id_order,
+                'title' => 'Pesanan #'.$order->kode.' Telah Selesai / Sampai',
+                'message' => 'Pesanan Anda telah selesai. Silakan periksa barang Anda dan berikan ulasan untuk HITSBAH Transport!',
+                'type' => 'order_completed',
+                'is_read' => false,
+            ]);
+        } else {
+            $labelStatus = match ($status) {
+                'diterima' => 'Diterima',
+                'diproses' => 'Diproses',
+                'ditolak' => 'Ditolak',
+                default => ucfirst($status),
+            };
+            $pesanStatus = match ($status) {
+                'diterima' => 'Pesanan Anda telah diterima oleh admin dan menunggu tahap berikutnya.',
+                'diproses' => 'Pesanan Anda sedang diproses oleh tim bengkel HITSBAH Transport.',
+                'ditolak' => 'Mohon maaf, pesanan Anda ditolak oleh admin. Silakan cek detail pesanan.',
+                default => 'Status pesanan Anda telah diperbarui menjadi '.$labelStatus.'.',
+            };
+            UserNotification::create([
+                'user_id' => $order->id_user,
+                'order_id' => $order->id_order,
+                'title' => 'Pesanan #'.$order->kode.' '.$labelStatus,
+                'message' => $pesanStatus,
+                'type' => 'order_status',
+                'is_read' => false,
+            ]);
         }
 
         return back()->with('success', 'Status pesanan berhasil diperbarui.');
