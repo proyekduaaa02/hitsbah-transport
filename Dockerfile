@@ -1,4 +1,4 @@
-FROM php:8.3-fpm-alpine
+﻿FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache nginx supervisor bash git unzip libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev libxml2-dev zip curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
