@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Providers;
 
@@ -6,8 +6,8 @@ use App\Models\Setting;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,11 +19,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        URL::forceScheme('https');
+        if (str_contains((string) config('app.url'), 'https://') || $this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Paginator::defaultView('vendor.pagination.hitsbah');
         Paginator::defaultSimpleView('vendor.pagination.hitsbah');
 
-        // Data pengaturan (nama usaha, kontak, dst.) tersedia di semua view sebagai $site.
         View::composer('*', function ($view) {
             static $site = null;
 
@@ -32,7 +34,6 @@ class AppServiceProvider extends ServiceProvider
                 try {
                     $site = Setting::semua();
                 } catch (\Throwable) {
-                    // tabel settings belum ada (sebelum php artisan migrate)
                 }
             }
 
@@ -46,7 +47,6 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Jumlah item keranjang untuk badge di navbar.
         View::composer('components.navbar', function ($view) {
             $jumlah = 0;
             $user = Auth::user();
@@ -57,4 +57,3 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 }
-
