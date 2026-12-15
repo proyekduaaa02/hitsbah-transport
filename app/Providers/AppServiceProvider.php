@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Providers;
 
@@ -14,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        if (str_contains(request()->getHost(), 'railway.app') || $this->app->environment('production')) {
             URL::forceScheme('https');
         }
     }
