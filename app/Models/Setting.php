@@ -16,11 +16,21 @@ class Setting extends Model
 
     public static function semua(): array
     {
-        return self::$cache ??= Cache::remember(
-            'site_settings_all',
-            3600,
-            fn () => static::query()->pluck('value', 'key')->all()
-        );
+        if (self::$cache !== null) {
+            return self::$cache;
+        }
+
+        $cached = Cache::get('site_settings_all');
+        if (! is_array($cached)) {
+            Cache::forget('site_settings_all');
+            $cached = Cache::remember(
+                'site_settings_all',
+                3600,
+                fn (): array => static::query()->pluck('value', 'key')->all()
+            );
+        }
+
+        return self::$cache = $cached;
     }
 
     public static function ambil(string $key, mixed $default = null): mixed
