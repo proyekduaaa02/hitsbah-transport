@@ -162,9 +162,14 @@
             function pollNotifications() {
                 if (notifInFlight || document.hidden) return;
                 notifInFlight = true;
+                if (window.__userPollController) {
+                    window.__userPollController.abort();
+                }
+                window.__userPollController = new AbortController();
                 fetch(latestUrl, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin'
+                    credentials: 'same-origin',
+                    signal: window.__userPollController.signal
                 })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (data) {
@@ -194,11 +199,11 @@
             if (window.__notifInterval) {
                 clearInterval(window.__notifInterval);
             }
-            window.__notifInterval = setInterval(pollNotifications, 30000);
+            window.__notifInterval = setInterval(pollNotifications, 60000);
 
             if (!window.__notifInitialized) {
                 window.__notifInitialized = true;
-                setTimeout(pollNotifications, 4000);
+                setTimeout(pollNotifications, 5000);
                 document.addEventListener('visibilitychange', function () {
                     if (!document.hidden) pollNotifications();
                 });

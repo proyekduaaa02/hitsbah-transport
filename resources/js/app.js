@@ -447,6 +447,36 @@ const progress = (() => {
 })();
 
 let spaNavController = null;
+const spaPageCache = new Map();
+const SPA_CACHE_TTL_MS = 20000;
+
+function abortBackgroundPolls() {
+    if (window.__adminPollController) {
+        window.__adminPollController.abort();
+        window.__adminPollController = null;
+    }
+    if (window.__userPollController) {
+        window.__userPollController.abort();
+        window.__userPollController = null;
+    }
+}
+
+function updateAdminSidebarActiveState(finalUrl) {
+    const targetPath = new URL(finalUrl, location.href).pathname;
+    document.querySelectorAll('.adm-nav a.adm-item').forEach((link) => {
+        const linkPath = new URL(link.href, location.href).pathname;
+        const isRootDashboard = linkPath === '/admin' || linkPath === '/super-admin';
+        const isActive = isRootDashboard
+            ? targetPath === linkPath
+            : (targetPath === linkPath || targetPath.startsWith(linkPath + '/'));
+        link.classList.toggle('is-active', isActive);
+        if (isActive) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
 
 function shouldHandleSpa(a, url) {
     if (!document.querySelector('main#konten')) return false;
@@ -471,9 +501,92 @@ function executeInlineScripts(container) {
     });
 }
 
+function applySpaDocument(html, finalUrl, pushHistory) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const nextMain = doc.querySelector('main#konten');
+    const currentMain = document.querySelector('main#konten');
+
+    if (!nextMain || !currentMain) {
+        return false;
+    }
+
+    document.title = doc.title || document.title;
+
+    const nextHeader = doc.querySelector('header.nb-header');
+    const currentHeader = document.querySelector('header.nb-header');
+    if (nextHeader && currentHeader) {
+        currentHeader.replaceWith(nextHeader);
+        if (window.Alpine) window.Alpine.initTree(nextHeader);
+    }
+
+    const nextDock = doc.querySelector('#mobile-bottom-nav');
+    const currentDock = document.querySelector('#mobile-bottom-nav');
+    if (nextDock && currentDock) {
+        currentDock.replaceWith(nextDock);
+    }
+
+    const nextAdmTitle = doc.querySelector('.adm-topbar h1');
+    const currentAdmTitle = document.querySelector('.adm-topbar h1');
+    if (nextAdmTitle && currentAdmTitle) {
+        currentAdmTitle.textContent = nextAdmTitle.textContent;
+    }
+
+    if (document.querySelector('.adm-nav')) {
+        updateAdminSidebarActiveState(finalUrl);
+        if (window.innerWidth < 1024 && window.Alpine && document.body && document.body._x_dataStack) {
+            const bodyData = window.Alpine.$data(document.body);
+            if (bodyData && 'sidebarOpen' in bodyData) {
+                bodyData.sidebarOpen = false;
+            }
+        }
+    }
+
+    currentMain.innerHTML = nextMain.innerHTML;
+    executeInlineScripts(currentMain);
+
+    currentMain.querySelectorAll('img').forEach((img) => {
+        if (img.complete || img.getAttribute('loading') === 'eager' || img.getAttribute('fetchpriority') === 'high') {
+            img.classList.add('is-loaded', 'opacity-100');
+            if (img.parentElement) img.parentElement.classList.remove('skeleton');
+        }
+    });
+
+    if (typeof initGambar === 'function') initGambar();
+    if (window.Alpine) window.Alpine.initTree(currentMain);
+    if (typeof initReveal === 'function') initReveal();
+
+    if (pushHistory) {
+        history.pushState({ spa: true }, '', finalUrl);
+    }
+
+    const parsed = new URL(finalUrl, location.href);
+    if (parsed.hash) {
+        const targetEl = document.querySelector(parsed.hash);
+        if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+    } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    return true;
+}
+
 async function spaNavigate(targetUrl, pushHistory = true) {
+    abortBackgroundPolls();
     if (spaNavController) spaNavController.abort();
     spaNavController = new AbortController();
+
+    const cached = spaPageCache.get(targetUrl);
+    if (cached && (Date.now() - cached.time) < SPA_CACHE_TTL_MS) {
+        if (applySpaDocument(cached.html, cached.finalUrl, pushHistory)) {
+            progress.selesai();
+            return;
+        }
+    }
+
     progress.mulai();
 
     try {
@@ -490,78 +603,12 @@ async function spaNavigate(targetUrl, pushHistory = true) {
         }
 
         const html = await res.text();
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const nextMain = doc.querySelector('main#konten');
-        const currentMain = document.querySelector('main#konten');
-
-        if (!nextMain || !currentMain) {
-            window.location.href = res.url || targetUrl;
-            return;
-        }
-
-        document.title = doc.title || document.title;
-
-        const nextHeader = doc.querySelector('header.nb-header');
-        const currentHeader = document.querySelector('header.nb-header');
-        if (nextHeader && currentHeader) {
-            currentHeader.replaceWith(nextHeader);
-            if (window.Alpine) window.Alpine.initTree(nextHeader);
-        }
-
-        const nextDock = doc.querySelector('#mobile-bottom-nav');
-        const currentDock = document.querySelector('#mobile-bottom-nav');
-        if (nextDock && currentDock) {
-            currentDock.replaceWith(nextDock);
-        }
-
-        const nextAdmTitle = doc.querySelector('.adm-topbar h1');
-        const currentAdmTitle = document.querySelector('.adm-topbar h1');
-        if (nextAdmTitle && currentAdmTitle) {
-            currentAdmTitle.textContent = nextAdmTitle.textContent;
-        }
-
-        const nextAdmNav = doc.querySelector('.adm-nav');
-        const currentAdmNav = document.querySelector('.adm-nav');
-        if (nextAdmNav && currentAdmNav) {
-            currentAdmNav.innerHTML = nextAdmNav.innerHTML;
-        }
-
-        if (window.Alpine && document.body && document.body._x_dataStack) {
-            const bodyData = window.Alpine.$data(document.body);
-            if (bodyData && 'sidebar' in bodyData) {
-                bodyData.sidebar = false;
-            }
-        }
-
-        currentMain.innerHTML = nextMain.innerHTML;
-        executeInlineScripts(currentMain);
-
-        currentMain.querySelectorAll('img').forEach((img) => {
-            if (img.complete || img.getAttribute('loading') === 'eager' || img.getAttribute('fetchpriority') === 'high') {
-                img.classList.add('is-loaded', 'opacity-100');
-                if (img.parentElement) img.parentElement.classList.remove('skeleton');
-            }
-        });
-
-        if (typeof initGambar === 'function') initGambar();
-        if (window.Alpine) window.Alpine.initTree(currentMain);
-        if (typeof initReveal === 'function') initReveal();
-
         const finalUrl = res.url || targetUrl;
-        if (pushHistory) {
-            history.pushState({ spa: true }, '', finalUrl);
-        }
+        spaPageCache.set(targetUrl, { html, finalUrl, time: Date.now() });
 
-        const parsed = new URL(finalUrl, location.href);
-        if (parsed.hash) {
-            const targetEl = document.querySelector(parsed.hash);
-            if (targetEl) {
-                targetEl.scrollIntoView({ behavior: 'smooth' });
-            } else {
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            }
-        } else {
-            window.scrollTo({ top: 0, behavior: 'instant' });
+        if (!applySpaDocument(html, finalUrl, pushHistory)) {
+            window.location.href = finalUrl;
+            return;
         }
 
         progress.selesai();
