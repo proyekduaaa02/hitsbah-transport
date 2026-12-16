@@ -10,7 +10,7 @@
 @endphp
 
 <style>
-    .wa-widget{position:fixed;bottom:24px;right:24px;z-index:990;font-family:inherit}
+    .wa-widget{position:fixed;z-index:40;font-family:inherit}
     .wa-fab{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border:0;border-radius:9999px;background:#25D366;color:#ffffff;cursor:pointer;box-shadow:0 8px 24px rgba(37,211,102,.35);transition:transform .2s ease,box-shadow .2s ease}
     .wa-fab:hover{transform:scale(1.06);box-shadow:0 12px 28px rgba(37,211,102,.45)}
     .wa-fab::before{content:"";position:absolute;inset:-4px;border-radius:9999px;border:2px solid rgba(37,211,102,.45);animation:waPulse 2.2s ease-out infinite;pointer-events:none}
@@ -38,7 +38,7 @@
     }
 </style>
 
-<div id="whatsapp-widget" class="wa-widget whatsapp-float bottom-24 right-4 md:bottom-6 md:right-6" data-wa-number="{{ $waNumber }}">
+<div id="whatsapp-widget" class="wa-widget whatsapp-float fixed bottom-24 right-4 md:bottom-6 md:right-6 z-40" data-wa-number="{{ $waNumber }}">
     <div id="wa-popup" class="wa-popup" aria-hidden="true">
         <div class="wa-head">
             <div>

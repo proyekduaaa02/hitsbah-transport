@@ -11,7 +11,6 @@
         .is-badge-popping{animation:badgePop .45s cubic-bezier(.34,1.56,.64,1)}
         .cart-btn-added{background:#059669 !important;border-color:#059669 !important;color:#ffffff !important}
         @media (max-width:768px){
-            body{padding-bottom:92px}
             main#konten{overflow-x:hidden}
             footer,.site-footer{display:none !important}
             .shopee-section{background:#f5f5f5 !important;padding-top:24px !important;padding-bottom:24px !important;padding-left:0 !important;padding-right:0 !important}
@@ -26,7 +25,7 @@
     <x-navbar />
     <x-toast />
 
-    <main id="konten" class="page-in flex-1 pb-28 md:pb-12">
+    <main id="konten" class="page-in flex-1 pb-24 md:pb-0">
         @yield('content')
     </main>
 
