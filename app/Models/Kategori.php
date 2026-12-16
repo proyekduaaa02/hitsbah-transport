@@ -22,20 +22,32 @@ class Kategori extends Model
 
     public static function cachedList(): Collection
     {
-        return Cache::remember(
-            'kategori_list',
-            3600,
-            fn () => static::query()->orderBy('nama')->get()
-        );
+        $cached = Cache::get('kategori_list');
+        if (! is_array($cached)) {
+            Cache::forget('kategori_list');
+            $cached = Cache::remember(
+                'kategori_list',
+                3600,
+                fn (): array => static::query()->orderBy('nama')->get()->toArray()
+            );
+        }
+
+        return static::hydrate($cached);
     }
 
     public static function cachedWithProductCount(): Collection
     {
-        return Cache::remember(
-            'kategori_with_count',
-            3600,
-            fn () => static::query()->withCount('produk')->orderBy('nama')->get()
-        );
+        $cached = Cache::get('kategori_with_count');
+        if (! is_array($cached)) {
+            Cache::forget('kategori_with_count');
+            $cached = Cache::remember(
+                'kategori_with_count',
+                3600,
+                fn (): array => static::query()->withCount('produk')->orderBy('nama')->get()->toArray()
+            );
+        }
+
+        return static::hydrate($cached);
     }
 
     public static function clearCache(): void
