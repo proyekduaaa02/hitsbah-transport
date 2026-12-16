@@ -146,8 +146,8 @@
             </a>
         </div>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-3">
-            <section class="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden lg:col-span-2">
+        <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <section class="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden lg:col-span-8">
                 <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5 sm:py-4">
                     <h2 class="text-base font-bold text-slate-900">Pesanan Terbaru</h2>
                     <a href="{{ route('user.orders.index') }}" class="text-sm font-semibold text-red-600 hover:underline">Lihat semua</a>
@@ -213,7 +213,7 @@
                 @endif
             </section>
 
-            <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
+            <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5 lg:col-span-4 lg:sticky lg:top-24">
                 <h2 class="text-base font-bold text-slate-900">Jadwal Pemasangan Berikutnya</h2>
                 @if ($jadwalBerikut)
                     <div class="mt-4 rounded-xl border border-accent/20 bg-accent-soft p-4 text-fg">

@@ -54,7 +54,7 @@ class UserDashboardController extends Controller
                     'bookings.services:id_services,nama',
                 ])
                 ->latest('tanggal_order')
-                ->take(5)
+                ->take(3)
                 ->get(),
             'jadwalBerikut' => $user->serviceBookings()
                 ->select(['id_services_booking', 'id_user', 'id_order', 'id_services', 'jadwal_pemasangan', 'status_pemasangan'])
