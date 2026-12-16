@@ -228,13 +228,13 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span id="adminNotifBadge" class="adm-notif-badge {{ $adminUnread > 0 ? 'is-pulsing' : '' }}" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread > 99 ? '99+' : $adminUnread }}</span>
                         </button>
-                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 w-auto sm:w-80 max-w-[calc(100vw-2rem)] z-50" role="region" aria-label="Notifikasi Admin">
-                            <div class="adm-notif-head">
-                                <div class="adm-notif-head-left">
-                                    <span class="adm-notif-head-title">Notifikasi Admin</span>
-                                    <span id="adminNotifHeaderCount" class="adm-notif-count-pill" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread }} baru</span>
+                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-2rem)] z-50" role="region" aria-label="Notifikasi Admin">
+                            <div class="adm-notif-head flex items-center justify-between gap-2 px-4 py-3 border-b">
+                                <div class="adm-notif-head-left flex items-center gap-2 shrink-0">
+                                    <span class="adm-notif-head-title whitespace-nowrap shrink-0">Notifikasi Admin</span>
+                                    <span id="adminNotifHeaderCount" class="adm-notif-count-pill px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread }} baru</span>
                                 </div>
-                                <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                                <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading text-xs font-semibold whitespace-nowrap text-right shrink-0" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
                             </div>
                             <div id="adminNotifList" class="adm-notif-list">
                                 @forelse ($adminNotifs as $an)
