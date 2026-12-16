@@ -346,7 +346,7 @@
                 if (!('Notification' in window) || Notification.permission !== 'granted') return;
                 var n = new Notification(item.title, {
                     body: item.message || '',
-                    icon: '/favicon.ico'
+                    icon: '/favicon.png?v=2'
                 });
                 n.onclick = function () {
                     window.focus();

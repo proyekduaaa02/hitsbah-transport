@@ -18,7 +18,7 @@
 <meta property="og:description" content="@yield('meta_description', \Illuminate\Support\Str::limit($site['deskripsi'], 150))">
 <meta property="og:type" content="website">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+<link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
 <script>document.documentElement.classList.add('js');</script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

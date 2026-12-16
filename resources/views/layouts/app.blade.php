@@ -100,8 +100,8 @@
                 if (!('Notification' in window) || Notification.permission !== 'granted') return;
                 var options = {
                     body: item.message || '',
-                    icon: '/favicon.ico',
-                    badge: '/favicon.ico',
+                    icon: '/favicon.png?v=2',
+                    badge: '/favicon.png?v=2',
                     data: { url: item.url || '/user/dashboard' },
                     vibrate: [200, 100, 200]
                 };
