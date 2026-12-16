@@ -10,7 +10,10 @@ use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class OrderService
 {
@@ -208,11 +211,19 @@ class OrderService
                 ->where('status_pemasangan', '!=', 'dibatalkan')
                 ->update(['status_pemasangan' => 'dibatalkan']);
 
-            $order->update([
+            $orderUpdate = [
                 'status' => Order::STATUS_DIBATALKAN,
-                'cancellation_reason' => $reason,
-                'cancelled_at' => now(),
-            ]);
+            ];
+
+            if (Schema::hasColumn('orders', 'cancellation_reason')) {
+                $orderUpdate['cancellation_reason'] = $reason;
+            }
+
+            if (Schema::hasColumn('orders', 'cancelled_at')) {
+                $orderUpdate['cancelled_at'] = now();
+            }
+
+            $order->update($orderUpdate);
 
             if ($order->pembayaran && ! in_array($order->pembayaran->status, ['berhasil', 'diverifikasi', 'lunas'], true)) {
                 $order->pembayaran->update([
@@ -226,13 +237,17 @@ class OrderService
             Cache::forget('admin_dashboard_stats');
             Cache::forget('superadmin_dashboard_stats');
 
-            AdminNotificationService::notifyAdmins(
-                'Pesanan '.$order->kode.' Dibatalkan Pelanggan',
-                'Pelanggan '.$customerName.' membatalkan pesanan '.$order->kode.'. Alasan: '.$reason,
-                'order_cancelled',
-                $order->id_order,
-                route('admin.orders.show', $order->id_order)
-            );
+            try {
+                AdminNotificationService::notifyAdmins(
+                    'Pesanan '.$order->kode.' Dibatalkan Pelanggan',
+                    'Pelanggan '.$customerName.' membatalkan pesanan '.$order->kode.'. Alasan: '.$reason,
+                    'order_cancelled',
+                    $order->id_order,
+                    route('admin.orders.show', $order->id_order)
+                );
+            } catch (Throwable $e) {
+                Log::warning('Gagal kirim notif batal: '.$e->getMessage());
+            }
 
             return $order;
         });

@@ -10,13 +10,14 @@ return new class extends Migration
     public function up(): void
     {
         if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            DB::statement("ALTER TABLE orders MODIFY COLUMN status ENUM('pending', 'diproses', 'diterima', 'ditolak', 'selesai', 'dibatalkan') NOT NULL DEFAULT 'pending'");
-            DB::statement("ALTER TABLE pembayaran MODIFY COLUMN status ENUM('pending', 'diverifikasi', 'ditolak', 'berhasil', 'dibatalkan') NOT NULL DEFAULT 'pending'");
+            DB::statement("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'pending'");
+            DB::statement("ALTER TABLE pembayaran MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'pending'");
+            DB::statement("ALTER TABLE services_booking MODIFY COLUMN status_pemasangan VARCHAR(50) NOT NULL DEFAULT 'menunggu'");
         }
 
         Schema::table('orders', function (Blueprint $table) {
             if (! Schema::hasColumn('orders', 'cancellation_reason')) {
-                $table->string('cancellation_reason', 255)->nullable()->after('rejection_reason');
+                $table->text('cancellation_reason')->nullable()->after('rejection_reason');
             }
             if (! Schema::hasColumn('orders', 'cancelled_at')) {
                 $table->timestamp('cancelled_at')->nullable()->after('cancellation_reason');
@@ -38,10 +39,5 @@ return new class extends Migration
                 $table->dropColumn($columns);
             }
         });
-
-        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            DB::statement("ALTER TABLE orders MODIFY COLUMN status ENUM('pending', 'diproses', 'diterima', 'ditolak', 'selesai') NOT NULL DEFAULT 'pending'");
-            DB::statement("ALTER TABLE pembayaran MODIFY COLUMN status ENUM('pending', 'diverifikasi', 'ditolak', 'berhasil') NOT NULL DEFAULT 'pending'");
-        }
     }
 };
