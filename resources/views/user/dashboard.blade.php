@@ -146,8 +146,8 @@
             </a>
         </div>
 
-        <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section class="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden lg:col-span-8">
+        <div class="mt-6 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+            <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden lg:col-span-8">
                 <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5 sm:py-4">
                     <h2 class="text-base font-bold text-slate-900">Pesanan Terbaru</h2>
                     <a href="{{ route('user.orders.index') }}" class="text-sm font-semibold text-red-600 hover:underline">Lihat semua</a>
@@ -155,7 +155,7 @@
                 @if ($pesananTerbaru->isEmpty())
                     <x-empty-state icon="list" title="Belum ada pesanan" text="Mulai belanja aksesoris atau booking jasa pemasangan."><a href="{{ route('produk.index') }}" class="ud-btn-primary">Belanja Sekarang</a></x-empty-state>
                 @else
-                    <div class="space-y-3 p-4 sm:p-5">
+                    <div class="space-y-2.5 p-4 sm:p-5">
                         @foreach ($pesananTerbaru as $o)
                             @php
                                 $firstProduct = $o->items->first()?->produk?->nama;
@@ -164,7 +164,7 @@
                                 $mainTitle = $firstProduct ?: ($firstService ? 'Jasa: '.$firstService : 'Pesanan Aksesoris');
                                 $perluBayar = ! $o->pembayaran && in_array($o->status, ['pending', 'diterima'], true);
                             @endphp
-                            <div class="group block rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 transition-all hover:border-red-200 hover:bg-white hover:shadow-md sm:p-4">
+                            <div class="group block rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 transition-all hover:border-red-200 hover:bg-white hover:shadow-md">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex min-w-0 items-center gap-2">
                                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
@@ -213,7 +213,7 @@
                 @endif
             </section>
 
-            <div class="space-y-5 lg:col-span-4 lg:sticky lg:top-24">
+            <div class="flex flex-col gap-5 lg:col-span-4">
                 <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
                     <h2 class="text-base font-bold text-slate-900">Jadwal Pemasangan Berikutnya</h2>
                     @if ($jadwalBerikut)
@@ -246,27 +246,31 @@
                     $waUrl = 'https://wa.me/'.$waNum.'?text='.rawurlencode('Halo Admin/Mekanik HITSBAH Transport, saya ingin konsultasi terkait aksesoris atau pemasangan mobil.');
                 @endphp
 
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-base font-bold text-slate-900">Bengkel {{ $site['site_name'] }}</h2>
-                        <span class="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Buka &bull; 08.00–17.00</span>
+                <section class="flex flex-1 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-bold text-slate-900">Bengkel {{ $site['site_name'] }}</h2>
+                            <span class="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Buka &bull; 08.00–17.00</span>
+                        </div>
+
+                        <ul class="mt-4 space-y-2.5 text-xs text-slate-600">
+                            <li class="flex items-start gap-2.5">
+                                <x-icon name="map-pin" size="h-4 w-4" class="mt-0.5 shrink-0 text-red-600" />
+                                <span class="leading-relaxed">{{ $site['alamat'] }}</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <x-icon name="wrench" size="h-4 w-4" class="mt-0.5 shrink-0 text-slate-500" />
+                                <span class="leading-relaxed">Garansi pemasangan rapi oleh teknisi berpengalaman</span>
+                            </li>
+                        </ul>
                     </div>
 
-                    <ul class="mt-4 space-y-2.5 text-xs text-slate-600">
-                        <li class="flex items-start gap-2.5">
-                            <x-icon name="map-pin" size="h-4 w-4" class="mt-0.5 shrink-0 text-red-600" />
-                            <span class="leading-relaxed">{{ $site['alamat'] }}</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <x-icon name="wrench" size="h-4 w-4" class="mt-0.5 shrink-0 text-slate-500" />
-                            <span class="leading-relaxed">Garansi pemasangan rapi oleh teknisi berpengalaman</span>
-                        </li>
-                    </ul>
-
-                    <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" data-no-loading="true" class="no-loading mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43Zm-8.47 18.3h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
-                        <span>Tanya Mekanik via WhatsApp</span>
-                    </a>
+                    <div class="mt-auto pt-4">
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" data-no-loading="true" class="no-loading inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43Zm-8.47 18.3h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+                            <span>Tanya Mekanik via WhatsApp</span>
+                        </a>
+                    </div>
                 </section>
             </div>
         </div>
