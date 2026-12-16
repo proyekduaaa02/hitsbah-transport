@@ -2,74 +2,66 @@
 @php
     $bisaBeli = ! auth()->check() || auth()->user()->isUser();
     $ratingNilai = number_format((float) ($produk->rating_rata ?? 0), 1);
+    $slug = $produk->relationLoaded('kategori') && $produk->kategori ? \Illuminate\Support\Str::slug($produk->kategori->nama) : 'default';
+    $placeholder = file_exists(public_path("images/placeholders/{$slug}.svg")) ? $slug : 'default';
 @endphp
 
-@once
-<style>
-    .product-card{border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;height:100%;box-shadow:0 4px 14px rgba(15,23,42,.04);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease}
-    .product-card:hover{transform:translateY(-4px);border-color:#fecaca;box-shadow:0 14px 28px rgba(15,23,42,.08)}
-    .pc-img-wrap{aspect-ratio:1/1;position:relative;overflow:hidden;background:#f8fafc;display:block;width:100%}
-    .pc-img-wrap > div,.pc-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
-    .product-card:hover .pc-img-wrap img{transform:scale(1.06)}
-    .pc-cat-pill{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#ffffff;font-size:10px;font-weight:600;letter-spacing:.2px;z-index:5}
-    .pc-body{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
-    .pc-title{font-size:13.5px;font-weight:700;color:#0f172a;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:37px;margin-bottom:8px;text-decoration:none}
-    .pc-title a{color:inherit;text-decoration:none;transition:color .2s ease}
-    .pc-title a:hover{color:#dc2626}
-    .pc-meta{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:11px;flex-wrap:wrap}
-    .pc-star-badge{display:inline-flex;align-items:center;gap:3px;background:#fffbeb;color:#b45309;padding:2px 7px;border-radius:6px;font-weight:700}
-    .pc-stock{color:#64748b;font-weight:500}
-    .pc-stock-out{background:#fef2f2;color:#dc2626;padding:2px 7px;border-radius:6px;font-weight:700}
-    .pc-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed #f1f5f9}
-    .pc-price{font-size:15px;font-weight:800;color:#dc2626;letter-spacing:-.2px;white-space:nowrap}
-    .pc-cart-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:11px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;flex-shrink:0;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
-    .pc-cart-btn:hover:not(:disabled){background:#dc2626;color:#ffffff;border-color:#dc2626}
-    .pc-cart-btn:active:not(:disabled){transform:scale(.94)}
-    .pc-cart-btn:disabled{opacity:.45;cursor:not-allowed}
-    .pc-cart-btn svg{width:16px;height:16px;flex-shrink:0}
-    @media (max-width:768px){
-        .pc-body{padding:10px 10px 12px}
-        .pc-title{font-size:12.5px;min-height:34px}
-        .pc-price{font-size:14px}
-        .pc-cart-btn{width:36px;padding:0}
-        .pc-cart-text{display:none}
-    }
-</style>
-@endonce
-
-<article class="product-card">
-    <a href="{{ route('produk.show', $produk) }}" class="pc-img-wrap" aria-label="Lihat detail {{ $produk->nama }}">
-        <span class="pc-cat-pill">{{ $produk->kategori->nama }}</span>
-        <x-product-image :produk="$produk" ratio="aspect-square" />
+<article class="product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-xl">
+    <a href="{{ route('produk.show', $produk) }}" class="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100/70 p-4" aria-label="Lihat detail {{ $produk->nama }}">
+        <span class="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-5.5rem)] truncate rounded-full bg-slate-900/85 px-3 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+            {{ $produk->kategori->nama }}
+        </span>
+        @if ($produk->stok > 0 && $produk->stok <= 5)
+            <span class="absolute right-2.5 top-2.5 z-10 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                Sisa {{ $produk->stok }}
+            </span>
+        @endif
+        @if ($produk->gambar_url)
+            <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105">
+        @else
+            <img src="{{ asset("images/placeholders/{$placeholder}.svg") }}" alt="Ilustrasi {{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105">
+        @endif
     </a>
-    <div class="pc-body">
-        <h3 class="pc-title">
+
+    <div class="flex flex-1 flex-col p-3.5 sm:p-4">
+        <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-red-600 sm:text-base">
             <a href="{{ route('produk.show', $produk) }}">{{ $produk->nama }}</a>
         </h3>
-        <div class="pc-meta">
-            <span class="pc-star-badge"><span>&#9733;</span> {{ $ratingNilai }}</span>
+
+        @if (! empty($produk->deskripsi))
+            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">{{ $produk->deskripsi }}</p>
+        @endif
+
+        <div class="mt-2.5 mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
+                <span>&#9733;</span> {{ $ratingNilai }}
+            </span>
             @if ($produk->stok > 0)
-                <span class="pc-stock">Stok {{ $produk->stok }}</span>
+                <span class="font-medium text-slate-500">Stok {{ $produk->stok }}</span>
             @else
-                <span class="pc-stock-out">Habis</span>
+                <span class="rounded-md bg-red-50 px-2 py-0.5 font-semibold text-red-600">Habis</span>
             @endif
         </div>
-        <div class="pc-bottom">
-            <p class="pc-price">{{ rupiah($produk->harga) }}</p>
+
+        <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <div class="min-w-0">
+                <span class="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Harga</span>
+                <p class="whitespace-nowrap text-base font-extrabold tracking-tight text-red-600 sm:text-lg">{{ rupiah($produk->harga) }}</p>
+            </div>
             @if ($bisaBeli)
                 @auth
                     <form method="POST" action="{{ route('user.cart.add') }}" data-cart-form>
                         @csrf
                         <input type="hidden" name="id_produk" value="{{ $produk->id_produk }}">
                         <input type="hidden" name="jumlah" value="1">
-                        <button type="submit" data-cart-btn class="pc-cart-btn" aria-label="Tambah {{ $produk->nama }} ke keranjang" @disabled($produk->stok < 1)>
-                            <span class="cart-default inline-flex items-center gap-1.5"><x-icon name="cart" size="h-4 w-4" /><span class="pc-cart-text">Tambah</span></span>
+                        <button type="submit" data-cart-btn class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-red-600/20 transition-all hover:bg-red-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 sm:px-3.5" aria-label="Tambah {{ $produk->nama }} ke keranjang" @disabled($produk->stok < 1)>
+                            <span class="cart-default inline-flex items-center gap-1.5"><x-icon name="cart" size="h-4 w-4" /><span class="hidden sm:inline">Tambah</span></span>
                             <span class="cart-added inline-flex items-center gap-1"><x-icon name="check" size="h-4 w-4" /></span>
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="pc-cart-btn" aria-label="Masuk untuk membeli {{ $produk->nama }}">
-                        <x-icon name="cart" size="h-4 w-4" /><span class="pc-cart-text">Tambah</span>
+                    <a href="{{ route('login') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-red-600/20 transition-all hover:bg-red-700 active:scale-95 sm:px-3.5" aria-label="Masuk untuk membeli {{ $produk->nama }}">
+                        <x-icon name="cart" size="h-4 w-4" /><span class="hidden sm:inline">Tambah</span>
                     </a>
                 @endauth
             @endif
