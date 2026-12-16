@@ -47,7 +47,8 @@
     .nb-acct-divider{margin:6px 4px;border-top:1px solid #f1f5f9}
     .nb-acct-logout{color:#dc2626;font-weight:600}
     .nb-acct-logout:hover{background:#fef2f2;color:#b91c1c}
-    .nb-notif-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#0f172a;cursor:pointer;transition:background-color .2s ease}
+    .nb-notif-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:12px;background:transparent;color:#0f172a;cursor:pointer;transition:background-color .2s ease}
+    @media (min-width:640px){.nb-notif-btn{width:40px;height:40px}}
     .nb-notif-btn:hover{background:#f1f5f9}
     .nb-notif-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(220,38,38,.4)}
     .nb-notif-menu{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px -12px rgba(15,23,42,.2);overflow:hidden}
@@ -75,8 +76,8 @@
 </style>
 <header x-data="navbar" class="nb-header nav-in transition-all duration-300"
         :class="scrolled ? 'shadow-[0_8px_30px_-14px_rgba(17,17,17,0.22)]' : ''">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('home') }}" aria-label="Beranda {{ $site['site_name'] }}" class="transition-opacity hover:opacity-80"><x-logo /></a>
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
+        <a href="{{ route('home') }}" aria-label="Beranda {{ $site['site_name'] }}" class="shrink-0 transition-opacity hover:opacity-80"><x-logo /></a>
 
         <nav class="nb-pill-nav" aria-label="Menu utama">
             @foreach ($menu as [$label, $url, $aktif, $ikon])
@@ -95,7 +96,7 @@
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
             @if ($user && $user->isUser())
                 <div class="nb-notif-wrap" x-data="{ notifOpen: false }" @click.outside="notifOpen = false" @keydown.escape.window="notifOpen = false">
                     <button type="button" @click="notifOpen = !notifOpen" class="nb-notif-btn no-loading" data-no-loading="true" aria-label="Notifikasi" :aria-expanded="notifOpen">
@@ -134,7 +135,7 @@
                     </div>
                 </div>
 
-                <a id="navbarCartTarget" href="{{ route('user.cart.index') }}" class="group relative rounded-xl p-2 text-fg transition hover:bg-surface-alt" aria-label="Keranjang belanja">
+                <a id="navbarCartTarget" href="{{ route('user.cart.index') }}" class="group relative rounded-xl p-1.5 sm:p-2 text-fg transition hover:bg-surface-alt" aria-label="Keranjang belanja">
                     <x-icon name="cart" size="h-6 w-6" class="transition duration-300 group-hover:-rotate-6 group-hover:scale-110" />
                     <span id="navbarCartBadge" data-cart-badge class="{{ ($jumlahKeranjang ?? 0) > 0 ? '' : 'hidden' }} absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">{{ $jumlahKeranjang ?? 0 }}</span>
                 </a>
@@ -185,7 +186,7 @@
                 </div>
             @endguest
 
-            <button type="button" @click="buka = !buka" class="rounded-xl p-2 text-fg transition hover:bg-surface-alt md:hidden" aria-label="Buka menu" :aria-expanded="buka">
+            <button type="button" @click="buka = !buka" class="rounded-xl p-1.5 sm:p-2 text-fg transition hover:bg-surface-alt md:hidden" aria-label="Buka menu" :aria-expanded="buka">
                 <x-icon name="menu" size="h-6 w-6" x-show="!buka" /><x-icon name="x" size="h-6 w-6" x-show="buka" x-cloak />
             </button>
         </div>
