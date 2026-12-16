@@ -62,7 +62,7 @@
         .adm-brand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;height:68px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
         .adm-brand-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
         .adm-brand-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(220,38,38,.4)}
-        .adm-brand-img{aspect-ratio:1/1;border-radius:9999px;object-fit:cover;object-position:center;flex-shrink:0}
+        .adm-brand-img{aspect-ratio:1/1;border-radius:9999px;object-fit:contain;flex-shrink:0}
         .adm-brand-text{min-width:0;line-height:1.15}
         .adm-brand-title{display:block;font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .adm-brand-sub{display:block;margin-top:2px;font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af;white-space:nowrap}
@@ -163,11 +163,7 @@
         <aside class="adm-sidebar flex flex-col" aria-label="Sidebar">
             <div class="adm-brand-head">
                 <a href="{{ $pengguna->dashboardUrl() }}" class="adm-brand-link">
-                    @if (! empty($site['logo']))
-                        <img src="{{ asset('storage/'.$site['logo']) }}" alt="Logo {{ $site['nama_usaha'] }}" class="adm-brand-img w-9 h-9 sm:w-10 sm:h-10 aspect-square shrink-0 rounded-full object-cover object-center">
-                    @else
-                        <span class="adm-brand-icon"><x-icon name="bolt" size="h-4 w-4" /></span>
-                    @endif
+                    <img src="{{ asset('images/logo-hitsbah.png') }}?v=3" alt="Logo {{ $site['nama_usaha'] }}" class="adm-brand-img w-10 h-10 aspect-square shrink-0 rounded-full object-contain">
                     <span class="adm-brand-text">
                         <span class="adm-brand-title">{{ $site['site_name'] }}</span>
                         <span class="adm-brand-sub">{{ $panel === 'superadmin' ? 'Super Admin Panel' : 'Admin Bengkel' }}</span>
