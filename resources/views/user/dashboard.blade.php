@@ -3,7 +3,7 @@
 
 @section('content')
 <style>
-    .ud-page{background:#f8fafc;min-height:calc(100vh - 4rem);padding:32px 0 56px}
+    .ud-page{background:#f8fafc;min-height:calc(100vh - 4rem);padding:24px 0 56px}
     .ud-banner{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;padding:28px 32px;border-radius:20px;border:1px solid #e2e8f0;background:linear-gradient(115deg,#ffffff 0%,#ffffff 58%,#fef2f2 100%);box-shadow:0 10px 30px -15px rgba(15,23,42,.1)}
     .ud-banner::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:9999px;background:radial-gradient(circle,rgba(220,38,38,.14) 0%,rgba(220,38,38,0) 70%);pointer-events:none}
     .ud-banner-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:9999px;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
@@ -14,16 +14,9 @@
     .ud-btn-primary:hover{background:#b91c1c;transform:translateY(-1px);box-shadow:0 12px 22px -8px rgba(185,28,28,.8)}
     .ud-btn-outline{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s ease,color .2s ease,background-color .2s ease,transform .15s ease}
     .ud-btn-outline:hover{border-color:#dc2626;color:#dc2626;background:#fef2f2;transform:translateY(-1px)}
-    .ud-panel{border-radius:20px;border:1px solid #e2e8f0;background:#ffffff;box-shadow:0 6px 20px -10px rgba(15,23,42,.08);overflow:hidden}
-    .ud-panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #f1f5f9}
+    .ud-panel{border-radius:16px;border:1px solid rgba(226,232,240,.8);background:#ffffff;box-shadow:0 1px 2px rgba(15,23,42,.05);overflow:hidden}
+    .ud-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #f1f5f9}
     .ud-panel-title{font-size:16px;font-weight:700;color:#0f172a}
-    .ud-table-wrap{width:100%;overflow-x:auto}
-    .ud-table{width:100%;border-collapse:collapse;font-size:14px}
-    .ud-table thead th{padding:12px 20px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-    .ud-table tbody td{padding:14px 20px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:middle}
-    .ud-table tbody tr{transition:background-color .18s ease}
-    .ud-table tbody tr:hover{background:#f8fafc}
-    .ud-table tbody tr:last-child td{border-bottom:0}
     .ud-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap}
     .ud-badge-dot{width:6px;height:6px;border-radius:9999px;flex-shrink:0}
     .ud-badge-green{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
@@ -154,43 +147,74 @@
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-3">
-            <section class="ud-panel lg:col-span-2">
-                <div class="ud-panel-head">
-                    <h2 class="ud-panel-title">Pesanan Terbaru</h2>
-                    <a href="{{ route('user.orders.index') }}" class="text-sm font-semibold text-brand-600 hover:underline">Lihat semua</a>
+            <section class="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden lg:col-span-2">
+                <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5 sm:py-4">
+                    <h2 class="text-base font-bold text-slate-900">Pesanan Terbaru</h2>
+                    <a href="{{ route('user.orders.index') }}" class="text-sm font-semibold text-red-600 hover:underline">Lihat semua</a>
                 </div>
                 @if ($pesananTerbaru->isEmpty())
                     <x-empty-state icon="list" title="Belum ada pesanan" text="Mulai belanja aksesoris atau booking jasa pemasangan."><a href="{{ route('produk.index') }}" class="ud-btn-primary">Belanja Sekarang</a></x-empty-state>
                 @else
-                    <div class="ud-table-wrap">
-                        <table class="ud-table">
-                            <thead>
-                                <tr>
-                                    <th>Pesanan</th>
-                                    <th>Tanggal</th>
-                                    <th>Total</th>
-                                    <th>Status</th>
-                                    <th>Pembayaran</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($pesananTerbaru as $o)
-                                    <tr>
-                                        <td><a href="{{ route('user.orders.show', $o->id_order) }}" class="font-semibold text-brand-600 hover:underline">{{ $o->kode }}</a></td>
-                                        <td class="whitespace-nowrap">{{ tanggal_id($o->tanggal_order) }}</td>
-                                        <td class="whitespace-nowrap font-semibold text-ink-900">{{ rupiah($o->total_pembayaran) }}</td>
-                                        <td><span class="ud-badge {{ $badgeClass($o->status) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('order', $o->status) }}</span></td>
-                                        <td><span class="ud-badge {{ $badgeClass($o->status_pembayaran) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('pembayaran', $o->status_pembayaran) }}</span></td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="space-y-3 p-4 sm:p-5">
+                        @foreach ($pesananTerbaru as $o)
+                            @php
+                                $firstProduct = $o->items->first()?->produk?->nama;
+                                $extraProducts = max(0, $o->items->count() - 1);
+                                $firstService = $o->bookings->first()?->service_names;
+                                $mainTitle = $firstProduct ?: ($firstService ? 'Jasa: '.$firstService : 'Pesanan Aksesoris');
+                                $perluBayar = ! $o->pembayaran && in_array($o->status, ['pending', 'diterima'], true);
+                            @endphp
+                            <div class="group block rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 transition-all hover:border-red-200 hover:bg-white hover:shadow-md sm:p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex min-w-0 items-center gap-2">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                                            <x-icon name="cart" size="h-4 w-4" />
+                                        </span>
+                                        <a href="{{ route('user.orders.show', $o->id_order) }}" class="text-sm font-bold text-slate-900 hover:text-red-600">{{ $o->kode }}</a>
+                                        <span class="text-slate-300">&bull;</span>
+                                        <span class="text-xs text-slate-500 whitespace-nowrap">{{ tanggal_id($o->tanggal_order) }}</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="ud-badge {{ $badgeClass($o->status) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('order', $o->status) }}</span>
+                                        <span class="ud-badge {{ $badgeClass($o->status_pembayaran) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('pembayaran', $o->status_pembayaran) }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-2.5">
+                                    <a href="{{ route('user.orders.show', $o->id_order) }}" class="block text-sm font-semibold text-slate-800 transition-colors group-hover:text-red-600">
+                                        {{ $mainTitle }}
+                                    </a>
+                                    @if ($extraProducts > 0 || ($firstProduct && $firstService))
+                                        <p class="mt-0.5 text-xs text-slate-500">
+                                            @if ($extraProducts > 0)+ {{ $extraProducts }} produk lainnya @endif
+                                            @if ($firstProduct && $firstService) &middot; Jasa: {{ $firstService }} @endif
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="mt-2.5 flex items-center justify-between gap-3 border-t border-slate-200/60 pt-2.5">
+                                    <div>
+                                        <span class="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Total Belanja</span>
+                                        <span class="text-sm font-extrabold text-slate-900 sm:text-base">{{ rupiah($o->total_pembayaran) }}</span>
+                                    </div>
+                                    @if ($perluBayar)
+                                        <a href="{{ route('user.payment.show', $o->id_order) }}" class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700">
+                                            <span>Bayar Sekarang &rarr;</span>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('user.orders.show', $o->id_order) }}" class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-600 transition group-hover:text-red-600 sm:text-sm">
+                                            <span>Lihat Detail &rarr;</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             </section>
 
-            <section class="ud-panel p-5">
-                <h2 class="ud-panel-title">Jadwal Pemasangan Berikutnya</h2>
+            <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
+                <h2 class="text-base font-bold text-slate-900">Jadwal Pemasangan Berikutnya</h2>
                 @if ($jadwalBerikut)
                     <div class="mt-4 rounded-xl border border-accent/20 bg-accent-soft p-4 text-fg">
                         <p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ $jadwalBerikut->service_names }}</p>

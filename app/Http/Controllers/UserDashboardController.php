@@ -45,7 +45,14 @@ class UserDashboardController extends Controller
             'keranjangCount' => $keranjangCount,
             'pesananTerbaru' => $user->orders()
                 ->select(['id_order', 'id_user', 'tanggal_order', 'total_pembayaran', 'status'])
-                ->with(['pembayaran:id_pembayaran,id_order,status,metode', 'bookings:id_services_booking,id_order,status_pemasangan'])
+                ->with([
+                    'pembayaran:id_pembayaran,id_order,status,metode',
+                    'items:id_order_item,id_order,id_produk,jumlah',
+                    'items.produk:id_produk,nama',
+                    'bookings:id_services_booking,id_order,id_services,status_pemasangan',
+                    'bookings.service:id_services,nama',
+                    'bookings.services:id_services,nama',
+                ])
                 ->latest('tanggal_order')
                 ->take(5)
                 ->get(),
