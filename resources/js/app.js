@@ -249,13 +249,21 @@ function initCountUp() {
 /* ==========================================================================
    GRAFIK PENJUALAN (Chart.js): bar tumbuh, garis tergambar bertahap, titik muncul
    ========================================================================== */
-window.grafikPenjualan = (canvas, data) => {
+window.grafikPenjualan = (canvas, data, opts = {}) => {
     if (typeof canvas === 'string') canvas = document.getElementById(canvas);
     if (!canvas) return;
 
+    const existingChart = Chart.getChart(canvas);
+    if (existingChart) existingChart.destroy();
+
+    const isMobileSliced = Boolean(opts.mobileSlice6) && window.innerWidth < 640;
+    const labels = isMobileSliced ? (data.labels || []).slice(-6) : (data.labels || []);
+    const pendapatan = isMobileSliced ? (data.pendapatan || []).slice(-6) : (data.pendapatan || []);
+    const transaksi = isMobileSliced ? (data.transaksi || []).slice(-6) : (data.transaksi || []);
+
     const css = getComputedStyle(document.documentElement);
     const ambil = (v, cadangan) => css.getPropertyValue(v).trim() || cadangan;
-    const accent = ambil('--accent', '#d92d20');
+    const accent = ambil('--accent', '#dc2626');
     const primary = ambil('--primary', '#111111');
     const garis = ambil('--border', '#eaeaea');
     const muted = ambil('--muted', '#666666');
@@ -269,7 +277,7 @@ window.grafikPenjualan = (canvas, data) => {
         canvas.style.transition = 'opacity .4s ease';
         canvas.style.opacity = '1';
 
-        const n = Math.max(data.transaksi.length, 1);
+        const n = Math.max(transaksi.length, 1);
         const jeda = 900 / n;
         const yAwal = (ctx) =>
             ctx.index === 0
@@ -278,16 +286,16 @@ window.grafikPenjualan = (canvas, data) => {
 
         new Chart(canvas, {
             data: {
-                labels: data.labels,
+                labels,
                 datasets: [
                     {
-                        type: 'bar', label: 'Pendapatan (Rp)', data: data.pendapatan,
-                        backgroundColor: accent, borderRadius: 6, maxBarThickness: 36, yAxisID: 'y',
+                        type: 'bar', label: 'Pendapatan (Rp)', data: pendapatan,
+                        backgroundColor: accent, borderRadius: 6, maxBarThickness: 28, yAxisID: 'y',
                     },
                     {
-                        type: 'line', label: 'Jumlah transaksi', data: data.transaksi,
-                        borderColor: primary, backgroundColor: primary, borderWidth: 2, tension: 0.35,
-                        pointRadius: 3, pointHoverRadius: 5, yAxisID: 'y1',
+                        type: 'line', label: 'Jumlah transaksi', data: transaksi,
+                        borderColor: '#1e293b', backgroundColor: '#1e293b', borderWidth: 2, tension: 0.35,
+                        pointRadius: 3.5, pointHoverRadius: 5, pointBackgroundColor: '#ffffff', pointBorderColor: '#1e293b', pointBorderWidth: 2, yAxisID: 'y1',
                         animations: reduceMotion ? false : {
                             x: { type: 'number', easing: 'linear', duration: jeda, from: NaN,
                                 delay(ctx) { if (ctx.type !== 'data' || ctx.xStarted) return 0; ctx.xStarted = true; return ctx.index * jeda; } },
@@ -303,7 +311,7 @@ window.grafikPenjualan = (canvas, data) => {
                 animation: reduceMotion ? false : { duration: 800, easing: 'easeOutQuart' },
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: muted } },
+                    legend: { display: !opts.hideLegend, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: muted } },
                     tooltip: {
                         backgroundColor: primary, padding: 10, cornerRadius: 8,
                         callbacks: {
@@ -312,7 +320,7 @@ window.grafikPenjualan = (canvas, data) => {
                     },
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: muted } },
+                    x: { grid: { display: false }, ticks: { color: muted, maxRotation: isMobileSliced ? 0 : 35, autoSkip: !isMobileSliced } },
                     y: { beginAtZero: true, grid: { color: garis }, border: { display: false }, ticks: { color: muted, callback: (v) => (v >= 1000000 ? v / 1000000 + ' jt' : v.toLocaleString('id-ID')) } },
                     y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, border: { display: false }, ticks: { color: muted, precision: 0 } },
                 },
