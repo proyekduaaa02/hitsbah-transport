@@ -3,7 +3,7 @@
 <head>
     @include('layouts.head')
     <style>
-        html,body{overflow-x:hidden;max-width:100%}
+        html,body{overflow-x:clip;max-width:100%}
         .data-table-wrap,.overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
         @keyframes cartBounceShake{0%{transform:scale(1)}25%{transform:scale(1.25) rotate(-12deg)}50%{transform:scale(1.2) rotate(10deg)}75%{transform:scale(1.1) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
         @keyframes badgePop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}

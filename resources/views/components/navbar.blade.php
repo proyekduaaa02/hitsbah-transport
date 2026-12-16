@@ -10,29 +10,28 @@
     $notifUnread = $navUnread ?? 0;
 @endphp
 <style>
-    .nb-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,232,240,.8)}
+    .nb-header{position:sticky;top:0;z-index:40}
     .nb-pill-nav{display:inline-flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;padding:4px;border-radius:999px}
     .nb-pill-link{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:999px;border:1px solid transparent;font-size:13.5px;font-weight:600;color:#475569;text-decoration:none;white-space:nowrap;transition:all .2s ease}
     .nb-pill-link:hover{color:#0f172a;background:#f1f5f9}
     .nb-pill-link.is-active{background:#fef2f2;border-color:#fecaca;color:#991b1b;box-shadow:0 2px 8px rgba(220,38,38,.08)}
     .nb-pill-link svg{width:15px;height:15px;flex-shrink:0}
     .mobile-bottom-nav{display:none}
-    @media (min-width:769px){
+    @media (min-width:768px){
         .mobile-bottom-nav{display:none !important}
     }
-    @media (max-width:768px){
+    @media (max-width:767px){
         .nb-pill-nav{display:none !important}
-        .mobile-bottom-nav{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:16px;right:16px;z-index:30;height:64px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #e2e8f0;box-shadow:0 12px 32px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.05);overflow:visible;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
-        .mobile-bottom-nav.dock-hidden{transform:translateY(145%);opacity:0;pointer-events:none}
-        @keyframes iconCircleBounce{0%{transform:translateY(0) scale(.75)}60%{transform:translateY(-26px) scale(1.08)}100%{transform:translateY(-22px) scale(1)}}
-        .mobile-bottom-item{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;text-decoration:none;user-select:none;background:transparent !important}
-        .nav-icon-box{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:transparent;color:#64748b;transition:all .4s cubic-bezier(.34,1.56,.64,1);flex-shrink:0}
+        .mobile-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;min-height:64px;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(226,232,240,.85);box-shadow:0 -6px 24px rgba(15,23,42,.08);overflow:visible}
+        @keyframes iconCircleBounce{0%{transform:translateY(0) scale(.75)}60%{transform:translateY(-20px) scale(1.06)}100%{transform:translateY(-16px) scale(1)}}
+        .mobile-bottom-item{position:relative;z-index:3;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;text-decoration:none;user-select:none;background:transparent !important}
+        .nav-icon-box{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:transparent;color:#64748b;transition:all .35s cubic-bezier(.34,1.56,.64,1);flex-shrink:0}
         .mobile-bottom-item:active .nav-icon-box{transform:scale(.9)}
         .nav-icon-box svg{width:20px;height:20px;flex-shrink:0}
         .nav-label{font-size:11px;font-weight:600;color:#64748b;margin-top:2px;line-height:1.1;transition:color .25s ease}
-        .active-dot{width:5px;height:5px;border-radius:50%;background:#dc2626;box-shadow:0 0 8px rgba(220,38,38,.65);margin-top:3px;opacity:0;transform:scale(0);transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
-        .mobile-bottom-item.is-active .nav-icon-box{width:52px;height:52px;background:linear-gradient(135deg,#ef4444 0%,#b91c1c 100%);color:#ffffff !important;border:3px solid #ffffff;box-shadow:0 8px 20px rgba(220,38,38,.38);transform:translateY(-22px);animation:iconCircleBounce .55s cubic-bezier(.34,1.56,.64,1) forwards}
-        .mobile-bottom-item.is-active .nav-label{color:#991b1b;font-weight:700;font-size:11px;margin-top:-12px}
+        .active-dot{width:5px;height:5px;border-radius:50%;background:#dc2626;box-shadow:0 0 8px rgba(220,38,38,.65);margin-top:2px;opacity:0;transform:scale(0);transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
+        .mobile-bottom-item.is-active .nav-icon-box{width:46px;height:46px;background:linear-gradient(135deg,#ef4444 0%,#b91c1c 100%);color:#ffffff !important;border:3px solid #ffffff;box-shadow:0 8px 18px rgba(220,38,38,.35);transform:translateY(-16px);animation:iconCircleBounce .5s cubic-bezier(.34,1.56,.64,1) forwards}
+        .mobile-bottom-item.is-active .nav-label{color:#991b1b;font-weight:700;font-size:11px;margin-top:-10px}
         .mobile-bottom-item.is-active .active-dot{opacity:1;transform:scale(1)}
     }
     .nb-notif-wrap{position:relative}
@@ -74,7 +73,7 @@
     .nb-push-btn{border:0;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;white-space:nowrap;flex-shrink:0}
     .nb-push-btn:hover{background:#b91c1c}
 </style>
-<header x-data="navbar" class="nb-header nav-in transition-all duration-300"
+<header x-data="navbar" class="nb-header nav-in sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-all duration-300"
         :class="scrolled ? 'shadow-[0_8px_30px_-14px_rgba(17,17,17,0.22)]' : ''">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" aria-label="Beranda {{ $site['site_name'] }}" class="shrink-0 transition-opacity hover:opacity-80"><x-logo /></a>
@@ -218,7 +217,7 @@
     </div>
 </header>
 
-<nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navigasi bawah mobile">
+<nav id="mobile-bottom-nav" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Navigasi bawah mobile">
     @foreach ($menu as [$label, $url, $aktif, $ikon])
         <a href="{{ $url }}" class="mobile-bottom-item {{ $aktif ? 'is-active' : '' }}" @if ($aktif) aria-current="page" @endif>
             <span class="nav-icon-box">
@@ -253,23 +252,3 @@
         </a>
     @endforeach
 </nav>
-
-<script>
-    (function () {
-        var dock = document.getElementById('mobile-bottom-nav');
-        if (!dock) return;
-        var lastY = window.scrollY || 0;
-        window.addEventListener('scroll', function () {
-            var y = window.scrollY || 0;
-            var atBottom = (window.innerHeight + y) >= (document.documentElement.scrollHeight - 24);
-            var hideDock = y > 120 && y > lastY && !atBottom;
-            dock.classList.toggle('dock-hidden', hideDock);
-            document.body.classList.toggle('bottom-nav-hidden', hideDock);
-            var waWidget = document.querySelector('.wa-widget');
-            if (waWidget) {
-                waWidget.classList.toggle('dock-synced-down', hideDock);
-            }
-            lastY = y <= 0 ? 0 : y;
-        }, { passive: true });
-    })();
-</script>
