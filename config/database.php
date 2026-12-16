@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
@@ -39,6 +39,8 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => null,
                 Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
+                PDO::ATTR_PERSISTENT => true,
+                PDO::ATTR_TIMEOUT => 5,
             ], fn ($value) => $value !== null) : [],
         ],
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
@@ -15,7 +16,11 @@ class Setting extends Model
 
     public static function semua(): array
     {
-        return self::$cache ??= static::query()->pluck('value', 'key')->all();
+        return self::$cache ??= Cache::remember(
+            'site_settings_all',
+            3600,
+            fn () => static::query()->pluck('value', 'key')->all()
+        );
     }
 
     public static function ambil(string $key, mixed $default = null): mixed
@@ -26,11 +31,12 @@ class Setting extends Model
     public static function simpan(string $key, ?string $value): void
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
-        self::$cache = null;
+        self::lupakanCache();
     }
 
     public static function lupakanCache(): void
     {
         self::$cache = null;
+        Cache::forget('site_settings_all');
     }
 }

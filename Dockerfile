@@ -1,8 +1,7 @@
-﻿FROM php:8.5-fpm-alpine
+FROM php:8.5-fpm-alpine
 
-RUN apk add --no-cache ca-certificates nginx supervisor bash git unzip libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev libxml2-dev zip curl nodejs npm \
-
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+RUN apk add --no-cache ca-certificates nginx supervisor bash git unzip libpng-dev libjpeg-turbo-dev libwebp-dev freetype-dev oniguruma-dev libxml2-dev zip curl nodejs npm \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

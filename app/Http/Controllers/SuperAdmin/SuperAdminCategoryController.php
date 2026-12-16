@@ -29,6 +29,7 @@ class SuperAdminCategoryController extends ManageController
     public function store(CategoryRequest $request): RedirectResponse
     {
         Kategori::create($request->validated());
+        Kategori::clearCache();
 
         return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
@@ -36,6 +37,7 @@ class SuperAdminCategoryController extends ManageController
     public function update(CategoryRequest $request, Kategori $category): RedirectResponse
     {
         $category->update($request->validated());
+        Kategori::clearCache();
 
         return back()->with('success', 'Kategori berhasil diperbarui.');
     }
@@ -47,6 +49,7 @@ class SuperAdminCategoryController extends ManageController
         }
 
         $category->delete();
+        Kategori::clearCache();
 
         return back()->with('success', 'Kategori berhasil dihapus.');
     }

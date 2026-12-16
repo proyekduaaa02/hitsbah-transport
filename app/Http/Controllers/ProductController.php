@@ -24,7 +24,7 @@ class ProductController extends Controller
         return view('produk.index', [
             'produk' => $produk,
             'kategoriAktif' => $kategori,
-            'daftarKategori' => Kategori::query()->orderBy('nama')->get(),
+            'daftarKategori' => Kategori::cachedList(),
         ]);
     }
 
@@ -34,7 +34,7 @@ class ProductController extends Controller
 
         return view('produk.show', [
             'produk' => $produk,
-            'ulasan' => $produk->reviews()->with('user:id_user,nama')->latest()->paginate(5),
+            'ulasan' => $produk->reviews()->with('user:id_user,nama,avatar')->latest()->paginate(5),
             'terkait' => Produk::query()->with('kategori')->withRating()
                 ->where('id_kategori', $produk->id_kategori)
                 ->where('id_produk', '!=', $produk->id_produk)

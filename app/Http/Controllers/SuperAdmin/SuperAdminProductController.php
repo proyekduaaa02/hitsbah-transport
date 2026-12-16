@@ -52,6 +52,7 @@ class SuperAdminProductController extends ManageController
         }
 
         Produk::create($data);
+        Kategori::clearCache();
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil ditambahkan.');
     }
@@ -76,6 +77,7 @@ class SuperAdminProductController extends ManageController
         }
 
         $product->update($data);
+        Kategori::clearCache();
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil diperbarui.');
     }
@@ -91,11 +93,12 @@ class SuperAdminProductController extends ManageController
         }
 
         $product->delete();
+        Kategori::clearCache();
 
         return back()->with('success', 'Data produk berhasil dihapus.');
     }
 
-    private function storeAsWebp(UploadedFile $file, string $directory = 'products', int $maxWidth = 800, int $quality = 80): string
+    private function storeAsWebp(UploadedFile $file, string $directory = 'products', int $maxWidth = 500, int $quality = 72): string
     {
         $raw = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
         if ($raw === false || ! function_exists('imagecreatefromstring') || ! function_exists('imagewebp')) {
