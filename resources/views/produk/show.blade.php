@@ -12,7 +12,7 @@
     <x-breadcrumb :items="['Produk' => route('produk.index'), $produk->kategori->nama => route('kategori.show', $produk->kategori), $produk->nama => null]" />
 
     <div class="grid gap-8 lg:grid-cols-2">
-        <div class="card anim-left overflow-hidden"><x-product-image :produk="$produk" ratio="aspect-square" /></div>
+        <div class="card anim-left overflow-hidden"><x-product-image :produk="$produk" ratio="aspect-square" :eager="true" /></div>
 
         <div>
             <a href="{{ route('kategori.show', $produk->kategori) }}" class="text-xs font-semibold uppercase tracking-wider text-brand-600 hover:underline">{{ $produk->kategori->nama }}</a>

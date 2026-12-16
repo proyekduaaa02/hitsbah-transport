@@ -511,6 +511,14 @@ async function spaNavigate(targetUrl, pushHistory = true) {
         currentMain.innerHTML = nextMain.innerHTML;
         executeInlineScripts(currentMain);
 
+        currentMain.querySelectorAll('img').forEach((img) => {
+            if (img.complete || img.getAttribute('loading') === 'eager' || img.getAttribute('fetchpriority') === 'high') {
+                img.classList.add('is-loaded', 'opacity-100');
+                if (img.parentElement) img.parentElement.classList.remove('skeleton');
+            }
+        });
+
+        if (typeof initGambar === 'function') initGambar();
         if (window.Alpine) window.Alpine.initTree(currentMain);
         if (typeof initReveal === 'function') initReveal();
 

@@ -157,7 +157,11 @@
                 }).join('');
             }
 
+            var notifInFlight = false;
+
             function pollNotifications() {
+                if (notifInFlight || document.hidden) return;
+                notifInFlight = true;
                 fetch(latestUrl, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     credentials: 'same-origin'
@@ -183,11 +187,22 @@
                         }
                     }
                 })
-                .catch(function () {});
+                .catch(function () {})
+                .finally(function () { notifInFlight = false; });
             }
 
-            pollNotifications();
-            setInterval(pollNotifications, 5000);
+            if (window.__notifInterval) {
+                clearInterval(window.__notifInterval);
+            }
+            window.__notifInterval = setInterval(pollNotifications, 30000);
+
+            if (!window.__notifInitialized) {
+                window.__notifInitialized = true;
+                setTimeout(pollNotifications, 4000);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) pollNotifications();
+                });
+            }
         })();
     </script>
     @endif
