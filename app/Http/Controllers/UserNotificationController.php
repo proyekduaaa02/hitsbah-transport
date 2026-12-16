@@ -22,6 +22,20 @@ class UserNotificationController extends Controller
             ->latest('id')
             ->first();
 
+        $items = $user->userNotifications()
+            ->latest('id')
+            ->take(10)
+            ->get()
+            ->map(fn (UserNotification $n) => [
+                'id' => $n->id,
+                'title' => $n->title,
+                'message' => $n->message,
+                'is_read' => (bool) $n->is_read,
+                'url' => route('user.notifications.open', $n->id),
+                'created_at_human' => $n->created_at?->diffForHumans() ?? 'Baru saja',
+            ])
+            ->values();
+
         return response()->json([
             'unread_count' => $unreadCount,
             'latest' => $latest ? [
@@ -32,6 +46,7 @@ class UserNotificationController extends Controller
                 'url' => route('user.notifications.open', $latest->id),
                 'created_at_human' => $latest->created_at?->diffForHumans(),
             ] : null,
+            'items' => $items,
         ]);
     }
 

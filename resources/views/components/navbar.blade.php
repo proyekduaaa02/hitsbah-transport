@@ -6,7 +6,7 @@
         ['Tentang', route('home').'#tentang', false, 'tentang'],
     ];
     $user = auth()->user();
-    $notifList = ($user && $user->isUser()) ? $user->userNotifications()->latest()->take(10)->get() : collect();
+    $notifList = ($user && $user->isUser()) ? $user->userNotifications()->latest('id')->take(10)->get() : collect();
     $notifUnread = ($user && $user->isUser()) ? $user->userNotifications()->where('is_read', false)->count() : 0;
 @endphp
 <style>
@@ -50,8 +50,8 @@
     .nb-notif-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#0f172a;cursor:pointer;transition:background-color .2s ease}
     .nb-notif-btn:hover{background:#f1f5f9}
     .nb-notif-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(220,38,38,.4)}
-    .nb-notif-menu{position:absolute;right:0;top:calc(100% + 8px);width:340px;max-width:calc(100vw - 24px);background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px -12px rgba(15,23,42,.2);overflow:hidden;z-index:80}
-    .nb-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #f1f5f9;background:#f8fafc}
+    .nb-notif-menu{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px -12px rgba(15,23,42,.2);overflow:hidden}
+    .nb-notif-head{border-bottom:1px solid #f1f5f9;background:#f8fafc}
     .nb-notif-title{font-size:13px;font-weight:700;color:#0f172a}
     .nb-notif-readall{border:0;background:transparent;color:#dc2626;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px}
     .nb-notif-readall:hover{text-decoration:underline}
@@ -72,9 +72,6 @@
     .nb-push-text{font-size:11.5px;color:#7f1d1d;font-weight:600;line-height:1.35}
     .nb-push-btn{border:0;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;white-space:nowrap;flex-shrink:0}
     .nb-push-btn:hover{background:#b91c1c}
-    @media (max-width:639px){
-        .nb-notif-menu{right:-48px}
-    }
 </style>
 <header x-data="navbar" class="nb-header nav-in transition-all duration-300"
         :class="scrolled ? 'shadow-[0_8px_30px_-14px_rgba(17,17,17,0.22)]' : ''">
@@ -105,21 +102,22 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                         <span id="nb-notif-badge" class="nb-notif-badge" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">{{ $notifUnread > 99 ? '99+' : $notifUnread }}</span>
                     </button>
-                    <div x-show="notifOpen" x-cloak class="nb-notif-menu">
-                        <div class="nb-notif-head">
-                            <span class="nb-notif-title">Notifikasi</span>
-                            @if ($notifUnread > 0)
-                                <form method="POST" action="{{ route('user.notifications.read_all') }}">
-                                    @csrf
-                                    <button type="submit" class="nb-notif-readall no-loading" data-no-loading="true">Tandai semua dibaca</button>
-                                </form>
-                            @endif
+                    <div x-show="notifOpen" x-cloak class="nb-notif-menu fixed inset-x-4 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 z-50">
+                        <div class="nb-notif-head flex items-center justify-between gap-2 px-4 py-3">
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="nb-notif-title whitespace-nowrap shrink-0">Notifikasi</span>
+                                <span id="nb-notif-header-count" class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-semibold whitespace-nowrap shrink-0" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">{{ $notifUnread }} baru</span>
+                            </div>
+                            <form id="nb-notif-readall-wrap" method="POST" action="{{ route('user.notifications.read_all') }}" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">
+                                @csrf
+                                <button type="submit" class="nb-notif-readall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Tandai semua dibaca</button>
+                            </form>
                         </div>
                         <div id="nb-push-banner" class="nb-push-banner">
                             <span class="nb-push-text">Terima info status pesanan langsung di perangkat Anda</span>
                             <button type="button" id="nb-push-btn" class="nb-push-btn no-loading" data-no-loading="true">Aktifkan Notifikasi Perangkat</button>
                         </div>
-                        <div class="nb-notif-list">
+                        <div id="nb-notif-list" class="nb-notif-list">
                             @forelse ($notifList as $notif)
                                 <a href="{{ route('user.notifications.open', $notif->id) }}" class="nb-notif-item {{ $notif->is_read ? '' : 'is-unread' }}">
                                     <span class="nb-notif-dot {{ $notif->is_read ? 'is-read' : '' }}"></span>

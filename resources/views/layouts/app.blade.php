@@ -64,6 +64,9 @@
             var swRegistration = null;
             var latestUrl = @js(route('user.notifications.latest'));
             var badge = document.getElementById('nb-notif-badge');
+            var headerCount = document.getElementById('nb-notif-header-count');
+            var readAllWrap = document.getElementById('nb-notif-readall-wrap');
+            var listEl = document.getElementById('nb-notif-list');
             var banner = document.getElementById('nb-push-banner');
             var enableBtn = document.getElementById('nb-push-btn');
             var storageKey = 'hitsbah_last_notif_id_' + @js(auth()->user()->id_user);
@@ -119,6 +122,41 @@
                 }
             }
 
+            function escapeHtml(text) {
+                var div = document.createElement('div');
+                div.textContent = text == null ? '' : String(text);
+                return div.innerHTML;
+            }
+
+            function renderUserNotifications(items, count) {
+                if (headerCount) {
+                    if (count > 0) {
+                        headerCount.textContent = count + ' baru';
+                        headerCount.style.display = '';
+                    } else {
+                        headerCount.style.display = 'none';
+                    }
+                }
+                if (readAllWrap) {
+                    readAllWrap.style.display = count > 0 ? '' : 'none';
+                }
+                if (!listEl || !Array.isArray(items)) return;
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="nb-notif-empty">Belum ada notifikasi pesanan atau pembayaran.</div>';
+                    return;
+                }
+                listEl.innerHTML = items.map(function (n) {
+                    return '<a href="' + escapeHtml(n.url) + '" class="nb-notif-item ' + (n.is_read ? '' : 'is-unread') + '">' +
+                        '<span class="nb-notif-dot ' + (n.is_read ? 'is-read' : '') + '"></span>' +
+                        '<div style="min-width:0;flex:1;">' +
+                            '<p class="nb-notif-item-title">' + escapeHtml(n.title) + '</p>' +
+                            '<p class="nb-notif-item-msg">' + escapeHtml(n.message) + '</p>' +
+                            '<p class="nb-notif-item-time">' + escapeHtml(n.created_at_human || 'Baru saja') + '</p>' +
+                        '</div>' +
+                    '</a>';
+                }).join('');
+            }
+
             function pollNotifications() {
                 fetch(latestUrl, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -127,8 +165,8 @@
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (data) {
                     if (!data) return;
+                    var count = Number(data.unread_count || 0);
                     if (badge) {
-                        var count = Number(data.unread_count || 0);
                         if (count > 0) {
                             badge.textContent = count > 99 ? '99+' : String(count);
                             badge.style.display = 'inline-flex';
@@ -136,6 +174,7 @@
                             badge.style.display = 'none';
                         }
                     }
+                    renderUserNotifications(data.items, count);
                     if (data.latest && data.latest.id) {
                         var lastId = Number(localStorage.getItem(storageKey) || 0);
                         if (Number(data.latest.id) > lastId) {
