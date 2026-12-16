@@ -14,7 +14,7 @@
     .nb-pill-nav{display:inline-flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;padding:4px;border-radius:999px}
     .nb-pill-link{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:999px;border:1px solid transparent;font-size:13.5px;font-weight:600;color:#475569;text-decoration:none;white-space:nowrap;transition:all .2s ease}
     .nb-pill-link:hover{color:#0f172a;background:#f1f5f9}
-    .nb-pill-link.is-active{background:#fef2f2;border-color:#fecaca;color:#dc2626;box-shadow:0 2px 8px rgba(220,38,38,.08)}
+    .nb-pill-link.is-active{background:#fef2f2;border-color:#fecaca;color:#991b1b;box-shadow:0 2px 8px rgba(220,38,38,.08)}
     .nb-pill-link svg{width:15px;height:15px;flex-shrink:0}
     .mobile-bottom-nav{display:none}
     @media (min-width:769px){
@@ -32,7 +32,7 @@
         .nav-label{font-size:11px;font-weight:600;color:#64748b;margin-top:2px;line-height:1.1;transition:color .25s ease}
         .active-dot{width:5px;height:5px;border-radius:50%;background:#dc2626;box-shadow:0 0 8px rgba(220,38,38,.65);margin-top:3px;opacity:0;transform:scale(0);transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
         .mobile-bottom-item.is-active .nav-icon-box{width:52px;height:52px;background:linear-gradient(135deg,#ef4444 0%,#b91c1c 100%);color:#ffffff !important;border:3px solid #ffffff;box-shadow:0 8px 20px rgba(220,38,38,.38);transform:translateY(-22px);animation:iconCircleBounce .55s cubic-bezier(.34,1.56,.64,1) forwards}
-        .mobile-bottom-item.is-active .nav-label{color:#dc2626;font-weight:700;font-size:11px;margin-top:-12px}
+        .mobile-bottom-item.is-active .nav-label{color:#991b1b;font-weight:700;font-size:11px;margin-top:-12px}
         .mobile-bottom-item.is-active .active-dot{opacity:1;transform:scale(1)}
     }
     .nb-notif-wrap{position:relative}
@@ -147,7 +147,7 @@
                 <a href="{{ route('register') }}" class="btn btn-primary btn-sm hidden sm:inline-flex">Daftar</a>
             @else
                 <div class="relative hidden md:block" @click.outside="akun = false" @keydown.escape.window="akun = false">
-                    <button type="button" @click="akun = !akun" class="flex items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-surface-alt" aria-haspopup="true" :aria-expanded="akun">
+                    <button type="button" @click="akun = !akun" class="flex items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-surface-alt" aria-label="Menu akun {{ $user->nama }}" aria-haspopup="true" :aria-expanded="akun">
                         @php
                             $navAvatarSrc = $user->avatar
                                 ? (str_starts_with($user->avatar, 'data:image') ? $user->avatar : $user->avatar_url)

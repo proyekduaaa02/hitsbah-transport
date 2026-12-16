@@ -38,7 +38,7 @@
             <div class="mt-4 overflow-hidden rounded-xl border border-line shadow-sm">
                 <iframe src="https://maps.google.com/maps?q=Desa%20Pengauban%2C%20Kecamatan%20Lelea%2C%20Kabupaten%20Indramayu&t=&z=13&ie=UTF8&iwloc=&output=embed" style="height: 155px; width: 100%; display: block; border: 0;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="Peta Lokasi HITSBAH Transport"></iframe>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Desa+Pengauban%2C+Kecamatan+Lelea%2C+Kabupaten+Indramayu%2C+Jawa+Barat" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-semibold text-accent transition duration-200 hover:translate-x-0.5">Lihat Rute di Google Maps &rarr;</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Desa+Pengauban%2C+Kecamatan+Lelea%2C+Kabupaten+Indramayu%2C+Jawa+Barat" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-semibold text-red-700 transition duration-200 hover:translate-x-0.5">Lihat Rute di Google Maps &rarr;</a>
         </div>
     </div>
 

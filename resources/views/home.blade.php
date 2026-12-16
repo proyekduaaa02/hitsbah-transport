@@ -39,7 +39,7 @@
         </div>
 
         <div class="hero-visual anim-right relative mx-auto w-full max-w-[520px]" style="--d: 200ms">
-            <img src="{{ asset('images/hero-car.webp') }}" alt="HITSBAH Transport Mobil & Aksesoris" class="relative z-10 mx-auto h-auto w-full max-w-[520px] object-contain mix-blend-multiply drop-shadow-xl" loading="eager" fetchpriority="high">
+            <img src="{{ asset('images/hero-car.webp') }}" alt="HITSBAH Transport Mobil & Aksesoris" width="1040" height="780" class="relative z-10 mx-auto h-auto w-full max-w-[520px] object-contain mix-blend-multiply drop-shadow-xl" loading="eager" fetchpriority="high">
             <div style="top: 14%; left: -1rem;" class="float-slow absolute z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon name="wrench" size="h-5 w-5" /></span>
                 <span class="text-sm"><span class="block font-semibold text-fg">Pemasangan di Tempat</span><span class="caption">Teknisi berpengalaman</span></span>
