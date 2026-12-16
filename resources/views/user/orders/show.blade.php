@@ -4,6 +4,9 @@
 @section('content')
 @php
     $bayar = $order->pembayaran;
+    $isNonTunai = $bayar && $bayar->metode !== 'tunai';
+    $isPaymentVerified = $bayar && in_array($bayar->status, ['berhasil', 'diverifikasi', 'lunas'], true);
+    $isPaymentPending = $bayar && in_array($bayar->status, ['pending', 'menunggu', 'menunggu_verifikasi'], true);
     $bisaBayar = in_array($order->status, ['pending', 'diterima']) && (! $bayar || $bayar->status === 'ditolak');
     $bisaBatal = in_array($order->status, ['pending', 'diterima'], true) && (! $bayar || ! in_array($bayar->status, ['berhasil', 'diverifikasi', 'lunas'], true));
     $tahap = ['pending' => 1, 'diterima' => 2, 'diproses' => 3, 'selesai' => 4];
@@ -80,11 +83,34 @@
         <div class="flex flex-wrap items-center gap-2">
             <x-badge :status="$order->status" type="order" class="text-sm!" />
             <x-badge :status="$order->status_pembayaran" type="pembayaran" class="text-sm!" />
-            @if ($bisaBatal)
-                <button type="button" onclick="openCancelOrderModal()" class="cursor-pointer rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">Batalkan Pesanan</button>
-            @endif
         </div>
     </div>
+
+    @if ((session('payment_submitted') || $isNonTunai) && ! in_array($order->status, ['ditolak', 'rejected', 'dibatalkan', 'selesai'], true) && ! $isRejected)
+        @if ($isPaymentVerified)
+            <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white"><x-icon name="check" size="h-5 w-5" /></span>
+                    <div>
+                        <p class="text-sm font-bold text-emerald-950">Pembayaran Non-Tunai Terverifikasi</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-emerald-800">Terima kasih! Pembayaran non-tunai Anda telah terverifikasi dan pesanan segera diproses oleh bengkel HITSBAH Transport.</p>
+                    </div>
+                </div>
+                <a href="{{ route('user.orders.index') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">Ke Daftar Pesanan Saya &rarr;</a>
+            </div>
+        @elseif ($isPaymentPending || session('payment_submitted'))
+            <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-blue-900 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><x-icon name="check" size="h-5 w-5" /></span>
+                    <div>
+                        <p class="text-sm font-bold text-blue-950">Pembayaran Non-Tunai Tercatat</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-blue-800">Terima kasih! Pembayaran Anda sedang diproses dan diverifikasi. Informasi lebih lanjut mengenai status pesanan dan jadwal pemasangan dapat Anda pantau kapan saja di halaman Pesanan Saya.</p>
+                    </div>
+                </div>
+                <a href="{{ route('user.orders.index') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">Ke Daftar Pesanan Saya &rarr;</a>
+            </div>
+        @endif
+    @endif
 
     @if (in_array($order->status, ['ditolak', 'rejected'], true))
         <div class="ord-reject-box">
@@ -189,6 +215,9 @@
                     @endif
                 @endif
                 @if ($bisaBayar)<a href="{{ route('user.payment.show', $order->id_order) }}" class="btn btn-primary mt-4 w-full">{{ $bayar ? 'Kirim Ulang Pembayaran' : 'Bayar Sekarang' }}</a>@endif
+                @if ($bisaBatal)
+                    <button type="button" onclick="openCancelOrderModal()" class="mt-2.5 w-full cursor-pointer rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50">Batalkan Pesanan</button>
+                @endif
             </section>
         </div>
     </div>

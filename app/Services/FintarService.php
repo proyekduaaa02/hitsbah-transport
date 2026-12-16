@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Pembayaran;
+use App\Models\UserNotification;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -254,6 +256,16 @@ class FintarService
                     $order->id_order,
                     '/admin/orders/'.$order->id_order
                 );
+                UserNotification::create([
+                    'user_id' => $order->id_user,
+                    'order_id' => $order->id_order,
+                    'target_url' => route('user.orders.show', $order->id_order),
+                    'title' => 'Pembayaran Non-Tunai #'.$order->kode.' Terverifikasi',
+                    'message' => 'Pembayaran non-tunai untuk pesanan '.$order->kode.' telah terverifikasi dan pesanan segera diproses. Pantau perkembangannya di menu Pesanan Saya.',
+                    'type' => 'payment_verified',
+                    'is_read' => false,
+                ]);
+                Cache::forget('nav_user_'.$order->id_user);
             }
         });
 

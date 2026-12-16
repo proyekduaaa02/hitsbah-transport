@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PaymentRequest;
 use App\Models\Pembayaran;
+use App\Models\UserNotification;
 use App\Services\AdminNotificationService;
 use App\Services\FintarService;
 use App\Services\PaymentService;
@@ -11,6 +12,7 @@ use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Throwable;
 
@@ -67,6 +69,17 @@ class PaymentController extends Controller
                     ]
                 );
 
+                UserNotification::create([
+                    'user_id' => $request->user()->id_user,
+                    'order_id' => $order->id_order,
+                    'target_url' => route('user.orders.show', $order->id_order),
+                    'title' => 'Pembayaran Non-Tunai #'.$order->kode.' Tercatat',
+                    'message' => 'Pembayaran non-tunai via Fintar untuk pesanan '.$order->kode.' telah tercatat. Pantau status pesanan Anda di menu Pesanan Saya.',
+                    'type' => 'payment_submitted',
+                    'is_read' => false,
+                ]);
+                Cache::forget('nav_user_'.$request->user()->id_user);
+
                 if (! empty($fintar['payment_url'])) {
                     return redirect()->away($fintar['payment_url']);
                 }
@@ -92,9 +105,25 @@ class PaymentController extends Controller
             return redirect()->route('user.orders.show', $order->id_order)->with('error', $e->getMessage());
         }
 
+        $metodeBayar = (string) $request->input('metode');
+        $isNonTunai = $metodeBayar !== 'tunai';
+
+        if ($isNonTunai) {
+            UserNotification::create([
+                'user_id' => $request->user()->id_user,
+                'order_id' => $order->id_order,
+                'target_url' => route('user.orders.show', $order->id_order),
+                'title' => 'Pembayaran Non-Tunai #'.$order->kode.' Tercatat',
+                'message' => 'Pembayaran non-tunai untuk pesanan '.$order->kode.' telah tercatat dan sedang diverifikasi. Informasi lebih lanjut dapat dipantau di menu Pesanan Saya.',
+                'type' => 'payment_submitted',
+                'is_read' => false,
+            ]);
+            Cache::forget('nav_user_'.$request->user()->id_user);
+        }
+
         AdminNotificationService::notifyAdmins(
             'Bukti pembayaran baru untuk #'.$order->kode.' perlu diverifikasi',
-            'Pelanggan '.$request->user()->nama.' mengirim pembayaran ('.strtoupper((string) $request->input('metode')).').',
+            'Pelanggan '.$request->user()->nama.' mengirim pembayaran ('.strtoupper($metodeBayar).').',
             'admin_payment',
             $order->id_order,
             '/admin/payments'
@@ -102,7 +131,8 @@ class PaymentController extends Controller
 
         return redirect()->route('user.orders.show', $order->id_order)
             ->with('success', 'Pembayaran berhasil dikirim. Mohon tunggu verifikasi dari admin.')
-            ->with('checkout_selesai', true);
+            ->with('checkout_selesai', true)
+            ->with('payment_submitted', $isNonTunai);
     }
 
     public function showFintarQris(Request $request, int $order): View|RedirectResponse
@@ -120,7 +150,8 @@ class PaymentController extends Controller
 
         if ($pembayaran && in_array($pembayaran->status, ['diverifikasi', 'berhasil'], true)) {
             return redirect()->route('user.orders.show', $order->id_order)
-                ->with('success', 'Pembayaran Fintar telah terverifikasi.');
+                ->with('success', 'Pembayaran Fintar telah terverifikasi.')
+                ->with('payment_submitted', true);
         }
 
         if ($pembayaran?->payment_url) {
@@ -200,7 +231,8 @@ class PaymentController extends Controller
                 }
 
                 return redirect()->route('user.orders.show', $order->id_order)
-                    ->with('success', 'Pembayaran berhasil diverifikasi via Fintar. Pesanan Anda sedang diproses.');
+                    ->with('success', 'Pembayaran berhasil diverifikasi via Fintar. Pesanan Anda sedang diproses.')
+                    ->with('payment_submitted', true);
             }
 
             if ($result['is_failed']) {

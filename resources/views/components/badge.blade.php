@@ -14,5 +14,5 @@
     $berdenyut = in_array($status, ['diproses', 'pending', 'menunggu'], true) && $tone !== 'green';
 @endphp
 <span {{ $attributes->class(['inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset transition-colors duration-300', $peta[0]]) }}>
-    <span class="h-1.5 w-1.5 rounded-full {{ $peta[1] }} {{ $berdenyut ? 'pulse-dot' : '' }}"></span>{{ \App\Support\Status::label($type, $status) }}
+    <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $peta[1] }} {{ $berdenyut ? 'pulse-dot' : '' }}"></span>{{ \App\Support\Status::label($type, $status) }}
 </span>
