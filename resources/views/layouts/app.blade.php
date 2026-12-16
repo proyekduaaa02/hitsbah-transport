@@ -39,31 +39,40 @@
         ];
     @endphp
     <div id="mobile-bottom-nav" class="fixed bottom-4 left-4 right-4 z-50 flex justify-center pointer-events-none md:hidden">
-        <nav aria-label="Navigasi Bawah" class="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full shadow-[0_12px_32px_-4px_rgba(15,23,42,0.18)] px-3 py-2 grid grid-cols-4 items-center">
+        <nav aria-label="Navigasi Bawah" class="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full shadow-[0_12px_32px_-4px_rgba(15,23,42,0.18)] px-2.5 py-1.5 grid grid-cols-4 items-end">
             @foreach ($bottomNavItems as [$bLabel, $bUrl, $bAktif, $bIkon])
-                <a href="{{ $bUrl }}" class="flex flex-col items-center justify-center text-center no-underline" @if ($bAktif) aria-current="page" @endif>
-                    @if ($bAktif)
-                        <span class="-mt-7 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg shadow-red-600/30 ring-4 ring-white flex items-center justify-center">
-                    @else
-                        <span class="w-8 h-8 flex items-center justify-center text-slate-500">
-                    @endif
-                        @if ($bIkon === 'home')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-                        @elseif ($bIkon === 'produk')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Zm3 0V6a3 3 0 0 1 6 0v1"/></svg>
-                        @elseif ($bIkon === 'jasa')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2Z"/></svg>
-                        @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/></svg>
-                        @endif
-                    </span>
-                    @if ($bAktif)
-                        <span class="mt-1 text-[11px] font-bold text-red-700 leading-none">{{ $bLabel }}</span>
-                        <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>
-                    @else
-                        <span class="mt-0.5 text-[11px] font-medium text-slate-600 leading-none">{{ $bLabel }}</span>
-                    @endif
-                </a>
+                @if ($bAktif)
+                    <a href="{{ $bUrl }}" class="relative flex flex-col items-center justify-end pb-1.5 text-center no-underline" aria-current="page">
+                        <span class="w-11 h-11 -mt-5 mb-0.5 rounded-full bg-red-600 text-white shadow-md shadow-red-600/30 ring-4 ring-white flex items-center justify-center mx-auto">
+                            @if ($bIkon === 'home')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/></svg>
+                            @elseif ($bIkon === 'produk')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 6v.75H5.513c-.96 0-1.764.724-1.865 1.679l-1.263 12A1.875 1.875 0 0 0 4.25 22.5h15.5a1.875 1.875 0 0 0 1.865-2.071l-1.263-12a1.875 1.875 0 0 0-1.865-1.679H16.5V6a4.5 4.5 0 1 0-9 0ZM12 3a3 3 0 0 0-3 3v.75h6V6a3 3 0 0 0-3-3Z" clip-rule="evenodd"/></svg>
+                            @elseif ($bIkon === 'jasa')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.64l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75ZM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z" clip-rule="evenodd"/></svg>
+                            @else
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.02a.75.75 0 0 1 .67 1.34l-.04.022c-1.147.573-2.438-.463-2.127-1.706l.71-2.836-.042.02a.75.75 0 1 1-.671-1.34l.041-.022ZM12 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/></svg>
+                            @endif
+                        </span>
+                        <span class="text-[11px] font-bold text-red-700 leading-none">{{ $bLabel }}</span>
+                        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-red-600" aria-hidden="true"></span>
+                    </a>
+                @else
+                    <a href="{{ $bUrl }}" class="flex flex-col items-center justify-end pb-1.5 pt-0.5 gap-1 text-slate-500 hover:text-slate-900 no-underline">
+                        <span class="w-5 h-5 flex items-center justify-center">
+                            @if ($bIkon === 'home')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                            @elseif ($bIkon === 'produk')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Zm3 0V6a3 3 0 0 1 6 0v1"/></svg>
+                            @elseif ($bIkon === 'jasa')
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2Z"/></svg>
+                            @else
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/></svg>
+                            @endif
+                        </span>
+                        <span class="text-[11px] font-medium leading-none">{{ $bLabel }}</span>
+                    </a>
+                @endif
             @endforeach
         </nav>
     </div>
