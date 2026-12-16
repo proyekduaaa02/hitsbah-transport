@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Produk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class UserDashboardController extends Controller
@@ -12,19 +13,40 @@ class UserDashboardController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+        $statKey = 'user_dash_stat_'.$user->id_user;
 
-        $pesananAktif = $user->orders()->aktif()->count();
-        $pesananSelesai = $user->orders()->where('status', Order::STATUS_SELESAI)->count();
+        $stats = Cache::get($statKey);
+        if (! is_array($stats)) {
+            Cache::forget($statKey);
+            $stats = Cache::remember($statKey, 30, function () use ($user): array {
+                return [
+                    'pesananAktif' => $user->orders()->aktif()->count(),
+                    'pesananSelesai' => $user->orders()->where('status', Order::STATUS_SELESAI)->count(),
+                    'bookingAktif' => $user->serviceBookings()->aktif()->count(),
+                    'menungguBayar' => $user->orders()->aktif()->doesntHave('pembayaran')->count(),
+                ];
+            });
+        }
 
         return view('user.dashboard', [
-            'pesananAktif' => $pesananAktif,
-            'pesananSelesai' => $pesananSelesai,
-            'bookingAktif' => $user->serviceBookings()->aktif()->count(),
-            'menungguBayar' => $user->orders()->aktif()->doesntHave('pembayaran')->count(),
-            'pesananTerbaru' => $user->orders()->with(['pembayaran', 'bookings'])->latest('tanggal_order')->take(5)->get(),
-            'jadwalBerikut' => $user->serviceBookings()->aktif()->with('service:id_services,nama')
-                ->where('jadwal_pemasangan', '>=', now())->orderBy('jadwal_pemasangan')->first(),
-            'produkTerbaru' => Produk::with('kategori')->withRating()->latest('id_produk')->take(4)->get(),
+            'pesananAktif' => (int) ($stats['pesananAktif'] ?? 0),
+            'pesananSelesai' => (int) ($stats['pesananSelesai'] ?? 0),
+            'bookingAktif' => (int) ($stats['bookingAktif'] ?? 0),
+            'menungguBayar' => (int) ($stats['menungguBayar'] ?? 0),
+            'pesananTerbaru' => $user->orders()
+                ->select(['id_order', 'id_user', 'tanggal_order', 'total_pembayaran', 'status'])
+                ->with(['pembayaran:id_pembayaran,id_order,status,metode', 'bookings:id_services_booking,id_order,status_pemasangan'])
+                ->latest('tanggal_order')
+                ->take(5)
+                ->get(),
+            'jadwalBerikut' => $user->serviceBookings()
+                ->select(['id_services_booking', 'id_user', 'id_order', 'id_services', 'jadwal_pemasangan', 'status_pemasangan'])
+                ->aktif()
+                ->with(['service:id_services,nama', 'services:id_services,nama'])
+                ->where('jadwal_pemasangan', '>=', now())
+                ->orderBy('jadwal_pemasangan')
+                ->first(),
+            'produkTerbaru' => Produk::cachedCatalog()->take(4)->values(),
         ]);
     }
 }

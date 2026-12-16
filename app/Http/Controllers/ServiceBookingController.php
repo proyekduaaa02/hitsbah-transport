@@ -24,8 +24,11 @@ class ServiceBookingController extends Controller
     {
         return view('user.services.index', [
             'bookings' => $request->user()->serviceBookings()
-                ->aktif()->with(['service', 'services', 'order.pembayaran'])
-                ->orderBy('jadwal_pemasangan')->get(),
+                ->select(['id_services_booking', 'id_user', 'id_order', 'id_services', 'jadwal_pemasangan', 'status_pemasangan', 'harga'])
+                ->aktif()
+                ->with(['service:id_services,nama,durasi_pemasangan', 'services:id_services,nama,durasi_pemasangan', 'order:id_order,status', 'order.pembayaran:id_pembayaran,id_order,status'])
+                ->orderBy('jadwal_pemasangan')
+                ->get(),
         ]);
     }
 
@@ -33,9 +36,11 @@ class ServiceBookingController extends Controller
     {
         return view('user.services.history', [
             'bookings' => $request->user()->serviceBookings()
+                ->select(['id_services_booking', 'id_user', 'id_order', 'id_services', 'jadwal_pemasangan', 'status_pemasangan', 'harga'])
                 ->whereIn('status_pemasangan', ['selesai', 'dibatalkan'])
-                ->with(['service', 'services', 'order'])
-                ->latest('jadwal_pemasangan')->paginate(10),
+                ->with(['service:id_services,nama,durasi_pemasangan', 'services:id_services,nama,durasi_pemasangan', 'order:id_order,status'])
+                ->latest('jadwal_pemasangan')
+                ->paginate(10),
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class UserNotification extends Model
 {
@@ -24,6 +25,12 @@ class UserNotification extends Model
         return [
             'is_read' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn (self $n) => Cache::forget('nav_user_'.$n->user_id));
+        static::deleted(fn (self $n) => Cache::forget('nav_user_'.$n->user_id));
     }
 
     public function user(): BelongsTo

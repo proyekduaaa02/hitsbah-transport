@@ -416,6 +416,7 @@ const progress = (() => {
         if (!el) {
             el = document.createElement('div');
             el.id = 'nav-progress';
+            el.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;opacity:0;background:linear-gradient(90deg,#ef4444,#dc2626);z-index:99999;pointer-events:none;transition:width .2s ease,opacity .25s ease;';
             document.body.appendChild(el);
         }
         return el;
@@ -429,6 +430,15 @@ const progress = (() => {
             let w = 35;
             timer = setInterval(() => { w += (92 - w) * 0.12; bar.style.width = w + '%'; }, 300);
         },
+        selesai() {
+            const bar = pastikan();
+            clearInterval(timer);
+            bar.style.width = '100%';
+            setTimeout(() => {
+                bar.style.opacity = '0';
+                setTimeout(() => { bar.style.width = '0'; }, 220);
+            }, 140);
+        },
         reset() {
             clearInterval(timer);
             if (el) { el.style.opacity = '0'; el.style.width = '0'; }
@@ -436,14 +446,119 @@ const progress = (() => {
     };
 })();
 
+let spaNavController = null;
+
+function shouldHandleSpa(a, url) {
+    if (!document.querySelector('main#konten') || !document.querySelector('header.nb-header')) return false;
+    if (a.hasAttribute('data-no-spa') || a.closest('[data-no-spa]')) return false;
+    const p = url.pathname;
+    if (p.startsWith('/admin') || p.startsWith('/super-admin') || p === '/logout' || p === '/login' || p === '/register') return false;
+    return true;
+}
+
+function executeInlineScripts(container) {
+    container.querySelectorAll('script').forEach((oldScript) => {
+        const script = document.createElement('script');
+        Array.from(oldScript.attributes).forEach((attr) => script.setAttribute(attr.name, attr.value));
+        script.textContent = oldScript.textContent;
+        oldScript.replaceWith(script);
+    });
+}
+
+async function spaNavigate(targetUrl, pushHistory = true) {
+    if (spaNavController) spaNavController.abort();
+    spaNavController = new AbortController();
+    progress.mulai();
+
+    try {
+        const res = await fetch(targetUrl, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+            credentials: 'same-origin',
+            signal: spaNavController.signal,
+        });
+
+        if (!res.ok) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextMain = doc.querySelector('main#konten');
+        const currentMain = document.querySelector('main#konten');
+
+        if (!nextMain || !currentMain) {
+            window.location.href = res.url || targetUrl;
+            return;
+        }
+
+        document.title = doc.title || document.title;
+
+        const nextHeader = doc.querySelector('header.nb-header');
+        const currentHeader = document.querySelector('header.nb-header');
+        if (nextHeader && currentHeader) {
+            currentHeader.replaceWith(nextHeader);
+            if (window.Alpine) window.Alpine.initTree(nextHeader);
+        }
+
+        const nextDock = doc.querySelector('#mobile-bottom-nav');
+        const currentDock = document.querySelector('#mobile-bottom-nav');
+        if (nextDock && currentDock) {
+            currentDock.replaceWith(nextDock);
+        }
+
+        currentMain.innerHTML = nextMain.innerHTML;
+        executeInlineScripts(currentMain);
+
+        if (window.Alpine) window.Alpine.initTree(currentMain);
+        if (typeof initReveal === 'function') initReveal();
+
+        const finalUrl = res.url || targetUrl;
+        if (pushHistory) {
+            history.pushState({ spa: true }, '', finalUrl);
+        }
+
+        const parsed = new URL(finalUrl, location.href);
+        if (parsed.hash) {
+            const targetEl = document.querySelector(parsed.hash);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        progress.selesai();
+    } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        window.location.href = targetUrl;
+    }
+}
+
 document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (a.target === '_blank' || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
-    if (url.pathname === location.pathname && url.search === location.search) return; // hash / halaman sama
+    if (url.pathname === location.pathname && url.search === location.search) return;
+
+    if (shouldHandleSpa(a, url)) {
+        e.preventDefault();
+        spaNavigate(url.href, true);
+        return;
+    }
+
     progress.mulai();
+});
+
+window.addEventListener('popstate', () => {
+    if (document.querySelector('main#konten') && document.querySelector('header.nb-header')) {
+        spaNavigate(location.href, false);
+    }
 });
 
 /* ==========================================================================

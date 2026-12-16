@@ -6,10 +6,8 @@
         ['Tentang', route('home').'#tentang', false, 'tentang'],
     ];
     $user = auth()->user();
-    $notifList = ($user && $user->isUser()) ? $user->userNotifications()->latest('id')->take(10)->get() : collect();
-    $notifUnread = ($user && $user->isUser())
-        ? ($notifList->count() < 10 ? $notifList->where('is_read', false)->count() : $user->userNotifications()->where('is_read', false)->count())
-        : 0;
+    $notifList = $navNotifications ?? [];
+    $notifUnread = $navUnread ?? 0;
 @endphp
 <style>
     .nb-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,232,240,.8)}
@@ -122,12 +120,12 @@
                         </div>
                         <div id="nb-notif-list" class="nb-notif-list">
                             @forelse ($notifList as $notif)
-                                <a href="{{ route('user.notifications.open', $notif->id) }}" class="nb-notif-item {{ $notif->is_read ? '' : 'is-unread' }}">
-                                    <span class="nb-notif-dot {{ $notif->is_read ? 'is-read' : '' }}"></span>
+                                <a href="{{ route('user.notifications.open', $notif['id']) }}" class="nb-notif-item {{ $notif['is_read'] ? '' : 'is-unread' }}">
+                                    <span class="nb-notif-dot {{ $notif['is_read'] ? 'is-read' : '' }}"></span>
                                     <div style="min-width:0;flex:1;">
-                                        <p class="nb-notif-item-title">{{ $notif->title }}</p>
-                                        <p class="nb-notif-item-msg">{{ $notif->message }}</p>
-                                        <p class="nb-notif-item-time">{{ $notif->created_at?->diffForHumans() }}</p>
+                                        <p class="nb-notif-item-title">{{ $notif['title'] }}</p>
+                                        <p class="nb-notif-item-msg">{{ $notif['message'] }}</p>
+                                        <p class="nb-notif-item-time">{{ $notif['created_at_human'] ?? 'Baru saja' }}</p>
                                     </div>
                                 </a>
                             @empty

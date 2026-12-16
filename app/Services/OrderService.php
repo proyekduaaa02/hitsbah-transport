@@ -8,6 +8,7 @@ use App\Models\Pembayaran;
 use App\Models\Produk;
 use App\Models\User;
 use DomainException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -96,6 +97,8 @@ class OrderService
             $order->update(['total_pembayaran' => $total]);
             $cart->items()->delete();
             Produk::clearCache();
+            Cache::forget('nav_user_'.$user->id_user);
+            Cache::forget('user_dash_stat_'.$user->id_user);
 
             return $order;
         });
@@ -113,6 +116,7 @@ class OrderService
 
             $booking = $this->bookingService->buat($order, $user, $serviceIds, $tanggal, $jam);
             $order->update(['total_pembayaran' => $booking->harga]);
+            Cache::forget('user_dash_stat_'.$user->id_user);
 
             return $order;
         });

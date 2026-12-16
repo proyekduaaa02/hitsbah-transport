@@ -6,6 +6,7 @@ use App\Models\UserNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class UserNotificationController extends Controller
 {
@@ -84,6 +85,8 @@ class UserNotificationController extends Controller
             ->userNotifications()
             ->where('is_read', false)
             ->update(['is_read' => true]);
+
+        Cache::forget('nav_user_'.$request->user()->id_user);
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => true]);

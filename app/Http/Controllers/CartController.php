@@ -8,6 +8,7 @@ use App\Models\Produk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -43,6 +44,8 @@ class CartController extends Controller
             $cart->items()->create(['id_produk' => $produk->id_produk, 'jumlah' => $jumlah]);
         }
 
+        Cache::forget('nav_user_'.$request->user()->id_user);
+
         $pesan = 'Produk berhasil ditambahkan ke keranjang.';
 
         // Permintaan AJAX (tombol "Tambah ke Keranjang") menerima JSON tanpa reload halaman.
@@ -76,6 +79,7 @@ class CartController extends Controller
         }
 
         $item->update(['jumlah' => $data['jumlah']]);
+        Cache::forget('nav_user_'.$request->user()->id_user);
 
         return back()->with('success', 'Jumlah produk diperbarui.');
     }
@@ -84,6 +88,7 @@ class CartController extends Controller
     {
         $this->pastikanMilikUser($request, $item);
         $item->delete();
+        Cache::forget('nav_user_'.$request->user()->id_user);
 
         return back()->with('success', 'Produk dihapus dari keranjang.');
     }
