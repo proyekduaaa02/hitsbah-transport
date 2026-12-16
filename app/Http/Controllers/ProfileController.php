@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -107,21 +108,88 @@ class ProfileController extends Controller
         $user->fill($request->only('nama', 'email', 'alamat'));
 
         if ($request->boolean('hapus_avatar') && ! $request->hasFile('avatar')) {
-            if ($user->avatar) {
+            if ($user->avatar && ! str_starts_with($user->avatar, 'data:image')) {
                 Storage::disk('public')->delete($user->avatar);
             }
             $user->avatar = null;
         }
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
+            if ($user->avatar && ! str_starts_with($user->avatar, 'data:image')) {
                 Storage::disk('public')->delete($user->avatar);
             }
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = $this->encodeAvatarDataUri($request->file('avatar'));
         }
 
         $user->save();
 
         return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    private function encodeAvatarDataUri(UploadedFile $file): string
+    {
+        $path = $file->getRealPath();
+        $raw = $path ? @file_get_contents($path) : false;
+
+        if ($raw === false) {
+            throw ValidationException::withMessages([
+                'avatar' => 'Gagal membaca file foto profil.',
+            ]);
+        }
+
+        if (! function_exists('imagecreatefromstring')) {
+            $mime = $file->getMimeType() ?: 'image/jpeg';
+
+            return 'data:'.$mime.';base64,'.base64_encode($raw);
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if (! $src) {
+            throw ValidationException::withMessages([
+                'avatar' => 'Format gambar tidak dapat diproses.',
+            ]);
+        }
+
+        if ($path && function_exists('exif_read_data') && in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg'], true)) {
+            $exif = @exif_read_data($path);
+            $orientation = $exif['Orientation'] ?? null;
+            $rotated = match ($orientation) {
+                3 => @imagerotate($src, 180, 0),
+                6 => @imagerotate($src, -90, 0),
+                8 => @imagerotate($src, 90, 0),
+                default => false,
+            };
+            if ($rotated) {
+                imagedestroy($src);
+                $src = $rotated;
+            }
+        }
+
+        $origWidth = imagesx($src);
+        $origHeight = imagesy($src);
+        $maxDim = 300;
+        $scale = min($maxDim / max($origWidth, 1), $maxDim / max($origHeight, 1), 1);
+        $targetWidth = max(1, (int) round($origWidth * $scale));
+        $targetHeight = max(1, (int) round($origHeight * $scale));
+
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefill($canvas, 0, 0, $white);
+        imagecopyresampled($canvas, $src, 0, 0, 0, 0, $targetWidth, $targetHeight, $origWidth, $origHeight);
+
+        ob_start();
+        imagejpeg($canvas, null, 82);
+        $jpegData = ob_get_clean();
+
+        imagedestroy($src);
+        imagedestroy($canvas);
+
+        if ($jpegData === false) {
+            throw ValidationException::withMessages([
+                'avatar' => 'Gagal mengonversi foto profil.',
+            ]);
+        }
+
+        return 'data:image/jpeg;base64,'.base64_encode($jpegData);
     }
 }

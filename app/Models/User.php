@@ -97,6 +97,10 @@ class User extends Authenticatable
             return null;
         }
 
+        if (str_starts_with($this->avatar, 'data:image') || str_starts_with($this->avatar, 'http')) {
+            return $this->avatar;
+        }
+
         if (! Storage::disk('public')->exists($this->avatar)) {
             return null;
         }

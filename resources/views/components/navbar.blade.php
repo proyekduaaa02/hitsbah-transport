@@ -148,10 +148,17 @@
             @else
                 <div class="relative hidden md:block" @click.outside="akun = false" @keydown.escape.window="akun = false">
                     <button type="button" @click="akun = !akun" class="flex items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-surface-alt" aria-haspopup="true" :aria-expanded="akun">
-                        @if ($user->avatar_url)
-                            <img src="{{ $user->avatar_url }}" alt="{{ $user->nama }}" class="h-8 w-8 rounded-full object-cover object-center" style="width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:center;">
+                        @php
+                            $navAvatarSrc = $user->avatar
+                                ? (str_starts_with($user->avatar, 'data:image') ? $user->avatar : $user->avatar_url)
+                                : null;
+                        @endphp
+                        @if ($navAvatarSrc)
+                            <span class="h-8 w-8 shrink-0 overflow-hidden rounded-full">
+                                <img src="{{ $navAvatarSrc }}" alt="{{ $user->nama }}" class="h-full w-full rounded-full object-cover object-center">
+                            </span>
                         @else
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-white">{{ mb_substr($user->nama, 0, 1) }}</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold leading-none uppercase text-white">{{ strtoupper(mb_substr($user->nama, 0, 2)) }}</span>
                         @endif
                         <span class="max-w-[8rem] truncate text-sm font-medium">{{ $user->nama }}</span>
                         <x-icon name="chevron-down" size="h-4 w-4" class="transition duration-200" ::class="akun ? 'rotate-180' : ''" />

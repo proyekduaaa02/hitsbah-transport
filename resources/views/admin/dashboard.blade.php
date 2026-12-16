@@ -15,10 +15,10 @@
     <section class="card xl:col-span-2">
         <div class="flex items-center justify-between border-b border-ink-100 px-5 py-4"><h2 class="font-semibold text-ink-900">Pesanan Terbaru</h2><a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-brand-600 hover:underline">Lihat semua</a></div>
         @if ($pesananTerbaru->isEmpty())<x-empty-state icon="list" title="Belum ada pesanan" />@else
-        <div class="overflow-x-auto"><table class="data-table">
+        <div class="w-full overflow-x-auto"><table class="data-table">
             <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Pembayaran</th></tr></thead>
             <tbody>@foreach ($pesananTerbaru as $o)
-                <tr><td><a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-600 hover:underline">{{ $o->kode }}</a></td><td>{{ $o->user->nama }}</td><td class="whitespace-nowrap font-semibold">{{ rupiah($o->total_pembayaran) }}</td><td><x-badge :status="$o->status" type="order" /></td><td><x-badge :status="$o->status_pembayaran" type="pembayaran" /></td></tr>
+                <tr><td><a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-600 hover:underline">{{ $o->kode }}</a></td><td class="whitespace-nowrap">{{ $o->user->nama }}</td><td class="whitespace-nowrap font-semibold">{{ rupiah($o->total_pembayaran) }}</td><td class="whitespace-nowrap"><x-badge :status="$o->status" type="order" /></td><td class="whitespace-nowrap"><x-badge :status="$o->status_pembayaran" type="pembayaran" /></td></tr>
             @endforeach</tbody>
         </table></div>@endif
     </section>
@@ -37,7 +37,9 @@
             @forelse ($jadwalTerdekat as $b)
                 <div class="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3 last:border-0"><div class="min-w-0"><p class="truncate text-sm font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->nama }} · {{ tanggal_id($b->jadwal_pemasangan) }} {{ $b->jadwal_pemasangan->format('H:i') }}</p></div><x-badge :status="$b->status_pemasangan" type="pemasangan" /></div>
             @empty
-                <x-empty-state icon="calendar" title="Tidak ada jadwal" class="py-8!" />
+                <div class="w-full flex flex-col items-center justify-center text-center px-4">
+                    <x-empty-state icon="calendar" title="Tidak ada jadwal" class="w-full py-8!" />
+                </div>
             @endforelse
         </section>
     </div>

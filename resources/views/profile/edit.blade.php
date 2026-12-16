@@ -106,9 +106,15 @@
 
                 <div class="pf-identity">
                     <div class="pf-avatar-wrap">
+                        @php
+                            $pfAvatarSrc = $user->avatar
+                                ? (str_starts_with($user->avatar, 'data:image') ? $user->avatar : $user->avatar_url)
+                                : null;
+                            $pfInitials = strtoupper(mb_substr($user->nama, 0, 2));
+                        @endphp
                         <button type="button" id="pf-avatar-btn" class="pf-avatar" aria-label="Lihat foto profil">
-                            <img id="pf-avatar-preview" src="{{ $user->avatar_url ?? '' }}" alt="{{ $user->nama }}" class="pf-avatar-img" style="{{ $user->avatar_url ? '' : 'display:none;' }}">
-                            <span id="pf-avatar-initial" style="{{ $user->avatar_url ? 'display:none;' : '' }}">{{ mb_substr($user->nama, 0, 1) }}</span>
+                            <img id="pf-avatar-preview" src="{{ $pfAvatarSrc ?? '' }}" alt="{{ $user->nama }}" class="pf-avatar-img w-full h-full object-cover rounded-full" style="{{ $pfAvatarSrc ? '' : 'display:none;' }}">
+                            <span id="pf-avatar-initial" class="flex items-center justify-center text-xl font-bold leading-none" style="{{ $pfAvatarSrc ? 'display:none;' : '' }}">{{ $pfInitials }}</span>
                         </button>
                         <input id="pf-avatar-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden>
                         <input id="pf-remove-avatar" type="hidden" name="hapus_avatar" value="0">
@@ -245,8 +251,8 @@
 <div id="pf-lightbox" class="pf-lightbox" role="dialog" aria-modal="true" aria-label="Preview Foto Profil">
     <button type="button" id="pf-lightbox-close" class="pf-lightbox-close" aria-label="Tutup preview">&times;</button>
     <div class="pf-lightbox-box">
-        <img id="pf-lightbox-img" src="{{ $user->avatar_url ?? '' }}" alt="{{ $user->nama }}" class="pf-lightbox-img" style="{{ $user->avatar_url ? '' : 'display:none;' }}">
-        <div id="pf-lightbox-init" class="pf-lightbox-init" style="{{ $user->avatar_url ? 'display:none;' : '' }}">{{ mb_substr($user->nama, 0, 1) }}</div>
+        <img id="pf-lightbox-img" src="{{ $pfAvatarSrc ?? '' }}" alt="{{ $user->nama }}" class="pf-lightbox-img" style="{{ $pfAvatarSrc ? '' : 'display:none;' }}">
+        <div id="pf-lightbox-init" class="pf-lightbox-init" style="{{ $pfAvatarSrc ? 'display:none;' : '' }}">{{ $pfInitials }}</div>
         <p class="pf-lightbox-name">{{ $user->nama }}</p>
     </div>
 </div>
@@ -451,7 +457,7 @@
                     avatarPreview.src = '';
                     avatarPreview.style.display = 'none';
                 }
-                if (avatarInitial) avatarInitial.style.display = 'block';
+                if (avatarInitial) avatarInitial.style.display = 'flex';
                 removeBtn.style.display = 'none';
             });
         }

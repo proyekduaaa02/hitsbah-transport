@@ -251,10 +251,15 @@
                         <blockquote class="ts-text">&ldquo;{{ $t->komen }}&rdquo;</blockquote>
                     </div>
                     <figcaption class="ts-foot">
-                        @if ($t->user?->avatar_url)
-                            <img src="{{ $t->user->avatar_url }}" alt="{{ $t->user->nama }}" class="ts-avatar-img" loading="lazy">
+                        @php
+                            $tsAvatarSrc = $t->user?->avatar
+                                ? (str_starts_with($t->user->avatar, 'data:image') ? $t->user->avatar : $t->user->avatar_url)
+                                : null;
+                        @endphp
+                        @if ($tsAvatarSrc)
+                            <img src="{{ $tsAvatarSrc }}" alt="{{ $t->user->nama }}" class="ts-avatar-img" loading="lazy">
                         @else
-                            <span class="ts-avatar-init">{{ mb_substr($t->user->nama ?? 'P', 0, 1) }}</span>
+                            <span class="ts-avatar-init">{{ strtoupper(mb_substr($t->user->nama ?? 'P', 0, 2)) }}</span>
                         @endif
                         <div style="min-width:0;">
                             <span class="ts-name">{{ $t->user->nama }}</span>

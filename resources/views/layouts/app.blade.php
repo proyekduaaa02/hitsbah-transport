@@ -26,7 +26,7 @@
     <x-navbar />
     <x-toast />
 
-    <main id="konten" class="page-in flex-1">
+    <main id="konten" class="page-in flex-1 pb-28 md:pb-12">
         @yield('content')
     </main>
 

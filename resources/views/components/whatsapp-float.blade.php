@@ -10,7 +10,7 @@
 @endphp
 
 <style>
-    .wa-widget{position:fixed;bottom:22px;right:22px;z-index:990;font-family:inherit}
+    .wa-widget{position:fixed;bottom:24px;right:24px;z-index:990;font-family:inherit}
     .wa-fab{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border:0;border-radius:9999px;background:#25D366;color:#ffffff;cursor:pointer;box-shadow:0 8px 24px rgba(37,211,102,.35);transition:transform .2s ease,box-shadow .2s ease}
     .wa-fab:hover{transform:scale(1.06);box-shadow:0 12px 28px rgba(37,211,102,.45)}
     .wa-fab::before{content:"";position:absolute;inset:-4px;border-radius:9999px;border:2px solid rgba(37,211,102,.45);animation:waPulse 2.2s ease-out infinite;pointer-events:none}
@@ -31,14 +31,14 @@
     .wa-send{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 14px;border:0;border-radius:10px;background:#25D366;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .2s}
     .wa-send:hover{background:#1ebe5d}
     @media (max-width:768px){
-        .wa-widget{bottom:calc(98px + env(safe-area-inset-bottom));right:16px;transition:bottom .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+        .wa-widget{bottom:calc(96px + env(safe-area-inset-bottom));right:16px;transition:bottom .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
         body.bottom-nav-hidden .wa-widget,.wa-widget.dock-synced-down{bottom:calc(18px + env(safe-area-inset-bottom)) !important}
         .wa-fab{width:52px;height:52px}
         .wa-popup{bottom:64px;max-height:calc(100vh - 130px);overflow-y:auto}
     }
 </style>
 
-<div id="whatsapp-widget" class="wa-widget whatsapp-float" data-wa-number="{{ $waNumber }}">
+<div id="whatsapp-widget" class="wa-widget whatsapp-float bottom-24 right-4 md:bottom-6 md:right-6" data-wa-number="{{ $waNumber }}">
     <div id="wa-popup" class="wa-popup" aria-hidden="true">
         <div class="wa-head">
             <div>

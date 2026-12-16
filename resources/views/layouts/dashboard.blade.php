@@ -98,7 +98,7 @@
         .adm-notif-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(220,38,38,.4)}
         .adm-notif-badge.is-pulsing{animation:admNotifPulse 1.8s ease-in-out infinite}
         @keyframes admNotifPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-        .adm-notif-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:360px;max-width:calc(100vw - 24px);border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 18px 40px rgba(15,23,42,.14);overflow:hidden;z-index:90;display:none}
+        .adm-notif-dropdown{border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 18px 40px rgba(15,23,42,.14);overflow:hidden;display:none}
         .adm-notif-dropdown.is-open{display:block}
         .adm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
         .adm-notif-head-left{display:inline-flex;align-items:center;gap:8px}
@@ -228,7 +228,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span id="adminNotifBadge" class="adm-notif-badge {{ $adminUnread > 0 ? 'is-pulsing' : '' }}" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread > 99 ? '99+' : $adminUnread }}</span>
                         </button>
-                        <div id="adminNotifDropdown" class="adm-notif-dropdown" role="region" aria-label="Notifikasi Admin">
+                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 w-auto sm:w-80 max-w-[calc(100vw-2rem)] z-50" role="region" aria-label="Notifikasi Admin">
                             <div class="adm-notif-head">
                                 <div class="adm-notif-head-left">
                                     <span class="adm-notif-head-title">Notifikasi Admin</span>
@@ -275,10 +275,17 @@
                         <p class="text-sm font-semibold leading-tight text-fg">{{ $pengguna->nama }}</p>
                         <p class="text-xs text-muted">{{ $pengguna->roleLabel() }}</p>
                     </div>
-                    @if ($pengguna->avatar_url)
-                        <img src="{{ $pengguna->avatar_url }}" alt="{{ $pengguna->nama }}" class="h-9 w-9 rounded-full object-cover object-center" style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:center;">
+                    @php
+                        $admAvatarSrc = $pengguna->avatar
+                            ? (str_starts_with($pengguna->avatar, 'data:image') ? $pengguna->avatar : $pengguna->avatar_url)
+                            : null;
+                    @endphp
+                    @if ($admAvatarSrc)
+                        <span class="h-9 w-9 shrink-0 overflow-hidden rounded-full">
+                            <img src="{{ $admAvatarSrc }}" alt="{{ $pengguna->nama }}" class="h-full w-full rounded-full object-cover object-center">
+                        </span>
                     @else
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-white">{{ mb_substr($pengguna->nama, 0, 1) }}</span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold leading-none uppercase text-white">{{ strtoupper(mb_substr($pengguna->nama, 0, 2)) }}</span>
                     @endif
                 </div>
             </header>
