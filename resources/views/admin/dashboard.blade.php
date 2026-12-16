@@ -2,12 +2,12 @@
 @section('title', 'Dashboard Admin')
 
 @section('content')
-<div data-stagger="80" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    <x-stat-card label="Total Pesanan" :count="$stat['total']" icon="list" tone="dark" :href="route('admin.orders.index')" />
+<div data-stagger="80" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+    <x-stat-card label="Total Pesanan" :count="$stat['total']" icon="list" tone="dark" :href="route('admin.orders.index')" :desktop-only="true" />
     <x-stat-card label="Pesanan Baru" :count="$stat['baru']" icon="bolt" tone="red" :href="route('admin.orders.index', ['status' => 'pending'])" />
     <x-stat-card label="Pesanan Diproses" :count="$stat['diproses']" icon="clock" tone="blue" :href="route('admin.orders.index', ['status' => 'diproses'])" />
-    <x-stat-card label="Pesanan Selesai" :count="$stat['selesai']" icon="check" tone="green" :href="route('admin.orders.index', ['status' => 'selesai'])" />
-    <x-stat-card label="Pembayaran Menunggu Verifikasi" :count="$stat['pembayaran_pending']" icon="credit-card" tone="amber" :href="route('admin.payments.index', ['status' => 'pending'])" />
+    <x-stat-card label="Pesanan Selesai" :count="$stat['selesai']" icon="check" tone="green" :href="route('admin.orders.index', ['status' => 'selesai'])" :desktop-only="true" />
+    <x-stat-card label="Pembayaran Pending" :count="$stat['pembayaran_pending']" icon="credit-card" tone="amber" :href="route('admin.payments.index', ['status' => 'pending'])" />
     <x-stat-card label="Pemasangan Terjadwal" :count="$stat['terjadwal']" icon="calendar" tone="dark" :href="route('admin.bookings.index', ['status' => 'dijadwalkan'])" />
 </div>
 

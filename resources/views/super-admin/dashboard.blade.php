@@ -2,12 +2,12 @@
 @section('title', 'Dashboard Super Admin')
 
 @section('content')
-<div data-stagger="80" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <x-stat-card label="Total Produk" :count="$stat['produk']" icon="cube" tone="dark" :href="route('superadmin.products.index')" />
-    <x-stat-card label="Total Kategori" :count="$stat['kategori']" icon="tag" tone="dark" :href="route('superadmin.categories.index')" />
-    <x-stat-card label="Total User" :count="$stat['user']" icon="users" tone="blue" :href="route('superadmin.users.index')" />
+<div data-stagger="80" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+    <x-stat-card label="Total Produk" :count="$stat['produk']" icon="cube" tone="dark" :href="route('superadmin.products.index')" :desktop-only="true" />
+    <x-stat-card label="Total Kategori" :count="$stat['kategori']" icon="tag" tone="dark" :href="route('superadmin.categories.index')" :desktop-only="true" />
+    <x-stat-card label="Total User" :count="$stat['user']" icon="users" tone="blue" :href="route('superadmin.users.index')" :desktop-only="true" />
     <x-stat-card label="Total Pesanan" :count="$stat['pesanan']" icon="list" tone="blue" :href="route('superadmin.orders.index')" />
-    <x-stat-card label="Total Pendapatan" :count="$stat['pendapatan']" format="rupiah" icon="money" tone="green" :href="route('superadmin.reports.index')" class="sm:col-span-2" />
+    <x-stat-card label="Total Pendapatan" :count="$stat['pendapatan']" format="rupiah" icon="money" tone="green" :href="route('superadmin.reports.index')" class="md:col-span-2" />
     <x-stat-card label="Pembayaran Pending" :count="$stat['pembayaran_pending']" icon="credit-card" tone="amber" :href="route('superadmin.payments.index', ['status' => 'pending'])" />
     <x-stat-card label="Pemasangan Aktif" :count="$stat['pemasangan_aktif']" icon="wrench" tone="red" :href="route('superadmin.bookings.index')" />
 </div>

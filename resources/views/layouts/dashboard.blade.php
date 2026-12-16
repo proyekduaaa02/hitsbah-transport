@@ -137,7 +137,6 @@
         @media (max-width:768px){
             main#konten{padding:14px 12px !important;width:100% !important;overflow-x:hidden}
             main#konten > div[data-stagger].grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
-            main#konten > div[data-stagger].grid > a,main#konten > div[data-stagger].grid > div{padding:14px !important}
             main#konten > div[data-stagger].grid .text-2xl,main#konten > div[data-stagger].grid .text-3xl{font-size:clamp(1.1rem,4.5vw,1.5rem) !important;white-space:nowrap}
             main#konten > .grid:not([data-stagger]){grid-template-columns:minmax(0,1fr) !important;gap:14px !important}
             main#konten .overflow-x-auto,.adm-table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;width:100%;max-width:100%}
