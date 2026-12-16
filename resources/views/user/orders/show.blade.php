@@ -88,26 +88,40 @@
 
     @if ((session('payment_submitted') || $isNonTunai) && ! in_array($order->status, ['ditolak', 'rejected', 'dibatalkan', 'selesai'], true) && ! $isRejected)
         @if ($isPaymentVerified)
-            <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white"><x-icon name="check" size="h-5 w-5" /></span>
-                    <div>
-                        <p class="text-sm font-bold text-emerald-950">Pembayaran Non-Tunai Terverifikasi</p>
-                        <p class="mt-0.5 text-xs leading-relaxed text-emerald-800">Terima kasih! Pembayaran non-tunai Anda telah terverifikasi dan pesanan segera diproses oleh bengkel HITSBAH Transport.</p>
+            <div class="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/40 p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
+                <div class="flex items-start gap-3.5">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100/90 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="mb-1 flex flex-wrap items-center gap-2">
+                            <p class="text-sm font-bold text-slate-900 sm:text-base">Pembayaran Non-Tunai Terverifikasi</p>
+                            <span class="rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Pembayaran Berhasil</span>
+                        </div>
+                        <p class="text-xs leading-relaxed text-slate-600 sm:text-sm">Terima kasih! Pembayaran non-tunai Anda telah terverifikasi dan pesanan segera diproses oleh bengkel HITSBAH Transport.</p>
                     </div>
                 </div>
-                <a href="{{ route('user.orders.index') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">Ke Daftar Pesanan Saya &rarr;</a>
+                <a href="{{ route('user.orders.index') }}" class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:border-red-200 hover:bg-red-50/40 hover:text-red-600 sm:w-auto">Pesanan Saya <span>&rarr;</span></a>
             </div>
         @elseif ($isPaymentPending || session('payment_submitted'))
-            <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-blue-900 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><x-icon name="check" size="h-5 w-5" /></span>
-                    <div>
-                        <p class="text-sm font-bold text-blue-950">Pembayaran Non-Tunai Tercatat</p>
-                        <p class="mt-0.5 text-xs leading-relaxed text-blue-800">Terima kasih! Pembayaran Anda sedang diproses dan diverifikasi. Informasi lebih lanjut mengenai status pesanan dan jadwal pemasangan dapat Anda pantau kapan saja di halaman Pesanan Saya.</p>
+            <div class="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/40 p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
+                <div class="flex items-start gap-3.5">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100/90 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="mb-1 flex flex-wrap items-center gap-2">
+                            <p class="text-sm font-bold text-slate-900 sm:text-base">Pembayaran Non-Tunai Tercatat</p>
+                            <span class="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">Menunggu Verifikasi</span>
+                        </div>
+                        <p class="text-xs leading-relaxed text-slate-600 sm:text-sm">Terima kasih! Pembayaran Anda sedang diproses dan diverifikasi. Informasi lebih lanjut mengenai status pesanan dan jadwal pemasangan dapat Anda pantau kapan saja di halaman Pesanan Saya.</p>
                     </div>
                 </div>
-                <a href="{{ route('user.orders.index') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">Ke Daftar Pesanan Saya &rarr;</a>
+                <a href="{{ route('user.orders.index') }}" class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:border-red-200 hover:bg-red-50/40 hover:text-red-600 sm:w-auto">Pesanan Saya <span>&rarr;</span></a>
             </div>
         @endif
     @endif
