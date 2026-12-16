@@ -143,7 +143,7 @@
             main#konten > div[data-stagger].grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
             main#konten > div[data-stagger].grid > a,main#konten > div[data-stagger].grid > div{padding:14px !important}
             main#konten > div[data-stagger].grid .text-2xl,main#konten > div[data-stagger].grid .text-3xl{font-size:clamp(1.1rem,4.5vw,1.5rem) !important;white-space:nowrap}
-            main#konten > .grid:not([data-stagger]){grid-template-columns:1fr !important;gap:14px !important}
+            main#konten > .grid:not([data-stagger]){grid-template-columns:minmax(0,1fr) !important;gap:14px !important}
             main#konten .overflow-x-auto,.adm-table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;width:100%;max-width:100%}
             main#konten table{min-width:640px;width:100%;border-collapse:collapse}
             main#konten table th,main#konten table td{white-space:nowrap;padding:10px 12px !important;font-size:13px !important}
@@ -215,7 +215,7 @@
             </div>
         </aside>
 
-        <div class="adm-main-wrap flex min-w-0 flex-1 flex-col">
+        <div class="adm-main-wrap flex min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
             <div class="adm-push-shield" @click="sidebar = false" aria-hidden="true"></div>
             <header class="adm-topbar nav-in sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
                 <div class="flex min-w-0 items-center gap-3">
@@ -292,7 +292,7 @@
 
             <x-toast />
 
-            <main class="page-in flex-1 p-4 sm:p-6 lg:p-8" id="konten">
+            <main class="page-in flex-1 w-full max-w-full min-w-0 overflow-x-hidden p-4 sm:p-6 lg:p-8" id="konten">
                 @yield('content')
             </main>
             <footer class="border-t border-line bg-white px-6 py-4 text-center text-xs text-muted">&copy; {{ date('Y') }} {{ $site['nama_usaha'] }}</footer>
