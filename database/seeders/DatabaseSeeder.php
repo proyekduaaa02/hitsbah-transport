@@ -118,21 +118,21 @@ class DatabaseSeeder extends Seeder
     private function produk(array $k): \Illuminate\Support\Collection
     {
         $data = [
-            ['interior', 'Sarung Jok Kulit Sintetis Premium', 'Sarung jok kulit sintetis tebal dengan jahitan rapi, mudah dibersihkan, dan nyaman untuk perjalanan jauh. Satu set untuk 2 baris jok.', 1250000, 25],
-            ['interior', 'Karpet Dasar Mobil 3D Anti Air', 'Karpet 3D dengan tepi tinggi untuk menahan air dan lumpur. Bahan anti slip, mudah dicuci, dan tahan lama.', 450000, 40],
-            ['interior', 'Cover Stir Kulit Anti Slip', 'Cover setir berbahan kulit dengan grip nyaman dan tidak licin, cocok untuk setir diameter 36–40 cm.', 120000, 60],
-            ['eksterior', 'Spoiler Belakang Universal ABS', 'Spoiler belakang berbahan ABS ringan dan kuat, memberi tampilan sporty. Dilengkapi lem 3M dan baut pengunci.', 650000, 18],
-            ['eksterior', 'Karet Lumpur (Mudguard) Set 4 Pcs', 'Pelindung cipratan lumpur dan batu kecil untuk keempat roda. Bahan karet elastis dan awet.', 180000, 35],
-            ['eksterior', 'Door Visor Talang Air Slim', 'Talang air jendela model slim berbahan akrilik tahan panas. Mengurangi tampias hujan saat jendela dibuka sedikit.', 350000, 22],
-            ['audio', 'Head Unit Android 9 Inci 2/32 GB', 'Head unit layar sentuh 9 inci dengan Android, Bluetooth, GPS, dan mirror link. RAM 2 GB, penyimpanan 32 GB.', 1850000, 12],
-            ['audio', 'Kamera Mundur Parkir HD', 'Kamera mundur resolusi HD dengan night vision dan garis bantu parkir. Tahan air dan debu (IP67).', 275000, 30],
-            ['audio', 'Dashcam Full HD 1080p Dual Lens', 'Dashcam kamera depan dan kabin, perekaman loop, sensor tabrakan, dan mode parkir.', 725000, 15],
-            ['lampu', 'Lampu Utama LED H4 Super Terang', 'Lampu LED H4 dengan pendingin kipas, cahaya putih terang 6000K dan sorot rapi tanpa menyilaukan.', 340000, 28],
-            ['lampu', 'Fog Lamp LED Anti Kabut', 'Lampu kabut LED untuk kondisi hujan dan berkabut. Dilengkapi bracket dan kabel siap pasang.', 280000, 26],
-            ['lampu', 'Ambient Light Interior RGB', 'Lampu suasana kabin RGB dengan kontrol aplikasi, ratusan pilihan warna, dan mode mengikuti musik.', 220000, 33],
-            ['keamanan', 'Alarm Mobil Remote Pintar', 'Alarm dengan remote jarak jauh, sensor getar, dan sirine 120 dB. Dilengkapi fitur central lock otomatis.', 480000, 20],
-            ['keamanan', 'Sensor Parkir Belakang 4 Titik', 'Sensor parkir 4 titik dengan buzzer dan indikator jarak untuk membantu parkir mundur lebih aman.', 260000, 24],
-            ['keamanan', 'Kunci Pengaman Stir (Steering Lock)', 'Kunci stir berbahan baja tebal, menjadi pengaman tambahan dari pencurian kendaraan.', 185000, 4],
+            ['interior', 'Sarung Jok Kulit Sintetis Premium', 'Sarung jok kulit sintetis tebal dengan jahitan rapi, mudah dibersihkan, dan nyaman untuk perjalanan jauh. Satu set untuk 2 baris jok.', 1250000, 25, 'images/products/sarung-jok.webp'],
+            ['interior', 'Karpet Dasar Mobil 3D Anti Air', 'Karpet 3D dengan tepi tinggi untuk menahan air dan lumpur. Bahan anti slip, mudah dicuci, dan tahan lama.', 450000, 40, 'images/products/karpet-mobil.webp'],
+            ['interior', 'Cover Stir Kulit Anti Slip', 'Cover setir berbahan kulit dengan grip nyaman dan tidak licin, cocok untuk setir diameter 36–40 cm.', 120000, 60, 'images/products/cover-stir.webp'],
+            ['eksterior', 'Spoiler Belakang Universal ABS', 'Spoiler belakang berbahan ABS ringan dan kuat, memberi tampilan sporty. Dilengkapi lem 3M dan baut pengunci.', 650000, 18, 'images/products/spoiler-belakang.webp'],
+            ['eksterior', 'Karet Lumpur (Mudguard) Set 4 Pcs', 'Pelindung cipratan lumpur dan batu kecil untuk keempat roda. Bahan karet elastis dan awet.', 180000, 35, 'images/products/karet-lumpur.webp'],
+            ['eksterior', 'Door Visor Talang Air Slim', 'Talang air jendela model slim berbahan akrilik tahan panas. Mengurangi tampias hujan saat jendela dibuka sedikit.', 350000, 22, 'images/products/door-visor.webp'],
+            ['audio', 'Head Unit Android 9 Inci 2/32 GB', 'Head unit layar sentuh 9 inci dengan Android, Bluetooth, GPS, dan mirror link. RAM 2 GB, penyimpanan 32 GB.', 1850000, 12, 'images/products/head-unit.webp'],
+            ['audio', 'Kamera Mundur Parkir HD', 'Kamera mundur resolusi HD dengan night vision dan garis bantu parkir. Tahan air dan debu (IP67).', 275000, 30, 'images/products/kamera-mundur.webp'],
+            ['audio', 'Dashcam Full HD 1080p Dual Lens', 'Dashcam kamera depan dan kabin, perekaman loop, sensor tabrakan, dan mode parkir.', 725000, 15, 'images/products/dashcam.webp'],
+            ['lampu', 'Lampu Utama LED H4 Super Terang', 'Lampu LED H4 dengan pendingin kipas, cahaya putih terang 6000K dan sorot rapi tanpa menyilaukan.', 340000, 28, 'images/products/lampu-led-h4.webp'],
+            ['lampu', 'Fog Lamp LED Anti Kabut', 'Lampu kabut LED untuk kondisi hujan dan berkabut. Dilengkapi bracket dan kabel siap pasang.', 280000, 26, 'images/products/fog-lamp-led.webp'],
+            ['lampu', 'Ambient Light Interior RGB', 'Lampu suasana kabin RGB dengan kontrol aplikasi, ratusan pilihan warna, dan mode mengikuti musik.', 220000, 33, 'images/products/ambient-light.webp'],
+            ['keamanan', 'Alarm Mobil Remote Pintar', 'Alarm dengan remote jarak jauh, sensor getar, dan sirine 120 dB. Dilengkapi fitur central lock otomatis.', 480000, 20, 'images/products/alarm-mobil.webp'],
+            ['keamanan', 'Sensor Parkir Belakang 4 Titik', 'Sensor parkir 4 titik dengan buzzer dan indikator jarak untuk membantu parkir mundur lebih aman.', 260000, 24, 'images/products/sensor-parkir.webp'],
+            ['keamanan', 'Kunci Pengaman Stir (Steering Lock)', 'Kunci stir berbahan baja tebal, menjadi pengaman tambahan dari pencurian kendaraan.', 185000, 4, 'images/products/kunci-stir.webp'],
         ];
 
         return collect($data)->map(fn ($p) => Produk::create([
@@ -140,8 +140,8 @@ class DatabaseSeeder extends Seeder
             'nama' => $p[1],
             'deskripsi' => $p[2],
             'harga' => $p[3],
-            'stok' => $p[4] + 50, // stok tambahan agar data demo transaksi tidak membuat stok habis
-            'gambar' => null, // tampilan memakai placeholder bila gambar kosong
+            'stok' => $p[4] + 50,
+            'gambar' => $p[5],
         ]))->each(function (Produk $p) {
             if ($p->nama === 'Kunci Pengaman Stir (Steering Lock)') {
                 $p->update(['stok' => 4]); // contoh stok menipis di dashboard

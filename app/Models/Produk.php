@@ -71,9 +71,15 @@ class Produk extends Model
 
         $gambar = ltrim($gambar, '/');
 
-        return $gambar !== ''
-            ? asset('storage/' . $gambar)
-            : null;
+        if ($gambar === '') {
+            return null;
+        }
+
+        if (str_starts_with($gambar, 'images/')) {
+            return asset($gambar);
+        }
+
+        return asset('storage/' . $gambar);
     }
 
     /** Rating rata-rata; memakai withAvg() bila tersedia agar tidak N+1. */
