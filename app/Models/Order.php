@@ -15,18 +15,20 @@ class Order extends Model
     public const STATUS_DIPROSES = 'diproses';
     public const STATUS_SELESAI = 'selesai';
     public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_DIBATALKAN = 'dibatalkan';
 
     protected $table = 'orders';
 
     protected $primaryKey = 'id_order';
 
-    protected $fillable = ['id_user', 'tanggal_order', 'total_pembayaran', 'status', 'rejection_reason'];
+    protected $fillable = ['id_user', 'tanggal_order', 'total_pembayaran', 'status', 'rejection_reason', 'cancellation_reason', 'cancelled_at'];
 
     protected function casts(): array
     {
         return [
             'tanggal_order' => 'datetime',
             'total_pembayaran' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 

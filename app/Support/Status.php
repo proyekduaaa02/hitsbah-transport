@@ -15,6 +15,7 @@ class Status
             'diproses' => 'Diproses',
             'selesai' => 'Selesai',
             'ditolak' => 'Ditolak',
+            'dibatalkan' => 'Dibatalkan',
         ],
         'pembayaran' => [
             'belum' => 'Menunggu Pembayaran',
@@ -22,6 +23,7 @@ class Status
             'diverifikasi' => 'Pembayaran Diverifikasi',
             'berhasil' => 'Pembayaran Berhasil',
             'ditolak' => 'Pembayaran Ditolak',
+            'dibatalkan' => 'Dibatalkan',
         ],
         'pemasangan' => [
             'menunggu' => 'Menunggu',
@@ -43,7 +45,7 @@ class Status
         'selesai' => 'green',
         'berhasil' => 'green',
         'ditolak' => 'red',
-        'dibatalkan' => 'red',
+        'dibatalkan' => 'rose',
     ];
 
     public static function label(string $tipe, ?string $status): string

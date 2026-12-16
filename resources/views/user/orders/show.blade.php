@@ -5,6 +5,7 @@
 @php
     $bayar = $order->pembayaran;
     $bisaBayar = in_array($order->status, ['pending', 'diterima']) && (! $bayar || $bayar->status === 'ditolak');
+    $bisaBatal = in_array($order->status, ['pending', 'diterima'], true) && (! $bayar || ! in_array($bayar->status, ['berhasil', 'diverifikasi', 'lunas'], true));
     $tahap = ['pending' => 1, 'diterima' => 2, 'diproses' => 3, 'selesai' => 4];
     $posisi = $tahap[$order->status] ?? 0;
     $isRejected = in_array($order->status, ['ditolak', 'rejected'], true) || ($bayar && in_array($bayar->status, ['ditolak', 'rejected'], true));
@@ -76,7 +77,13 @@
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div><h1 class="text-2xl font-bold text-ink-900">Pesanan {{ $order->kode }}</h1><p class="text-sm text-ink-500">Dibuat {{ tanggal_id($order->tanggal_order, true) }}</p></div>
-        <div class="flex flex-wrap gap-2"><x-badge :status="$order->status" type="order" class="text-sm!" /><x-badge :status="$order->status_pembayaran" type="pembayaran" class="text-sm!" /></div>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-badge :status="$order->status" type="order" class="text-sm!" />
+            <x-badge :status="$order->status_pembayaran" type="pembayaran" class="text-sm!" />
+            @if ($bisaBatal)
+                <button type="button" onclick="openCancelOrderModal()" class="cursor-pointer rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">Batalkan Pesanan</button>
+            @endif
+        </div>
     </div>
 
     @if (in_array($order->status, ['ditolak', 'rejected'], true))
@@ -87,6 +94,19 @@
                 <p class="ord-reject-reason">Alasan: {{ $alasanTolak }}</p>
             @else
                 <p class="mt-2">Butuh kejelasan mengenai penolakan ini? Hubungi admin kami melalui tombol di bawah dengan menyertakan nomor pesanan Anda.</p>
+            @endif
+        </div>
+    @elseif ($order->status === 'dibatalkan')
+        <div class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-bold text-rose-900">Pesanan ini telah dibatalkan.</p>
+                @if ($order->cancelled_at)
+                    <span class="text-xs font-medium text-rose-700">Dibatalkan pada {{ tanggal_id($order->cancelled_at, true) }}</span>
+                @endif
+            </div>
+            <p class="mt-1 text-rose-700">Stok produk telah dikembalikan dan jadwal pemasangan (jika ada) telah dibatalkan.</p>
+            @if ($order->cancellation_reason)
+                <p class="mt-2.5 rounded-xl border border-rose-200 bg-white px-3 py-2 font-semibold text-rose-900">Alasan pembatalan: {{ $order->cancellation_reason }}</p>
             @endif
         </div>
     @else
@@ -174,6 +194,64 @@
     </div>
     </div>
 </div>
+
+@if ($bisaBatal)
+<div id="cancelOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="cancelOrderModalTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h3 id="cancelOrderModalTitle" class="text-lg font-bold text-slate-900">Batalkan Pesanan {{ $order->kode }}?</h3>
+                <p class="mt-1 text-xs text-slate-500">Stok produk akan otomatis dikembalikan dan jadwal pemasangan terkait (jika ada) akan dibatalkan.</p>
+            </div>
+            <button type="button" onclick="closeCancelOrderModal()" class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('user.orders.cancel', $order->id_order) }}" class="mt-4 space-y-3">
+            @csrf
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pilih Alasan Pembatalan</p>
+            <div class="space-y-2">
+                @foreach (['Ingin mengubah produk / jumlah', 'Salah memilih jadwal pemasangan', 'Ingin mengganti metode pembayaran', 'Lainnya'] as $idx => $alasanOpsi)
+                    <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-red-200 hover:bg-red-50/40">
+                        <input type="radio" name="cancellation_reason" value="{{ $alasanOpsi }}" class="h-4 w-4 accent-red-600" {{ $idx === 0 ? 'checked' : '' }} onchange="toggleOtherCancelReason(this)">
+                        <span>{{ $alasanOpsi }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <div id="cancelReasonOtherWrap" class="hidden">
+                <input type="text" name="cancellation_reason_other" id="cancelReasonOtherInput" maxlength="255" placeholder="Tuliskan alasan pembatalan singkat..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+            </div>
+            <div class="mt-5 flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeCancelOrderModal()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Kembali</button>
+                <button type="submit" class="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700">Ya, Batalkan Pesanan</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    function openCancelOrderModal() {
+        var m = document.getElementById('cancelOrderModal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeCancelOrderModal() {
+        var m = document.getElementById('cancelOrderModal');
+        if (!m) return;
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function toggleOtherCancelReason(radio) {
+        var wrap = document.getElementById('cancelReasonOtherWrap');
+        var input = document.getElementById('cancelReasonOtherInput');
+        if (!wrap) return;
+        if (radio && radio.value === 'Lainnya' && radio.checked) {
+            wrap.classList.remove('hidden');
+            if (input) input.focus();
+        } else {
+            wrap.classList.add('hidden');
+        }
+    }
+</script>
+@endif
 
 <script>
     (function () {

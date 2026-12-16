@@ -18,7 +18,7 @@
         'dikirim' => ['bg-indigo-50 text-indigo-800 border-indigo-200', 'bg-indigo-500', 'Dikirim'],
         'selesai' => ['bg-emerald-50 text-emerald-800 border-emerald-200', 'bg-emerald-500', 'Selesai'],
         'ditolak' => ['bg-red-50 text-red-800 border-red-200', 'bg-red-500', 'Ditolak'],
-        'dibatalkan' => ['bg-slate-100 text-slate-700 border-slate-200', 'bg-slate-400', 'Dibatalkan'],
+        'dibatalkan' => ['bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500', 'Dibatalkan'],
     ];
     $paymentStatusMap = [
         'menunggu' => ['bg-amber-50 text-amber-800 border-amber-200', 'bg-amber-500', 'Menunggu'],
@@ -28,6 +28,7 @@
         'lunas' => ['bg-emerald-50 text-emerald-800 border-emerald-200', 'bg-emerald-500', 'Lunas'],
         'berhasil' => ['bg-emerald-50 text-emerald-800 border-emerald-200', 'bg-emerald-500', 'Lunas'],
         'ditolak' => ['bg-red-50 text-red-800 border-red-200', 'bg-red-500', 'Ditolak'],
+        'dibatalkan' => ['bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500', 'Dibatalkan'],
         'gagal' => ['bg-red-50 text-red-800 border-red-200', 'bg-red-500', 'Gagal'],
     ];
 @endphp

@@ -84,6 +84,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::get('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
     Route::post('/payment/{order}', [PaymentController::class, 'store'])->name('payment.store');
     Route::get('/payment/{order}/fintar-qris', [PaymentController::class, 'showFintarQris'])->name('payment.fintar.qris');

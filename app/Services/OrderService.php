@@ -21,6 +21,7 @@ class OrderService
         Order::STATUS_DIPROSES => [Order::STATUS_SELESAI],
         Order::STATUS_SELESAI => [],
         Order::STATUS_DITOLAK => [],
+        Order::STATUS_DIBATALKAN => [],
     ];
 
     public function __construct(private BookingService $bookingService)
@@ -183,6 +184,58 @@ class OrderService
         foreach ($order->items()->get() as $item) {
             Produk::query()->whereKey($item->id_produk)->increment('stok', $item->jumlah);
         }
+    }
+
+    public function batalkanOlehPelanggan(Order $order, string $reason, string $customerName): Order
+    {
+        return DB::transaction(function () use ($order, $reason, $customerName) {
+            $order = Order::query()
+                ->lockForUpdate()
+                ->with(['items', 'pembayaran', 'bookings'])
+                ->findOrFail($order->id_order);
+
+            if (! in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_DITERIMA], true)) {
+                throw new DomainException('Pesanan dengan status saat ini tidak dapat dibatalkan.');
+            }
+
+            if ($order->pembayaran && in_array($order->pembayaran->status, ['berhasil', 'diverifikasi', 'lunas'], true)) {
+                throw new DomainException('Pembatalan pesanan yang sudah dibayar harus melalui admin untuk proses refund.');
+            }
+
+            $this->kembalikanStok($order);
+
+            $order->bookings()
+                ->where('status_pemasangan', '!=', 'dibatalkan')
+                ->update(['status_pemasangan' => 'dibatalkan']);
+
+            $order->update([
+                'status' => Order::STATUS_DIBATALKAN,
+                'cancellation_reason' => $reason,
+                'cancelled_at' => now(),
+            ]);
+
+            if ($order->pembayaran && ! in_array($order->pembayaran->status, ['berhasil', 'diverifikasi', 'lunas'], true)) {
+                $order->pembayaran->update([
+                    'status' => 'dibatalkan',
+                    'catatan' => 'Dibatalkan pelanggan: '.$reason,
+                ]);
+            }
+
+            Produk::clearCache();
+            Cache::forget('user_dash_stat_'.$order->id_user);
+            Cache::forget('admin_dashboard_stats');
+            Cache::forget('superadmin_dashboard_stats');
+
+            AdminNotificationService::notifyAdmins(
+                'Pesanan '.$order->kode.' Dibatalkan Pelanggan',
+                'Pelanggan '.$customerName.' membatalkan pesanan '.$order->kode.'. Alasan: '.$reason,
+                'order_cancelled',
+                $order->id_order,
+                route('admin.orders.show', $order->id_order)
+            );
+
+            return $order;
+        });
     }
 
     /** Pembayaran terkait pesanan (dibuat saat user mengirim pembayaran). */

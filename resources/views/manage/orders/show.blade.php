@@ -38,6 +38,14 @@
                     <p class="font-bold">Pesanan / Pembayaran ditolak oleh admin.</p>
                     <p class="adm-reject-reason">Alasan: {{ $alasanTolak ?? 'Tidak ada catatan spesifik.' }}</p>
                 </div>
+            @elseif ($order->status === 'dibatalkan')
+                <div class="mt-3.5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                    <p class="font-bold text-rose-900">Pesanan dibatalkan oleh pelanggan.</p>
+                    @if ($order->cancelled_at)
+                        <p class="mt-0.5 text-xs text-rose-700">Waktu pembatalan: {{ tanggal_id($order->cancelled_at, true) }}</p>
+                    @endif
+                    <p class="mt-2 rounded-xl border border-rose-200 bg-white px-3 py-2 font-semibold text-rose-900">Alasan: {{ $order->cancellation_reason ?? 'Tidak ada alasan.' }}</p>
+                </div>
             @endif
         </section>
 
