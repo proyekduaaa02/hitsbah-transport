@@ -30,6 +30,7 @@
 
     <x-footer />
     <x-whatsapp-float />
+    <x-mobile-bottom-nav />
     <x-confirm-dialog />
     @stack('scripts')
     <script>
