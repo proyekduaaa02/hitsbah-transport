@@ -27,7 +27,7 @@ class Kategori extends Model
             Cache::forget('kategori_list');
             $cached = Cache::remember(
                 'kategori_list',
-                3600,
+                600,
                 fn (): array => static::query()->orderBy('nama')->get()->toArray()
             );
         }
@@ -42,7 +42,7 @@ class Kategori extends Model
             Cache::forget('kategori_with_count');
             $cached = Cache::remember(
                 'kategori_with_count',
-                3600,
+                600,
                 fn (): array => static::query()->withCount('produk')->orderBy('nama')->get()->toArray()
             );
         }
@@ -54,5 +54,6 @@ class Kategori extends Model
     {
         Cache::forget('kategori_list');
         Cache::forget('kategori_with_count');
+        Cache::forget('public_home_data');
     }
 }

@@ -7,7 +7,9 @@
     ];
     $user = auth()->user();
     $notifList = ($user && $user->isUser()) ? $user->userNotifications()->latest('id')->take(10)->get() : collect();
-    $notifUnread = ($user && $user->isUser()) ? $user->userNotifications()->where('is_read', false)->count() : 0;
+    $notifUnread = ($user && $user->isUser())
+        ? ($notifList->count() < 10 ? $notifList->where('is_read', false)->count() : $user->userNotifications()->where('is_read', false)->count())
+        : 0;
 @endphp
 <style>
     .nb-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,232,240,.8)}

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class Produk extends Model
 {
@@ -93,6 +95,54 @@ class Produk extends Model
     public function getJumlahUlasanAttribute(): int
     {
         return (int) ($this->attributes['reviews_count'] ?? $this->reviews()->count());
+    }
+
+    public static function cachedCatalog(): Collection
+    {
+        $cached = Cache::get('public_products_catalog');
+        if (! is_array($cached)) {
+            Cache::forget('public_products_catalog');
+            $cached = Cache::remember('public_products_catalog', 600, function (): array {
+                return static::query()
+                    ->with('kategori:id_kategori,nama')
+                    ->withRating()
+                    ->latest('id_produk')
+                    ->get()
+                    ->map(function (self $p): array {
+                        $row = $p->getAttributes();
+                        $row['kategori_data'] = $p->kategori ? $p->kategori->getAttributes() : null;
+
+                        return $row;
+                    })
+                    ->all();
+            });
+        }
+
+        $items = array_map(function (array $row): self {
+            $kategoriData = $row['kategori_data'] ?? null;
+            unset($row['kategori_data']);
+
+            $model = new self;
+            $model->setRawAttributes($row, true);
+            $model->exists = true;
+
+            if (is_array($kategoriData)) {
+                $kat = new Kategori;
+                $kat->setRawAttributes($kategoriData, true);
+                $kat->exists = true;
+                $model->setRelation('kategori', $kat);
+            }
+
+            return $model;
+        }, $cached);
+
+        return new Collection($items);
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget('public_products_catalog');
+        Cache::forget('public_home_data');
     }
 
     public function scopeWithRating(Builder $query): Builder

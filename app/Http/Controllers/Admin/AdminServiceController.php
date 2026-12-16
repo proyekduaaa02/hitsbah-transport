@@ -24,6 +24,7 @@ class AdminServiceController extends ManageController
     public function store(ServiceRequest $request): RedirectResponse
     {
         InstallationService::create($request->validated());
+        InstallationService::clearCache();
 
         return redirect($this->ke('services.index'))->with('success', 'Data jasa pemasangan berhasil ditambahkan.');
     }
@@ -31,6 +32,7 @@ class AdminServiceController extends ManageController
     public function update(ServiceRequest $request, InstallationService $service): RedirectResponse
     {
         $service->update($request->validated());
+        InstallationService::clearCache();
 
         return redirect($this->ke('services.index'))->with('success', 'Data jasa pemasangan berhasil diperbarui.');
     }
@@ -42,6 +44,7 @@ class AdminServiceController extends ManageController
         }
 
         $service->delete();
+        InstallationService::clearCache();
 
         return back()->with('success', 'Data jasa pemasangan berhasil dihapus.');
     }

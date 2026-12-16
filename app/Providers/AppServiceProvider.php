@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Setting;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -51,7 +52,10 @@ class AppServiceProvider extends ServiceProvider
             $jumlah = 0;
             $user = Auth::user();
             if ($user && $user->isUser()) {
-                $jumlah = (int) ($user->cart?->items()->sum('jumlah') ?? 0);
+                $jumlah = (int) DB::table('cart_item')
+                    ->join('carts', 'carts.id_cart', '=', 'cart_item.id_cart')
+                    ->where('carts.id_user', $user->id_user)
+                    ->sum('cart_item.jumlah');
             }
             $view->with('jumlahKeranjang', $jumlah);
         });

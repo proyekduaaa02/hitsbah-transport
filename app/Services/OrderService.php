@@ -95,6 +95,7 @@ class OrderService
 
             $order->update(['total_pembayaran' => $total]);
             $cart->items()->delete();
+            Produk::clearCache();
 
             return $order;
         });

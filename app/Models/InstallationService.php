@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class InstallationService extends Model
 {
@@ -45,5 +47,26 @@ class InstallationService extends Model
         $sisa = $menit % 60;
 
         return $sisa ? "{$jam} jam {$sisa} menit" : "{$jam} jam";
+    }
+
+    public static function cachedAll(): Collection
+    {
+        $cached = Cache::get('public_services_all');
+        if (! is_array($cached)) {
+            Cache::forget('public_services_all');
+            $cached = Cache::remember(
+                'public_services_all',
+                600,
+                fn (): array => static::query()->orderBy('harga')->get()->toArray()
+            );
+        }
+
+        return static::hydrate($cached);
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget('public_services_all');
+        Cache::forget('public_home_data');
     }
 }

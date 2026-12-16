@@ -52,6 +52,7 @@ class SuperAdminProductController extends ManageController
         }
 
         Produk::create($data);
+        Produk::clearCache();
         Kategori::clearCache();
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil ditambahkan.');
@@ -77,6 +78,7 @@ class SuperAdminProductController extends ManageController
         }
 
         $product->update($data);
+        Produk::clearCache();
         Kategori::clearCache();
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil diperbarui.');
@@ -93,6 +95,7 @@ class SuperAdminProductController extends ManageController
         }
 
         $product->delete();
+        Produk::clearCache();
         Kategori::clearCache();
 
         return back()->with('success', 'Data produk berhasil dihapus.');

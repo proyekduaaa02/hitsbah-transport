@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Admin\ManageController;
 use App\Http\Requests\CategoryRequest;
 use App\Models\Kategori;
+use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -30,6 +31,7 @@ class SuperAdminCategoryController extends ManageController
     {
         Kategori::create($request->validated());
         Kategori::clearCache();
+        Produk::clearCache();
 
         return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
@@ -38,6 +40,7 @@ class SuperAdminCategoryController extends ManageController
     {
         $category->update($request->validated());
         Kategori::clearCache();
+        Produk::clearCache();
 
         return back()->with('success', 'Kategori berhasil diperbarui.');
     }
@@ -50,6 +53,7 @@ class SuperAdminCategoryController extends ManageController
 
         $category->delete();
         Kategori::clearCache();
+        Produk::clearCache();
 
         return back()->with('success', 'Kategori berhasil dihapus.');
     }
