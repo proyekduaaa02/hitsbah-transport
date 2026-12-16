@@ -213,25 +213,62 @@
                 @endif
             </section>
 
-            <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5 lg:col-span-4 lg:sticky lg:top-24">
-                <h2 class="text-base font-bold text-slate-900">Jadwal Pemasangan Berikutnya</h2>
-                @if ($jadwalBerikut)
-                    <div class="mt-4 rounded-xl border border-accent/20 bg-accent-soft p-4 text-fg">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ $jadwalBerikut->service_names }}</p>
-                        <p class="mt-1 text-xl font-bold">{{ tanggal_id($jadwalBerikut->jadwal_pemasangan) }}</p>
-                        <p class="mt-1 flex items-center gap-1 text-sm text-muted"><x-icon name="clock" size="h-4 w-4" /> Pukul {{ $jadwalBerikut->jadwal_pemasangan->format('H:i') }}</p>
-                        <div class="mt-3"><span class="ud-badge {{ $badgeClass($jadwalBerikut->status_pemasangan) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('pemasangan', $jadwalBerikut->status_pemasangan) }}</span></div>
+            <div class="space-y-5 lg:col-span-4 lg:sticky lg:top-24">
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
+                    <h2 class="text-base font-bold text-slate-900">Jadwal Pemasangan Berikutnya</h2>
+                    @if ($jadwalBerikut)
+                        <div class="mt-4 rounded-xl border border-accent/20 bg-accent-soft p-4 text-fg">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ $jadwalBerikut->service_names }}</p>
+                            <p class="mt-1 text-xl font-bold">{{ tanggal_id($jadwalBerikut->jadwal_pemasangan) }}</p>
+                            <p class="mt-1 flex items-center gap-1 text-sm text-muted"><x-icon name="clock" size="h-4 w-4" /> Pukul {{ $jadwalBerikut->jadwal_pemasangan->format('H:i') }}</p>
+                            <div class="mt-3"><span class="ud-badge {{ $badgeClass($jadwalBerikut->status_pemasangan) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('pemasangan', $jadwalBerikut->status_pemasangan) }}</span></div>
+                        </div>
+                        <p class="mt-3 flex gap-2 text-xs text-ink-500"><x-icon name="map-pin" size="h-4 w-4" class="text-brand-600" /> {{ $site['alamat'] }}</p>
+                    @else
+                        <div class="ud-empty-schedule">
+                            <span class="ud-empty-icon"><x-icon name="calendar" size="h-6 w-6" /></span>
+                            <p class="text-base font-bold text-ink-900">Belum ada jadwal</p>
+                            <p class="mt-1 max-w-xs text-sm text-ink-500">Booking jadwal pemasangan aksesoris di bengkel kami agar langsung terjadwal di sini.</p>
+                            <a href="{{ route('user.services.booking') }}" class="ud-btn-primary mt-5">Booking Pemasangan</a>
+                        </div>
+                    @endif
+                </section>
+
+                @php
+                    $rawWa = preg_replace('/\D+/', '', (string) ($site['kontak'] ?? '085724570286'));
+                    if (str_starts_with($rawWa, '0')) {
+                        $waNum = '62'.substr($rawWa, 1);
+                    } elseif (str_starts_with($rawWa, '62')) {
+                        $waNum = $rawWa;
+                    } else {
+                        $waNum = $rawWa !== '' ? '62'.$rawWa : '6285724570286';
+                    }
+                    $waUrl = 'https://wa.me/'.$waNum.'?text='.rawurlencode('Halo Admin/Mekanik HITSBAH Transport, saya ingin konsultasi terkait aksesoris atau pemasangan mobil.');
+                @endphp
+
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Bengkel {{ $site['site_name'] }}</h2>
+                        <span class="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Buka &bull; 08.00–17.00</span>
                     </div>
-                    <p class="mt-3 flex gap-2 text-xs text-ink-500"><x-icon name="map-pin" size="h-4 w-4" class="text-brand-600" /> {{ $site['alamat'] }}</p>
-                @else
-                    <div class="ud-empty-schedule">
-                        <span class="ud-empty-icon"><x-icon name="calendar" size="h-6 w-6" /></span>
-                        <p class="text-base font-bold text-ink-900">Belum ada jadwal</p>
-                        <p class="mt-1 max-w-xs text-sm text-ink-500">Booking jadwal pemasangan aksesoris di bengkel kami agar langsung terjadwal di sini.</p>
-                        <a href="{{ route('user.services.booking') }}" class="ud-btn-primary mt-5">Booking Pemasangan</a>
-                    </div>
-                @endif
-            </section>
+
+                    <ul class="mt-4 space-y-2.5 text-xs text-slate-600">
+                        <li class="flex items-start gap-2.5">
+                            <x-icon name="map-pin" size="h-4 w-4" class="mt-0.5 shrink-0 text-red-600" />
+                            <span class="leading-relaxed">{{ $site['alamat'] }}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <x-icon name="wrench" size="h-4 w-4" class="mt-0.5 shrink-0 text-slate-500" />
+                            <span class="leading-relaxed">Garansi pemasangan rapi oleh teknisi berpengalaman</span>
+                        </li>
+                    </ul>
+
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" data-no-loading="true" class="no-loading mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43Zm-8.47 18.3h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+                        <span>Tanya Mekanik via WhatsApp</span>
+                    </a>
+                </section>
+            </div>
         </div>
 
         <section class="mt-10">
