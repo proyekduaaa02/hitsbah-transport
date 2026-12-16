@@ -50,6 +50,7 @@ Alpine.data('jadwalPicker', (config) => ({
     url: config.url,
     harga: config.harga || {},
     names: config.names || {},
+    durations: config.durations || {},
     selectedServices: Array.isArray(config.selectedServices)
         ? config.selectedServices.map(String)
         : (config.idServices ? [String(config.idServices)] : []),
@@ -91,6 +92,19 @@ Alpine.data('jadwalPicker', (config) => ({
 
     get hargaJasa() {
         return this.selectedServices.reduce((sum, id) => sum + Number(this.harga[id] || 0), 0);
+    },
+
+    get totalDurasiMenit() {
+        return this.selectedServices.reduce((sum, id) => sum + Number(this.durations[id] || 0), 0);
+    },
+
+    get totalDurasiLabel() {
+        const menit = this.totalDurasiMenit;
+        if (!menit) return this.durasi || '-';
+        if (menit < 60) return `${menit} menit`;
+        const jam = Math.floor(menit / 60);
+        const sisa = menit % 60;
+        return sisa ? `${jam} jam ${sisa} menit` : `${jam} jam`;
     },
 
     rupiah,

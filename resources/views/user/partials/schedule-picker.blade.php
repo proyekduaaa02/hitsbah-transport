@@ -1,13 +1,13 @@
 <div class="space-y-4">
     <div>
-        <div class="mb-2 flex items-center justify-between gap-2">
+        <div class="mb-2.5 flex items-start sm:items-center justify-between gap-2">
             <span class="form-label mb-0">Pilih Jasa Pemasangan @if ($opsional)<span class="font-normal text-ink-500">(opsional, bisa lebih dari satu)</span>@else<span class="font-normal text-ink-500">(bisa pilih lebih dari satu)</span>@endif</span>
-            <span x-show="selectedServices.length > 0" x-cloak class="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700" x-text="selectedServices.length + ' jasa dipilih'"></span>
+            <span x-show="selectedServices.length > 0" x-cloak class="shrink-0 whitespace-nowrap rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700" x-text="selectedServices.length + ' jasa dipilih'"></span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
             @foreach ($jasa as $j)
-                <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all duration-150"
+                <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border p-3 sm:p-4 transition-all duration-150"
                        :class="isSelected('{{ $j->id_services }}') ? 'border-red-600 bg-red-50/60 ring-1 ring-red-600/20 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'">
                     <input type="checkbox"
                            name="services[]"
@@ -20,7 +20,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
                     </span>
                     <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-semibold text-slate-900 leading-snug">{{ $j->nama }}</span>
+                        <span class="block text-sm sm:text-base font-bold leading-snug text-slate-900">{{ $j->nama }}</span>
                         <span class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                             <span class="font-bold text-red-600">{{ rupiah($j->harga) }}</span>
                             <span class="text-slate-500">&bull; &plusmn; {{ $j->durasi_label }}</span>
@@ -34,29 +34,35 @@
         @error('services.*')<p class="form-error mt-2">{{ $message }}</p>@enderror
     </div>
 
-    <div x-show="selectedServices.length > 0" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+    <div x-show="selectedServices.length > 0" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 sm:p-4">
         <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Ringkasan Jasa Terpilih</span>
-            <span class="text-xs font-bold text-red-700" x-text="selectedServices.length + ' layanan'"></span>
+            <span class="shrink-0 whitespace-nowrap text-xs font-bold text-red-700" x-text="selectedServices.length + ' layanan'"></span>
         </div>
-        <ul class="mt-2.5 space-y-1.5 text-sm">
+        <ul class="mt-2 divide-y divide-slate-200/60">
             <template x-for="item in selectedList" :key="item.id">
-                <li class="flex items-center justify-between gap-3">
-                    <span class="min-w-0 truncate text-slate-700" x-text="item.nama"></span>
-                    <span class="shrink-0 font-semibold text-slate-900" x-text="rupiah(item.harga)"></span>
+                <li class="flex items-start justify-between gap-3 py-1.5 text-xs sm:text-sm">
+                    <span class="flex-1 min-w-0 leading-snug text-slate-700" x-text="item.nama"></span>
+                    <span class="shrink-0 whitespace-nowrap font-semibold text-slate-900" x-text="rupiah(item.harga)"></span>
                 </li>
             </template>
         </ul>
-        <div class="mt-2.5 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-2 text-sm">
-            <span class="font-semibold text-slate-700">Total Biaya Jasa</span>
-            <span class="font-extrabold text-red-600" x-text="rupiah(hargaJasa)"></span>
+        <div class="mt-2 space-y-1.5 border-t border-slate-200 pt-2.5 text-xs sm:text-sm">
+            <div class="flex items-center justify-between gap-3">
+                <span class="font-medium text-slate-600">Total Estimasi Waktu</span>
+                <span class="shrink-0 whitespace-nowrap font-semibold text-slate-900" x-text="'± ' + totalDurasiLabel"></span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <span class="font-semibold text-slate-800">Total Estimasi Biaya</span>
+                <span class="shrink-0 whitespace-nowrap font-extrabold text-red-600" x-text="rupiah(hargaJasa)"></span>
+            </div>
         </div>
     </div>
 
     <div x-show="selectedServices.length > 0" x-cloak class="space-y-4">
         <div class="flex items-start gap-2 rounded-lg bg-ink-50 p-3 text-xs text-ink-600">
             <x-icon name="map-pin" size="h-4 w-4" class="mt-0.5 text-brand-600" />
-            <span>Pemasangan dilakukan <strong>di tempat (bengkel {{ $site['site_name'] }})</strong>: {{ $site['alamat'] }}. Total durasi &plusmn; <span x-text="durasi || '-'"></span>.</span>
+            <span>Pemasangan dilakukan <strong>di tempat (bengkel {{ $site['site_name'] }})</strong>: {{ $site['alamat'] }}. Total estimasi waktu &plusmn; <span x-text="totalDurasiLabel"></span>.</span>
         </div>
 
         <div>
