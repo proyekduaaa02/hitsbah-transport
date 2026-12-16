@@ -24,7 +24,7 @@ class PaymentController extends Controller
 
     public function show(Request $request, int $order): View|RedirectResponse
     {
-        $order = $request->user()->orders()->with(['pembayaran', 'items.produk', 'bookings.service'])->findOrFail($order);
+        $order = $request->user()->orders()->with(['pembayaran', 'items.produk', 'bookings.service', 'bookings.services'])->findOrFail($order);
 
         if (in_array($order->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai'], true)) {
             return redirect()->route('user.orders.show', $order->id_order)

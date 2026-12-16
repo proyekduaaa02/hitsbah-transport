@@ -32,7 +32,7 @@
     @error('keranjang')<x-alert type="error" class="mt-4">{{ $message }}</x-alert>@enderror
 
     <form method="POST" action="{{ route('user.checkout.store') }}" novalidate
-          x-data="jadwalPicker({ url: @js(route('user.services.slots')), idServices: @js(old('id_services')), tanggal: @js(old('tanggal', '')), jam: @js(old('jam', '')), harga: @js($jasa->pluck('harga', 'id_services')) })"
+          x-data="jadwalPicker({ url: @js(route('user.services.slots')), selectedServices: @js(old('services', [])), tanggal: @js(old('tanggal', '')), jam: @js(old('jam', '')), harga: @js($jasa->pluck('harga', 'id_services')), names: @js($jasa->pluck('nama', 'id_services')) })"
           class="checkout-grid mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         @csrf
         <div class="checkout-col space-y-6">

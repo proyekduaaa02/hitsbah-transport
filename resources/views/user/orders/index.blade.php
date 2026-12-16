@@ -26,7 +26,7 @@
                         <div class="flex flex-wrap gap-2"><x-badge :status="$o->status" type="order" /><x-badge :status="$o->status_pembayaran" type="pembayaran" />@foreach ($o->bookings as $b)<x-badge :status="$b->status_pemasangan" type="pemasangan" />@endforeach</div>
                     </div>
                     <p class="mt-3 line-clamp-2 text-sm text-ink-600">
-                        {{ $o->items->map(fn ($i) => $i->produk->nama.' ×'.$i->jumlah)->concat($o->bookings->map(fn ($b) => 'Jasa: '.$b->service->nama))->implode(', ') }}
+                        {{ $o->items->map(fn ($i) => $i->produk->nama.' ×'.$i->jumlah)->concat($o->bookings->map(fn ($b) => 'Jasa: '.$b->service_names))->implode(', ') }}
                     </p>
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">
                         <p class="text-lg font-extrabold text-ink-900">{{ rupiah($o->total_pembayaran) }}</p>

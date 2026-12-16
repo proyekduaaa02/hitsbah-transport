@@ -49,7 +49,10 @@ Alpine.data('navbar', () => ({
 Alpine.data('jadwalPicker', (config) => ({
     url: config.url,
     harga: config.harga || {},
-    idServices: config.idServices ? String(config.idServices) : '',
+    names: config.names || {},
+    selectedServices: Array.isArray(config.selectedServices)
+        ? config.selectedServices.map(String)
+        : (config.idServices ? [String(config.idServices)] : []),
     tanggal: config.tanggal || '',
     jam: config.jam || '',
     slots: [],
@@ -57,14 +60,43 @@ Alpine.data('jadwalPicker', (config) => ({
     memuat: false,
     pesan: '',
 
+    isSelected(id) {
+        return this.selectedServices.includes(String(id));
+    },
+
+    toggleService(id) {
+        const key = String(id);
+        if (this.selectedServices.includes(key)) {
+            this.selectedServices = this.selectedServices.filter((item) => item !== key);
+        } else {
+            this.selectedServices = [...this.selectedServices, key];
+        }
+        this.jam = '';
+        if (this.selectedServices.length === 0) {
+            this.slots = [];
+            this.durasi = '';
+            this.pesan = '';
+            return;
+        }
+        this.muatSlot();
+    },
+
+    get selectedList() {
+        return this.selectedServices.map((id) => ({
+            id,
+            nama: this.names[id] || 'Jasa Pemasangan',
+            harga: Number(this.harga[id] || 0),
+        }));
+    },
+
     get hargaJasa() {
-        return Number(this.harga[this.idServices] || 0);
+        return this.selectedServices.reduce((sum, id) => sum + Number(this.harga[id] || 0), 0);
     },
 
     rupiah,
 
     init() {
-        if (this.idServices && this.tanggal) {
+        if (this.selectedServices.length > 0 && this.tanggal) {
             this.muatSlot();
         }
     },
@@ -73,13 +105,16 @@ Alpine.data('jadwalPicker', (config) => ({
         this.slots = [];
         this.pesan = '';
 
-        if (!this.idServices || !this.tanggal) {
+        if (this.selectedServices.length === 0 || !this.tanggal) {
             return;
         }
 
         this.memuat = true;
         try {
-            const params = new URLSearchParams({ id_services: this.idServices, tanggal: this.tanggal });
+            const params = new URLSearchParams({
+                services: this.selectedServices.join(','),
+                tanggal: this.tanggal,
+            });
             const res = await fetch(`${this.url}?${params.toString()}`, {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',

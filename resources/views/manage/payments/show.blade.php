@@ -72,7 +72,7 @@
             @endif
         </section>
         <section class="card p-5"><h2 class="font-semibold text-ink-900">Isi Pesanan</h2>
-            <ul class="mt-3 space-y-1.5 text-sm">@foreach ($order->items as $i)<li class="flex justify-between gap-3"><span class="text-ink-600">{{ $i->produk->nama }} &times; {{ $i->jumlah }}</span><span class="font-medium">{{ rupiah($i->subtotal) }}</span></li>@endforeach @foreach ($order->bookings as $b)<li class="flex justify-between gap-3"><span class="text-ink-600">Jasa: {{ $b->service->nama }} ({{ tanggal_id($b->jadwal_pemasangan, true) }})</span><span class="font-medium">{{ rupiah($b->harga) }}</span></li>@endforeach</ul>
+            <ul class="mt-3 space-y-1.5 text-sm">@foreach ($order->items as $i)<li class="flex justify-between gap-3"><span class="text-ink-600">{{ $i->produk->nama }} &times; {{ $i->jumlah }}</span><span class="font-medium">{{ rupiah($i->subtotal) }}</span></li>@endforeach @foreach ($order->bookings as $b)@foreach ($b->service_list as $svc)<li class="flex justify-between gap-3"><span class="text-ink-600">Jasa: {{ $svc->nama }} ({{ tanggal_id($b->jadwal_pemasangan, true) }})</span><span class="font-medium">{{ rupiah($svc->pivot?->price ?? $svc->harga) }}</span></li>@endforeach @endforeach</ul>
             <a href="{{ route($prefix.'.orders.show', $order) }}" class="btn btn-ghost btn-sm mt-3">Buka detail pesanan <x-icon name="arrow-right" size="h-4 w-4" /></a>
         </section>
     </div>

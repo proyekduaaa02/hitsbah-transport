@@ -40,7 +40,7 @@ class FintarService
 
     public function createPayment(Order $order): array
     {
-        $order->loadMissing(['user', 'items.produk', 'bookings.service']);
+        $order->loadMissing(['user', 'items.produk', 'bookings.service', 'bookings.services']);
 
         $apiKey = (string) config('fintar.api_key');
         $baseUrl = rtrim((string) config('fintar.base_url'), '/');
@@ -58,11 +58,14 @@ class FintarService
             ];
         }
         foreach ($order->bookings as $booking) {
-            $orderItems[] = [
-                'name' => 'Jasa: '.($booking->service?->nama ?? 'Pemasangan'),
-                'price' => (int) round((float) $booking->harga),
-                'quantity' => 1,
-            ];
+            foreach ($booking->service_list as $svc) {
+                $hargaJasa = (float) ($svc->pivot?->price ?? $svc->harga ?? $booking->harga);
+                $orderItems[] = [
+                    'name' => 'Jasa: '.($svc->nama ?? 'Pemasangan'),
+                    'price' => (int) round($hargaJasa),
+                    'quantity' => 1,
+                ];
+            }
         }
         if ($orderItems === []) {
             $orderItems[] = [

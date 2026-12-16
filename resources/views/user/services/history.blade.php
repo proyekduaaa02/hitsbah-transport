@@ -19,7 +19,7 @@
             <table class="data-table">
                 <thead><tr><th>Jasa</th><th>Jadwal</th><th>Pesanan</th><th class="text-right">Biaya</th><th>Status</th></tr></thead>
                 <tbody>@foreach ($bookings as $b)
-                    <tr><td class="font-medium text-ink-900">{{ $b->service->nama }}</td><td class="whitespace-nowrap">{{ tanggal_id($b->jadwal_pemasangan, true) }}</td><td><a href="{{ route('user.orders.show', $b->id_order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td><td class="whitespace-nowrap text-right font-semibold">{{ rupiah($b->harga) }}</td><td><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td></tr>
+                    <tr><td class="font-medium text-ink-900">{{ $b->service_names }}</td><td class="whitespace-nowrap">{{ tanggal_id($b->jadwal_pemasangan, true) }}</td><td><a href="{{ route('user.orders.show', $b->id_order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td><td class="whitespace-nowrap text-right font-semibold">{{ rupiah($b->harga) }}</td><td><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td></tr>
                 @endforeach</tbody>
             </table>
         </div>

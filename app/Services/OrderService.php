@@ -88,7 +88,8 @@ class OrderService
             }
 
             if ($jasa) {
-                $booking = $this->bookingService->buat($order, $user, $jasa['id_services'], $jasa['tanggal'], $jasa['jam']);
+                $serviceIds = $jasa['services'] ?? ($jasa['id_services'] ?? []);
+                $booking = $this->bookingService->buat($order, $user, $serviceIds, $jasa['tanggal'], $jasa['jam']);
                 $total += (float) $booking->harga;
             }
 
@@ -99,10 +100,9 @@ class OrderService
         });
     }
 
-    /** Pesanan khusus jasa pemasangan (tanpa produk). */
-    public function pesanJasa(User $user, int $idServices, string $tanggal, string $jam): Order
+    public function pesanJasa(User $user, array|int $serviceIds, string $tanggal, string $jam): Order
     {
-        return DB::transaction(function () use ($user, $idServices, $tanggal, $jam) {
+        return DB::transaction(function () use ($user, $serviceIds, $tanggal, $jam) {
             $order = Order::create([
                 'id_user' => $user->id_user,
                 'tanggal_order' => now(),
@@ -110,7 +110,7 @@ class OrderService
                 'status' => Order::STATUS_PENDING,
             ]);
 
-            $booking = $this->bookingService->buat($order, $user, $idServices, $tanggal, $jam);
+            $booking = $this->bookingService->buat($order, $user, $serviceIds, $tanggal, $jam);
             $order->update(['total_pembayaran' => $booking->harga]);
 
             return $order;

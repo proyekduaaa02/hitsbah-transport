@@ -187,7 +187,7 @@
                 <h2 class="ud-panel-title">Jadwal Pemasangan Berikutnya</h2>
                 @if ($jadwalBerikut)
                     <div class="mt-4 rounded-xl border border-accent/20 bg-accent-soft p-4 text-fg">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ $jadwalBerikut->service->nama }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ $jadwalBerikut->service_names }}</p>
                         <p class="mt-1 text-xl font-bold">{{ tanggal_id($jadwalBerikut->jadwal_pemasangan) }}</p>
                         <p class="mt-1 flex items-center gap-1 text-sm text-muted"><x-icon name="clock" size="h-4 w-4" /> Pukul {{ $jadwalBerikut->jadwal_pemasangan->format('H:i') }}</p>
                         <div class="mt-3"><span class="ud-badge {{ $badgeClass($jadwalBerikut->status_pemasangan) }}"><span class="ud-badge-dot"></span>{{ \App\Support\Status::label('pemasangan', $jadwalBerikut->status_pemasangan) }}</span></div>

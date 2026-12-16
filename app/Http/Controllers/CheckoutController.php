@@ -38,8 +38,9 @@ class CheckoutController extends Controller
 
     public function store(CheckoutRequest $request): RedirectResponse
     {
-        $jasa = $request->filled('id_services')
-            ? ['id_services' => $request->integer('id_services'), 'tanggal' => $request->input('tanggal'), 'jam' => $request->input('jam')]
+        $services = array_values(array_filter(array_map('intval', (array) $request->input('services', []))));
+        $jasa = $services !== []
+            ? ['services' => $services, 'tanggal' => $request->input('tanggal'), 'jam' => $request->input('jam')]
             : null;
 
         $order = $this->orders->checkoutKeranjang($request->user(), $jasa);

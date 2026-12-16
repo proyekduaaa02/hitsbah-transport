@@ -21,9 +21,9 @@
                 <article class="card overflow-hidden">
                     <div class="border-b border-line bg-surface-alt px-5 py-4"><p class="text-xs font-semibold uppercase tracking-wider text-accent">{{ tanggal_id($b->jadwal_pemasangan) }}</p><p class="text-2xl font-bold text-fg">{{ $b->jadwal_pemasangan->format('H:i') }} WIB</p></div>
                     <div class="space-y-3 p-5">
-                        <p class="font-semibold text-ink-900">{{ $b->service->nama }}</p>
+                        <p class="font-semibold text-ink-900">{{ $b->service_names }}</p>
                         <div class="flex flex-wrap gap-2"><x-badge :status="$b->status_pemasangan" type="pemasangan" /><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></div>
-                        <p class="text-xs text-ink-500">Durasi ± {{ $b->service->durasi_label }} · Pesanan {{ $b->order->kode }}</p>
+                        <p class="text-xs text-ink-500">Durasi ± {{ $b->total_durasi_label }} · Pesanan {{ $b->order->kode }}</p>
                         <div class="flex gap-2 pt-1"><a href="{{ route('user.orders.show', $b->id_order) }}" class="btn btn-outline btn-sm flex-1">Detail Pesanan</a>@if (! $b->order->pembayaran && in_array($b->order->status, ['pending', 'diterima']))<a href="{{ route('user.payment.show', $b->id_order) }}" class="btn btn-primary btn-sm flex-1">Bayar</a>@endif</div>
                     </div>
                 </article>

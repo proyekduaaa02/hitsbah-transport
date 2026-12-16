@@ -18,7 +18,7 @@ class AdminBookingController extends ManageController
     public function index(Request $request): View
     {
         $daftar = ServiceBooking::query()
-            ->with(['user:id_user,nama,email', 'service:id_services,nama,durasi_pemasangan', 'order.pembayaran'])
+            ->with(['user:id_user,nama,email', 'service:id_services,nama,durasi_pemasangan', 'services:id_services,nama,durasi_pemasangan', 'order.pembayaran'])
             ->when($request->query('status'), fn ($q, $s) => $q->where('status_pemasangan', $s))
             ->when($request->query('tanggal'), fn ($q, $t) => $q->whereDate('jadwal_pemasangan', $t))
             ->when($request->query('q'), fn ($q, $kata) => $q->whereHas('user', fn ($u) => $u->where('nama', 'like', "%{$kata}%")))

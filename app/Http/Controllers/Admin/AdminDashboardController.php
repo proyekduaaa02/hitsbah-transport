@@ -24,7 +24,7 @@ class AdminDashboardController extends ManageController
             'stat' => $stat,
             'pesananTerbaru' => Order::with(['user:id_user,nama', 'pembayaran'])->latest('tanggal_order')->take(6)->get(),
             'pembayaranMenunggu' => Pembayaran::with('order.user:id_user,nama')->where('status', 'pending')->oldest()->take(5)->get(),
-            'jadwalTerdekat' => ServiceBooking::with(['user:id_user,nama', 'service:id_services,nama'])
+            'jadwalTerdekat' => ServiceBooking::with(['user:id_user,nama', 'service:id_services,nama', 'services:id_services,nama'])
                 ->aktif()->where('jadwal_pemasangan', '>=', now()->startOfDay())
                 ->orderBy('jadwal_pemasangan')->take(5)->get(),
         ]);

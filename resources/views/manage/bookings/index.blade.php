@@ -19,7 +19,7 @@
             <tbody>@foreach ($bookings as $b)
                 <tr>
                     <td class="whitespace-nowrap"><p class="font-semibold text-ink-900">{{ tanggal_id($b->jadwal_pemasangan) }}</p><p class="text-xs text-ink-500">{{ $b->jadwal_pemasangan->format('H:i') }} WIB</p></td>
-                    <td><p class="font-medium">{{ $b->service->nama }}</p><p class="text-xs text-ink-500">± {{ $b->service->durasi_label }}</p></td>
+                    <td><p class="font-medium">{{ $b->service_names }}</p><p class="text-xs text-ink-500">± {{ $b->total_durasi_label }}</p></td>
                     <td><p>{{ $b->user->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->email }}</p></td>
                     <td><a href="{{ route($prefix.'.orders.show', $b->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td>
                     <td><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></td>
@@ -34,7 +34,7 @@
     <x-modal :name="'booking-'.$b->id_services_booking" title="Atur Jadwal Pemasangan" :show="$errors->any() && (int) old('_booking') === $b->id_services_booking">
         <form method="POST" action="{{ route($prefix.'.bookings.update', $b) }}" class="space-y-4" novalidate>
             @csrf @method('PATCH') <input type="hidden" name="_booking" value="{{ $b->id_services_booking }}">
-            <div class="rounded-lg bg-ink-50 p-3 text-sm"><p class="font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-ink-600">{{ $b->user->nama }} · {{ $b->order->kode }}</p></div>
+            <div class="rounded-lg bg-ink-50 p-3 text-sm"><p class="font-semibold text-ink-900">{{ $b->service_names }}</p><p class="text-ink-600">{{ $b->user->nama }} · {{ $b->order->kode }}</p></div>
             <div>
                 <label class="form-label" for="status-{{ $b->id_services_booking }}">Status Pemasangan</label>
                 <select id="status-{{ $b->id_services_booking }}" name="status_pemasangan" class="form-input">@foreach (\App\Support\Status::options('pemasangan') as $k => $l)<option value="{{ $k }}" @selected($b->status_pemasangan === $k)>{{ $l }}</option>@endforeach</select>

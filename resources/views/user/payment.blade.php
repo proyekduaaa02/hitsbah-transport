@@ -70,7 +70,11 @@
             <h2 class="font-semibold text-ink-900">Rincian Pesanan</h2>
             <ul class="mt-3 space-y-2 text-sm">
                 @foreach ($order->items as $i)<li class="flex justify-between gap-3"><span class="text-ink-600">{{ $i->produk->nama }} &times; {{ $i->jumlah }}</span><span class="shrink-0 font-medium">{{ rupiah($i->subtotal) }}</span></li>@endforeach
-                @foreach ($order->bookings as $b)<li class="flex justify-between gap-3"><span class="text-ink-600">Jasa: {{ $b->service->nama }}<br><span class="text-xs text-ink-500">{{ tanggal_id($b->jadwal_pemasangan, true) }}</span></span><span class="shrink-0 font-medium">{{ rupiah($b->harga) }}</span></li>@endforeach
+                @foreach ($order->bookings as $b)
+                    @foreach ($b->service_list as $svc)
+                        <li class="flex justify-between gap-3"><span class="text-ink-600">Jasa: {{ $svc->nama }}<br><span class="text-xs text-ink-500">{{ tanggal_id($b->jadwal_pemasangan, true) }}</span></span><span class="shrink-0 font-medium">{{ rupiah($svc->pivot?->price ?? $svc->harga) }}</span></li>
+                    @endforeach
+                @endforeach
             </ul>
             <div class="mt-4 flex justify-between border-t border-ink-100 pt-3"><span class="font-semibold">Total Pembayaran</span><span class="text-lg font-extrabold">{{ rupiah($order->total_pembayaran) }}</span></div>
         </aside>

@@ -24,18 +24,17 @@ class ServiceBookingController extends Controller
     {
         return view('user.services.index', [
             'bookings' => $request->user()->serviceBookings()
-                ->aktif()->with(['service', 'order.pembayaran'])
+                ->aktif()->with(['service', 'services', 'order.pembayaran'])
                 ->orderBy('jadwal_pemasangan')->get(),
         ]);
     }
 
-    /** Riwayat pemasangan yang sudah selesai / dibatalkan. */
     public function history(Request $request): View
     {
         return view('user.services.history', [
             'bookings' => $request->user()->serviceBookings()
                 ->whereIn('status_pemasangan', ['selesai', 'dibatalkan'])
-                ->with(['service', 'order'])
+                ->with(['service', 'services', 'order'])
                 ->latest('jadwal_pemasangan')->paginate(10),
         ]);
     }
@@ -50,16 +49,20 @@ class ServiceBookingController extends Controller
 
     public function store(BookingRequest $request): RedirectResponse
     {
+        $serviceIds = $request->input('services', []);
         $order = $this->orders->pesanJasa(
             $request->user(),
-            $request->integer('id_services'),
+            $serviceIds,
             $request->input('tanggal'),
             $request->input('jam'),
         );
 
+        $order->load('bookings.services', 'bookings.service');
+        $serviceNames = $order->bookings->first()?->service_names ?? 'Jasa Pemasangan';
+
         AdminNotificationService::notifyAdmins(
             'Booking jasa pemasangan baru dari '.$request->user()->nama,
-            'Pesanan #'.$order->kode.' dijadwalkan pada '.$request->input('tanggal').' '.$request->input('jam').'.',
+            'Pesanan #'.$order->kode.' ('.$serviceNames.') dijadwalkan pada '.$request->input('tanggal').' '.$request->input('jam').'.',
             'admin_booking',
             $order->id_order,
             '/admin/bookings'
@@ -69,19 +72,34 @@ class ServiceBookingController extends Controller
             ->with('success', 'Booking pemasangan berhasil dibuat. Silakan lanjutkan ke pembayaran.');
     }
 
-    /** Slot jam yang tersedia (dipanggil via fetch oleh Alpine.js). */
     public function slots(Request $request): JsonResponse
     {
+        $rawServices = $request->input('services');
+        if (is_string($rawServices) && $rawServices !== '') {
+            $rawServices = array_filter(explode(',', $rawServices));
+        } elseif (! is_array($rawServices) && $request->filled('id_services')) {
+            $rawServices = [$request->input('id_services')];
+        }
+
+        $request->merge(['services' => array_values(array_filter((array) $rawServices))]);
+
         $data = $request->validate([
-            'id_services' => ['required', 'integer', 'exists:installation_services,id_services'],
+            'services' => ['required', 'array', 'min:1'],
+            'services.*' => ['integer', 'exists:installation_services,id_services'],
             'tanggal' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
         ]);
 
-        $service = InstallationService::findOrFail($data['id_services']);
+        $services = InstallationService::query()->whereIn('id_services', $data['services'])->get();
+        $totalDurasi = max(1, (int) $services->sum('durasi_pemasangan'));
+        $jam = intdiv($totalDurasi, 60);
+        $sisa = $totalDurasi % 60;
+        $durasiLabel = $totalDurasi < 60
+            ? $totalDurasi.' menit'
+            : ($sisa ? "{$jam} jam {$sisa} menit" : "{$jam} jam");
 
         return response()->json([
-            'slots' => $this->bookings->slotUntukTanggal(Carbon::parse($data['tanggal']), $service),
-            'durasi' => $service->durasi_label,
+            'slots' => $this->bookings->slotUntukTanggal(Carbon::parse($data['tanggal']), $totalDurasi),
+            'durasi' => $durasiLabel,
         ]);
     }
 }

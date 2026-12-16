@@ -50,7 +50,7 @@
 
         @if ($order->bookings->isNotEmpty())
         <section class="card overflow-hidden"><h2 class="border-b border-ink-100 px-5 py-4 font-semibold text-ink-900">Jasa Pemasangan (di tempat)</h2>
-            <ul class="divide-y divide-ink-100">@foreach ($order->bookings as $b)<li class="flex flex-wrap items-center justify-between gap-3 p-4"><div><p class="font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-sm text-ink-600">{{ tanggal_id($b->jadwal_pemasangan, true) }} &middot; &plusmn; {{ $b->service->durasi_label }}</p></div><div class="text-right"><x-badge :status="$b->status_pemasangan" type="pemasangan" /><p class="mt-1 font-semibold">{{ rupiah($b->harga) }}</p></div></li>@endforeach</ul>
+            <ul class="divide-y divide-ink-100">@foreach ($order->bookings as $b)<li class="flex flex-wrap items-center justify-between gap-3 p-4"><div class="min-w-0 flex-1"><p class="font-semibold text-ink-900">{{ $b->service_names }}</p>@if ($b->service_list->count() > 1)<ul class="mt-1 space-y-0.5 text-xs text-ink-600">@foreach ($b->service_list as $svc)<li class="flex items-center justify-between gap-3 max-w-sm"><span>&bull; {{ $svc->nama }}</span><span class="font-medium text-ink-800">{{ rupiah($svc->pivot?->price ?? $svc->harga) }}</span></li>@endforeach</ul>@endif<p class="mt-1 text-sm text-ink-600">{{ tanggal_id($b->jadwal_pemasangan, true) }} &middot; &plusmn; {{ $b->total_durasi_label }}</p></div><div class="text-right"><x-badge :status="$b->status_pemasangan" type="pemasangan" /><p class="mt-1 font-semibold">{{ rupiah($b->harga) }}</p></div></li>@endforeach</ul>
         </section>
         @endif
 

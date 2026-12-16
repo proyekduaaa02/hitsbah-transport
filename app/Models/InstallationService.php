@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InstallationService extends Model
@@ -24,6 +25,13 @@ class InstallationService extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(ServiceBooking::class, 'id_services', 'id_services');
+    }
+
+    public function multiBookings(): BelongsToMany
+    {
+        return $this->belongsToMany(ServiceBooking::class, 'booking_services', 'id_service', 'id_booking')
+            ->withPivot('price')
+            ->withTimestamps();
     }
 
     /** Contoh: "90 menit" atau "2 jam 30 menit" */

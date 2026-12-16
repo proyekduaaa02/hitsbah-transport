@@ -37,35 +37,34 @@ class BookingService
      *
      * @return array<int, array{jam: string, tersedia: bool}>
      */
-    public function slotUntukTanggal(Carbon $tanggal, InstallationService $service): array
+    public function slotUntukTanggal(Carbon $tanggal, InstallationService|int $serviceOrDurasi): array
     {
         $slots = [];
         $mulai = $tanggal->copy()->setTimeFromTimeString($this->jamBuka());
         $tutup = $tanggal->copy()->setTimeFromTimeString($this->jamTutup());
 
-        // Ambil booking pada hari itu sekali saja (hindari N+1).
         $bookingHariIni = ServiceBooking::query()
             ->memakaiSlot()
             ->whereDate('jadwal_pemasangan', $tanggal->toDateString())
-            ->with('service:id_services,durasi_pemasangan')
+            ->with(['service:id_services,durasi_pemasangan', 'services:id_services,durasi_pemasangan'])
             ->get();
 
         for ($jam = $mulai->copy(); $jam < $tutup; $jam->addHour()) {
             $slots[] = [
                 'jam' => $jam->format('H:i'),
-                'tersedia' => $this->tersedia($jam->copy(), $service, $bookingHariIni),
+                'tersedia' => $this->tersedia($jam->copy(), $serviceOrDurasi, $bookingHariIni),
             ];
         }
 
         return $slots;
     }
 
-    /**
-     * Cek apakah jadwal masih tersedia: di jam operasional, belum lewat, dan kapasitas belum penuh.
-     */
-    public function tersedia(Carbon $mulai, InstallationService $service, $bookingHariIni = null): bool
+    public function tersedia(Carbon $mulai, InstallationService|int $serviceOrDurasi, $bookingHariIni = null): bool
     {
-        $selesai = $mulai->copy()->addMinutes($service->durasi_pemasangan);
+        $durasi = $serviceOrDurasi instanceof InstallationService
+            ? $serviceOrDurasi->durasi_pemasangan
+            : max(1, $serviceOrDurasi);
+        $selesai = $mulai->copy()->addMinutes($durasi);
         $tutup = $mulai->copy()->setTimeFromTimeString($this->jamTutup());
         $buka = $mulai->copy()->setTimeFromTimeString($this->jamBuka());
 
@@ -80,12 +79,12 @@ class BookingService
         $bookingHariIni ??= ServiceBooking::query()
             ->memakaiSlot()
             ->whereDate('jadwal_pemasangan', $mulai->toDateString())
-            ->with('service:id_services,durasi_pemasangan')
+            ->with(['service:id_services,durasi_pemasangan', 'services:id_services,durasi_pemasangan'])
             ->get();
 
         $bentrok = $bookingHariIni->filter(function (ServiceBooking $b) use ($mulai, $selesai) {
             $bMulai = $b->jadwal_pemasangan;
-            $bSelesai = $bMulai->copy()->addMinutes($b->service->durasi_pemasangan ?? 60);
+            $bSelesai = $bMulai->copy()->addMinutes($b->total_durasi_menit);
 
             return $bMulai->lt($selesai) && $bSelesai->gt($mulai);
         })->count();
@@ -93,42 +92,55 @@ class BookingService
         return $bentrok < $this->kapasitas();
     }
 
-    /**
-     * Buat booking untuk sebuah pesanan. Melempar ValidationException bila jadwal tidak tersedia.
-     */
-    public function buat(Order $order, User $user, int $idServices, string $tanggal, string $jam): ServiceBooking
+    public function buat(Order $order, User $user, array|int $serviceIds, string $tanggal, string $jam): ServiceBooking
     {
-        $service = InstallationService::findOrFail($idServices);
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $serviceIds))));
+        $services = InstallationService::query()->whereIn('id_services', $ids)->get();
+
+        if ($services->isEmpty()) {
+            throw ValidationException::withMessages([
+                'services' => 'Pilih minimal 1 jasa pemasangan.',
+            ]);
+        }
+
+        $totalDurasi = (int) $services->sum('durasi_pemasangan');
+        $totalHarga = (float) $services->sum('harga');
         $mulai = Carbon::parse("{$tanggal} {$jam}");
 
-        if (! $this->tersedia($mulai, $service)) {
+        if (! $this->tersedia($mulai, $totalDurasi)) {
             throw ValidationException::withMessages([
                 'jam' => 'Jadwal pemasangan yang dipilih sudah tidak tersedia. Silakan pilih jadwal lain.',
             ]);
         }
 
-        return ServiceBooking::create([
+        $booking = ServiceBooking::create([
             'id_user' => $user->id_user,
             'id_order' => $order->id_order,
-            'id_services' => $service->id_services,
+            'id_services' => $services->first()->id_services,
             'jadwal_pemasangan' => $mulai,
             'status_pemasangan' => 'menunggu',
-            'harga' => $service->harga,
+            'harga' => $totalHarga,
         ]);
+
+        $pivotData = $services->mapWithKeys(fn (InstallationService $svc) => [
+            $svc->id_services => ['price' => $svc->harga],
+        ])->all();
+        $booking->services()->attach($pivotData);
+
+        return $booking;
     }
 
-    /** Pindahkan jadwal booking (oleh admin), dengan pengecekan kapasitas. */
     public function jadwalkanUlang(ServiceBooking $booking, Carbon $mulai): void
     {
-        $service = $booking->service;
+        $booking->loadMissing(['service:id_services,durasi_pemasangan', 'services:id_services,durasi_pemasangan']);
         $lain = ServiceBooking::query()
             ->memakaiSlot()
             ->where('id_services_booking', '!=', $booking->id_services_booking)
             ->whereDate('jadwal_pemasangan', $mulai->toDateString())
-            ->with('service:id_services,durasi_pemasangan')
+            ->with(['service:id_services,durasi_pemasangan', 'services:id_services,durasi_pemasangan'])
             ->get();
 
-        $selesai = $mulai->copy()->addMinutes($service->durasi_pemasangan);
+        $selesai = $mulai->copy()->addMinutes($booking->total_durasi_menit);
         $buka = $mulai->copy()->setTimeFromTimeString($this->jamBuka());
         $tutup = $mulai->copy()->setTimeFromTimeString($this->jamTutup());
 
@@ -137,7 +149,7 @@ class BookingService
         }
 
         $bentrok = $lain->filter(function (ServiceBooking $b) use ($mulai, $selesai) {
-            $bSelesai = $b->jadwal_pemasangan->copy()->addMinutes($b->service->durasi_pemasangan ?? 60);
+            $bSelesai = $b->jadwal_pemasangan->copy()->addMinutes($b->total_durasi_menit);
 
             return $b->jadwal_pemasangan->lt($selesai) && $bSelesai->gt($mulai);
         })->count();

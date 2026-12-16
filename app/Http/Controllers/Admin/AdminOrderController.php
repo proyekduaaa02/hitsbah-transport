@@ -19,7 +19,7 @@ class AdminOrderController extends ManageController
     public function index(Request $request): View
     {
         $daftar = Order::query()
-            ->with(['user:id_user,nama,email', 'pembayaran', 'bookings.service:id_services,nama'])
+            ->with(['user:id_user,nama,email', 'pembayaran', 'bookings.service:id_services,nama', 'bookings.services:id_services,nama'])
             ->withCount('items')
             ->search($request->query('q'))
             ->status($request->query('status'))
@@ -32,7 +32,7 @@ class AdminOrderController extends ManageController
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'items.produk', 'pembayaran', 'bookings.service']);
+        $order->load(['user', 'items.produk', 'pembayaran', 'bookings.service', 'bookings.services']);
 
         return $this->render('manage.orders.show', [
             'order' => $order,

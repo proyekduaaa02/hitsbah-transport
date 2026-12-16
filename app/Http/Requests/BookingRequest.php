@@ -14,7 +14,8 @@ class BookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_services' => ['required', 'integer', 'exists:installation_services,id_services'],
+            'services' => ['required', 'array', 'min:1'],
+            'services.*' => ['integer', 'distinct', 'exists:installation_services,id_services'],
             'tanggal' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(60)->toDateString()],
             'jam' => ['required', 'date_format:H:i'],
         ];
@@ -22,6 +23,6 @@ class BookingRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['id_services' => 'jasa pemasangan', 'tanggal' => 'tanggal pemasangan', 'jam' => 'jam pemasangan'];
+        return ['services' => 'jasa pemasangan', 'tanggal' => 'tanggal pemasangan', 'jam' => 'jam pemasangan'];
     }
 }

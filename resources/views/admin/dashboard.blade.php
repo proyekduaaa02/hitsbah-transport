@@ -35,7 +35,7 @@
         <section class="card min-w-0 max-w-full overflow-hidden">
             <div class="border-b border-ink-100 px-5 py-4"><h2 class="font-semibold text-ink-900">Jadwal Pemasangan Terdekat</h2></div>
             @forelse ($jadwalTerdekat as $b)
-                <div class="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3 last:border-0"><div class="min-w-0"><p class="truncate text-sm font-semibold text-ink-900">{{ $b->service->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->nama }} · {{ tanggal_id($b->jadwal_pemasangan) }} {{ $b->jadwal_pemasangan->format('H:i') }}</p></div><x-badge :status="$b->status_pemasangan" type="pemasangan" /></div>
+                <div class="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3 last:border-0"><div class="min-w-0"><p class="truncate text-sm font-semibold text-ink-900">{{ $b->service_names }}</p><p class="text-xs text-ink-500">{{ $b->user->nama }} · {{ tanggal_id($b->jadwal_pemasangan) }} {{ $b->jadwal_pemasangan->format('H:i') }}</p></div><x-badge :status="$b->status_pemasangan" type="pemasangan" /></div>
             @empty
                 <div class="w-full flex flex-col items-center justify-center text-center px-4">
                     <x-empty-state icon="calendar" title="Tidak ada jadwal" class="w-full py-8!" />

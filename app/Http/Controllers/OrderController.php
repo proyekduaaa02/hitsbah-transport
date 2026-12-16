@@ -12,7 +12,7 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         $orders = $request->user()->orders()
-            ->with(['pembayaran', 'items.produk:id_produk,nama', 'bookings.service:id_services,nama'])
+            ->with(['pembayaran', 'items.produk:id_produk,nama', 'bookings.service:id_services,nama', 'bookings.services:id_services,nama'])
             ->status($request->query('status'))
             ->latest('tanggal_order')
             ->paginate(8)
@@ -24,7 +24,7 @@ class OrderController extends Controller
     public function show(Request $request, int $order): View
     {
         $order = $request->user()->orders()
-            ->with(['items.produk', 'pembayaran', 'bookings.service'])
+            ->with(['items.produk', 'pembayaran', 'bookings.service', 'bookings.services'])
             ->findOrFail($order);
 
         return view('user.orders.show', [
