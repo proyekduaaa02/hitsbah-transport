@@ -23,6 +23,8 @@
     .cat-dd-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:225px;max-width:calc(100vw - 32px);max-height:280px;overflow-y:auto;z-index:65;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:6px;box-shadow:0 14px 32px rgba(15,23,42,.12);opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;transition:all .22s cubic-bezier(.22,1,.36,1)}
     .cat-dd-menu.is-open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
     .cat-dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .no-scrollbar::-webkit-scrollbar{display:none}
+    .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
     @media (max-width:768px){
         .cat-page{background:#f5f5f5;padding:12px 0 28px !important}
         .cat-crumb{padding:0 12px;margin-bottom:6px !important}
@@ -43,7 +45,7 @@
     }
 </style>
 
-<div class="cat-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="cat-page mx-auto w-full max-w-7xl overflow-x-clip px-4 py-8 sm:px-6 lg:px-8">
     <div class="cat-crumb">
         <x-breadcrumb :items="$kategoriAktif ? ['Produk' => route('produk.index'), $kategoriAktif->nama => null] : ['Produk' => null]" />
     </div>
@@ -206,10 +208,10 @@
     </script>
 
     @php $aktifKatId = $kategoriAktif?->id_kategori ?? request('kategori'); @endphp
-    <div class="cat-chips" aria-label="Filter kategori cepat">
-        <a href="{{ route('produk.index', array_filter(['q' => request('q'), 'urut' => request('urut')])) }}" class="cat-chip {{ empty($aktifKatId) ? 'is-active' : '' }}">Semua</a>
+    <div class="cat-chips flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar max-w-full md:hidden" aria-label="Filter kategori cepat">
+        <a href="{{ route('produk.index', array_filter(['q' => request('q'), 'urut' => request('urut')])) }}" class="cat-chip shrink-0 whitespace-nowrap {{ empty($aktifKatId) ? 'is-active' : '' }}">Semua</a>
         @foreach ($daftarKategori as $k)
-            <a href="{{ route('produk.index', array_filter(['q' => request('q'), 'kategori' => $k->id_kategori, 'urut' => request('urut')])) }}" class="cat-chip {{ (string) $aktifKatId === (string) $k->id_kategori ? 'is-active' : '' }}">{{ $k->nama }}</a>
+            <a href="{{ route('produk.index', array_filter(['q' => request('q'), 'kategori' => $k->id_kategori, 'urut' => request('urut')])) }}" class="cat-chip shrink-0 whitespace-nowrap {{ (string) $aktifKatId === (string) $k->id_kategori ? 'is-active' : '' }}">{{ $k->nama }}</a>
         @endforeach
     </div>
 

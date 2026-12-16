@@ -24,13 +24,51 @@
     <x-navbar />
     <x-toast />
 
-    <main id="konten" class="page-in flex-1 overflow-x-clip pb-28 md:pb-0">
+    <main id="konten" class="page-in flex-1 w-full max-w-full overflow-x-clip pb-28 md:pb-0">
         @yield('content')
     </main>
 
     <x-footer />
+
+    @php
+        $bottomNavItems = [
+            ['Home', route('home'), request()->routeIs('home'), 'home'],
+            ['Produk', route('produk.index'), request()->routeIs('produk.*', 'kategori.*'), 'produk'],
+            ['Jasa', route('jasa.index'), request()->routeIs('jasa.*'), 'jasa'],
+            ['Tentang', route('home').'#tentang', false, 'tentang'],
+        ];
+    @endphp
+    <div id="mobile-bottom-nav" class="fixed bottom-4 left-4 right-4 z-50 flex justify-center pointer-events-none md:hidden">
+        <nav aria-label="Navigasi Bawah" class="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full shadow-[0_12px_32px_-4px_rgba(15,23,42,0.18)] px-3 py-2 grid grid-cols-4 items-center">
+            @foreach ($bottomNavItems as [$bLabel, $bUrl, $bAktif, $bIkon])
+                <a href="{{ $bUrl }}" class="flex flex-col items-center justify-center text-center no-underline" @if ($bAktif) aria-current="page" @endif>
+                    @if ($bAktif)
+                        <span class="-mt-7 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg shadow-red-600/30 ring-4 ring-white flex items-center justify-center">
+                    @else
+                        <span class="w-8 h-8 flex items-center justify-center text-slate-500">
+                    @endif
+                        @if ($bIkon === 'home')
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                        @elseif ($bIkon === 'produk')
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Zm3 0V6a3 3 0 0 1 6 0v1"/></svg>
+                        @elseif ($bIkon === 'jasa')
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2Z"/></svg>
+                        @else
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" @if($bAktif) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.9" @endif viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/></svg>
+                        @endif
+                    </span>
+                    @if ($bAktif)
+                        <span class="mt-1 text-[11px] font-bold text-red-700 leading-none">{{ $bLabel }}</span>
+                        <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>
+                    @else
+                        <span class="mt-0.5 text-[11px] font-medium text-slate-600 leading-none">{{ $bLabel }}</span>
+                    @endif
+                </a>
+            @endforeach
+        </nav>
+    </div>
+
     <x-whatsapp-float />
-    <x-mobile-bottom-nav />
     <x-confirm-dialog />
     @stack('scripts')
     <script>

@@ -6,7 +6,7 @@
         : ($sectionTitle !== '' ? $sectionTitle.' | HITSBAH Transport' : 'HITSBAH Transport | Aksesoris & Pemasangan Mobil');
 @endphp
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="@yield('meta_description', \Illuminate\Support\Str::limit($site['deskripsi'], 150))">
