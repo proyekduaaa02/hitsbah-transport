@@ -14,16 +14,6 @@
     .ud-btn-primary:hover{background:#b91c1c;transform:translateY(-1px);box-shadow:0 12px 22px -8px rgba(185,28,28,.8)}
     .ud-btn-outline{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s ease,color .2s ease,background-color .2s ease,transform .15s ease}
     .ud-btn-outline:hover{border-color:#dc2626;color:#dc2626;background:#fef2f2;transform:translateY(-1px)}
-    .ud-stats{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
-    .ud-stat-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;border-radius:18px;border:1px solid #e2e8f0;background:#ffffff;text-decoration:none;box-shadow:0 4px 14px -6px rgba(15,23,42,.06);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-    .ud-stat-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -14px rgba(15,23,42,.16);border-color:#cbd5e1}
-    .ud-stat-label{font-size:13px;font-weight:600;color:#64748b}
-    .ud-stat-value{margin-top:6px;font-size:28px;font-weight:800;line-height:1.1;color:#0f172a}
-    .ud-stat-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;flex-shrink:0}
-    .ud-tone-blue{background:#eff6ff;color:#2563eb}
-    .ud-tone-emerald{background:#ecfdf5;color:#059669}
-    .ud-tone-red{background:#fef2f2;color:#dc2626}
-    .ud-tone-amber{background:#fffbeb;color:#d97706}
     .ud-panel{border-radius:20px;border:1px solid #e2e8f0;background:#ffffff;box-shadow:0 6px 20px -10px rgba(15,23,42,.08);overflow:hidden}
     .ud-panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #f1f5f9}
     .ud-panel-title{font-size:16px;font-weight:700;color:#0f172a}
@@ -48,13 +38,9 @@
     .ud-badge-gray .ud-badge-dot{background:#64748b}
     .ud-empty-schedule{margin-top:16px;padding:28px 20px;border-radius:16px;border:1.5px dashed #e2e8f0;background:#fcfdff;text-align:center;display:flex;flex-direction:column;align-items:center}
     .ud-empty-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:9999px;background:#fef2f2;color:#dc2626;box-shadow:0 0 0 8px rgba(220,38,38,.08);margin-bottom:14px}
-    @media (max-width:1023px){
-        .ud-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
     @media (max-width:639px){
         .ud-banner{padding:22px 20px}
         .ud-banner-title{font-size:22px}
-        .ud-stats{grid-template-columns:1fr}
     }
 </style>
 
@@ -99,34 +85,65 @@
             </div>
         </div>
 
-        <div class="ud-stats">
-            <a href="{{ route('user.orders.index') }}" class="ud-stat-card">
-                <div>
-                    <p class="ud-stat-label">Pesanan Aktif</p>
-                    <p class="ud-stat-value">{{ $pesananAktif }}</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <a href="{{ route('user.orders.index') }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-blue-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-blue-500/70 via-blue-400/40 to-transparent"></span>
+                <div class="relative z-10 flex items-center justify-between">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 ring-1 ring-blue-200/60">
+                        <x-icon name="list" size="h-5 w-5" />
+                    </span>
                 </div>
-                <span class="ud-stat-icon ud-tone-blue"><x-icon name="list" size="h-6 w-6" /></span>
+                <div class="relative z-10">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $pesananAktif }}</p>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Pesanan Aktif</p>
+                    <p class="text-[11px] font-semibold text-blue-600 mt-1">Sedang berjalan</p>
+                </div>
             </a>
-            <a href="{{ route('user.orders.index', ['status' => 'selesai']) }}" class="ud-stat-card">
-                <div>
-                    <p class="ud-stat-label">Pesanan Selesai</p>
-                    <p class="ud-stat-value">{{ $pesananSelesai }}</p>
+
+            <a href="{{ route('user.orders.index', ['status' => 'selesai']) }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-emerald-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500/70 via-emerald-400/40 to-transparent"></span>
+                <div class="relative z-10 flex items-center justify-between">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100/80 text-emerald-600 ring-1 ring-emerald-200/60">
+                        <x-icon name="check" size="h-5 w-5" />
+                    </span>
                 </div>
-                <span class="ud-stat-icon ud-tone-emerald"><x-icon name="check" size="h-6 w-6" /></span>
+                <div class="relative z-10">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $pesananSelesai }}</p>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Pesanan Selesai</p>
+                    <p class="text-[11px] font-semibold text-emerald-600 mt-1">Riwayat tuntas</p>
+                </div>
             </a>
-            <a href="{{ route('user.services.index') }}" class="ud-stat-card">
-                <div>
-                    <p class="ud-stat-label">Booking Pemasangan</p>
-                    <p class="ud-stat-value">{{ $bookingAktif }}</p>
+
+            <a href="{{ route('user.services.index') }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-red-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-600/75 via-red-400/40 to-transparent"></span>
+                <div class="relative z-10 flex items-center justify-between">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100/80 text-red-600 ring-1 ring-red-200/60">
+                        <x-icon name="calendar" size="h-5 w-5" />
+                    </span>
                 </div>
-                <span class="ud-stat-icon ud-tone-red"><x-icon name="calendar" size="h-6 w-6" /></span>
+                <div class="relative z-10">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $bookingAktif }}</p>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Booking Pemasangan</p>
+                    <p class="text-[11px] font-semibold text-red-600 mt-1">Jadwal bengkel</p>
+                </div>
             </a>
-            <a href="{{ route('user.orders.index') }}" class="ud-stat-card">
-                <div>
-                    <p class="ud-stat-label">Menunggu Pembayaran</p>
-                    <p class="ud-stat-value">{{ $menungguBayar }}</p>
+
+            <a href="{{ route('user.orders.index', ['status' => 'pending']) }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-amber-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-500/75 via-amber-400/40 to-transparent"></span>
+                <div class="relative z-10 flex items-center justify-between">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-amber-50 to-amber-100/80 text-amber-600 ring-1 ring-amber-200/60">
+                        <x-icon name="credit-card" size="h-5 w-5" />
+                    </span>
                 </div>
-                <span class="ud-stat-icon ud-tone-amber"><x-icon name="credit-card" size="h-6 w-6" /></span>
+                <div class="relative z-10">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $menungguBayar }}</p>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Menunggu Pembayaran</p>
+                    <p class="text-[11px] font-semibold text-amber-600 mt-1">Perlu konfirmasi</p>
+                </div>
             </a>
         </div>
 
