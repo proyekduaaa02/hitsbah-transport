@@ -81,7 +81,6 @@
         background: var(--background);
         color: var(--text);
         @apply font-sans antialiased;
-        overflow-x: clip; /* cegah horizontal scroll akibat animasi geser */
     }
 
     h1, h2, h3, h4 {

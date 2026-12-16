@@ -542,6 +542,7 @@ function applySpaDocument(html, finalUrl, pushHistory) {
     }
 
     currentMain.innerHTML = nextMain.innerHTML;
+    currentMain.style.transform = '';
     executeInlineScripts(currentMain);
 
     currentMain.querySelectorAll('img').forEach((img) => {

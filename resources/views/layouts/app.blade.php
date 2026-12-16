@@ -3,7 +3,7 @@
 <head>
     @include('layouts.head')
     <style>
-        html,body{overflow-x:clip;max-width:100%}
+        main#konten{overflow-x:clip;max-width:100%}
         .data-table-wrap,.overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
         @keyframes cartBounceShake{0%{transform:scale(1)}25%{transform:scale(1.25) rotate(-12deg)}50%{transform:scale(1.2) rotate(10deg)}75%{transform:scale(1.1) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
         @keyframes badgePop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -11,7 +11,6 @@
         .is-badge-popping{animation:badgePop .45s cubic-bezier(.34,1.56,.64,1)}
         .cart-btn-added{background:#059669 !important;border-color:#059669 !important;color:#ffffff !important}
         @media (max-width:768px){
-            main#konten{overflow-x:hidden}
             footer,.site-footer{display:none !important}
             .shopee-section{background:#f5f5f5 !important;padding-top:24px !important;padding-bottom:24px !important;padding-left:0 !important;padding-right:0 !important}
             .shopee-section-head{padding-left:12px !important;padding-right:12px !important}
@@ -25,7 +24,7 @@
     <x-navbar />
     <x-toast />
 
-    <main id="konten" class="page-in flex-1 pb-24 md:pb-0">
+    <main id="konten" class="page-in flex-1 overflow-x-clip pb-28 md:pb-0">
         @yield('content')
     </main>
 
