@@ -58,7 +58,7 @@
     <meta name="robots" content="noindex, nofollow">
     <style>
         html,body{overflow-x:clip;max-width:100%}
-        .adm-sidebar{width:260px;background:linear-gradient(180deg,#111827 0%,#0f172a 100%);color:#f8fafc;border-right:1px solid rgba(255,255,255,.06);box-shadow:4px 0 24px -12px rgba(0,0,0,.45)}
+        .adm-sidebar{background:linear-gradient(180deg,#111827 0%,#0f172a 100%);color:#f8fafc;border-right:1px solid rgba(255,255,255,.06);box-shadow:4px 0 24px -12px rgba(0,0,0,.45)}
         .adm-brand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;height:68px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
         .adm-brand-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
         .adm-brand-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(220,38,38,.4)}
@@ -124,19 +124,15 @@
         .adm-notif-dot{width:8px;height:8px;border-radius:50%;background:#dc2626;margin-top:6px;flex-shrink:0}
         .adm-notif-empty{padding:30px 16px;text-align:center;font-size:13px;color:#64748b}
         .dashboard-shell{position:relative;overflow-x:hidden;width:100%;min-height:100vh}
-        @media (min-width:1025px){
-            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;height:100vh;transform:none !important;opacity:1 !important;display:flex !important}
-            .adm-main-wrap{margin-left:260px;width:calc(100% - 260px);min-width:0;transform:none !important;border-radius:0 !important;box-shadow:none !important}
+        @media (min-width:1024px){
+            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:256px;height:100vh;transform:none !important;display:flex !important}
+            .adm-main-wrap{margin-left:256px;width:calc(100% - 256px);min-width:0}
             .adm-topbar{display:flex !important;position:sticky;top:0;height:64px;z-index:30}
-            .adm-mobile-btn,.adm-push-shield{display:none !important}
+            .adm-mobile-btn{display:none !important}
             main#konten{padding:24px}
         }
-        @media (max-width:1024px){
-            .adm-sidebar{position:fixed !important;top:0;left:0;bottom:0;width:260px;z-index:10;transform:translateX(-24px);opacity:.92;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease}
-            .dashboard-shell.sidebar-open .adm-sidebar{transform:translateX(0);opacity:1}
-            .adm-main-wrap{position:relative;z-index:20;min-height:100vh;background:#f8fafc;width:100% !important;margin-left:0 !important;transition:transform .32s cubic-bezier(.22,1,.36,1),border-radius .32s ease,box-shadow .32s ease}
-            .dashboard-shell.sidebar-open .adm-main-wrap{transform:translateX(260px);border-top-left-radius:20px;border-bottom-left-radius:20px;box-shadow:-12px 0 32px rgba(15,23,42,.22);overflow:hidden}
-            .dashboard-shell.sidebar-open .adm-push-shield{display:block;position:absolute;inset:0;z-index:60;background:transparent;cursor:pointer}
+        @media (max-width:1023px){
+            .adm-main-wrap{position:relative;min-height:100vh;background:#f8fafc;width:100% !important;margin-left:0 !important}
         }
         @media (max-width:768px){
             main#konten{padding:14px 12px !important;width:100% !important;overflow-x:hidden}
@@ -158,9 +154,10 @@
     </style>
     @stack('head')
 </head>
-<body x-data="{ sidebar: false }" class="bg-surface-alt">
-    <div class="dashboard-shell flex min-h-screen" :class="sidebar ? 'sidebar-open' : ''">
-        <aside class="adm-sidebar flex flex-col" aria-label="Sidebar">
+<body x-data="{ sidebar: false }" @keydown.escape.window="sidebar = false" class="bg-surface-alt">
+    <div class="dashboard-shell flex min-h-screen">
+        <div x-show="sidebar" x-cloak @click="sidebar = false" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden" aria-hidden="true"></div>
+        <aside class="adm-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transform transition-transform duration-200 lg:translate-x-0" :class="sidebar ? 'translate-x-0' : '-translate-x-full'" aria-label="Sidebar">
             <div class="adm-brand-head">
                 <a href="{{ $pengguna->dashboardUrl() }}" class="adm-brand-link">
                     <img src="{{ asset('images/logo-hitsbah.png') }}?v=3" alt="Logo {{ $site['nama_usaha'] }}" class="adm-brand-img w-10 h-10 aspect-square shrink-0 rounded-full object-contain">
@@ -212,19 +209,18 @@
         </aside>
 
         <div class="adm-main-wrap flex min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
-            <div class="adm-push-shield" @click="sidebar = false" aria-hidden="true"></div>
             <header class="adm-topbar nav-in sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
-                <div class="flex min-w-0 items-center gap-3">
-                    <button type="button" class="adm-mobile-btn rounded-xl p-2 text-fg transition hover:bg-surface-alt" @click="sidebar = !sidebar" aria-label="Buka sidebar"><x-icon name="menu" size="h-6 w-6" /></button>
-                    <h1 class="truncate text-lg font-bold text-fg">@yield('title', 'Dashboard')</h1>
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <button type="button" class="adm-mobile-btn shrink-0 rounded-xl p-2 text-fg transition hover:bg-surface-alt lg:hidden" @click="sidebar = !sidebar" aria-label="Buka sidebar"><x-icon name="menu" size="h-6 w-6" /></button>
+                    <h1 class="min-w-0 truncate text-base font-bold text-fg sm:text-lg">@yield('title', 'Dashboard')</h1>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex shrink-0 items-center gap-3">
                     <div class="adm-notif-wrap" id="adminNotifWrap">
                         <button type="button" id="adminNotifBtn" class="adm-notif-bell no-loading" data-no-loading="true" aria-label="Notifikasi Admin" aria-expanded="false">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span id="adminNotifBadge" class="adm-notif-badge {{ $adminUnread > 0 ? 'is-pulsing' : '' }}" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread > 99 ? '99+' : $adminUnread }}</span>
                         </button>
-                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-2rem)] z-50" role="region" aria-label="Notifikasi Admin">
+                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed inset-x-3 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 z-50" role="region" aria-label="Notifikasi Admin">
                             <div class="adm-notif-head flex items-center justify-between gap-2 px-4 py-3 border-b">
                                 <div class="adm-notif-head-left flex items-center gap-2 shrink-0">
                                     <span class="adm-notif-head-title whitespace-nowrap shrink-0">Notifikasi Admin</span>

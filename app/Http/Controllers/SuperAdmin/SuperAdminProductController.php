@@ -9,6 +9,7 @@ use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -22,12 +23,14 @@ class SuperAdminProductController extends ManageController
     public function index(Request $request): View
     {
         $daftar = Produk::query()
+            ->select(['id_produk', 'id_kategori', 'nama', 'harga', 'stok', 'gambar'])
             ->with('kategori:id_kategori,nama')
             ->search($request->query('q'))
             ->when($request->query('kategori'), fn ($q, $k) => $q->where('id_kategori', (int) $k))
             ->when($request->query('stok') === 'menipis', fn ($q) => $q->where('stok', '<=', 5))
             ->urut($request->query('urut'))
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return $this->render('super-admin.products.index', [
             'products' => $daftar,
@@ -54,6 +57,7 @@ class SuperAdminProductController extends ManageController
         Produk::create($data);
         Produk::clearCache();
         Kategori::clearCache();
+        Cache::forget('superadmin_dashboard_stats');
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil ditambahkan.');
     }
@@ -80,6 +84,7 @@ class SuperAdminProductController extends ManageController
         $product->update($data);
         Produk::clearCache();
         Kategori::clearCache();
+        Cache::forget('superadmin_dashboard_stats');
 
         return redirect()->route('superadmin.products.index')->with('success', 'Data produk berhasil diperbarui.');
     }
@@ -97,6 +102,7 @@ class SuperAdminProductController extends ManageController
         $product->delete();
         Produk::clearCache();
         Kategori::clearCache();
+        Cache::forget('superadmin_dashboard_stats');
 
         return back()->with('success', 'Data produk berhasil dihapus.');
     }

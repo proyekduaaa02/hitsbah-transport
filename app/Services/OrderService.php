@@ -99,6 +99,8 @@ class OrderService
             Produk::clearCache();
             Cache::forget('nav_user_'.$user->id_user);
             Cache::forget('user_dash_stat_'.$user->id_user);
+            Cache::forget('admin_dashboard_stats');
+            Cache::forget('superadmin_dashboard_stats');
 
             return $order;
         });
@@ -117,6 +119,8 @@ class OrderService
             $booking = $this->bookingService->buat($order, $user, $serviceIds, $tanggal, $jam);
             $order->update(['total_pembayaran' => $booking->harga]);
             Cache::forget('user_dash_stat_'.$user->id_user);
+            Cache::forget('admin_dashboard_stats');
+            Cache::forget('superadmin_dashboard_stats');
 
             return $order;
         });

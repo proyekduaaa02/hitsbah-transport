@@ -13,10 +13,12 @@ class AdminServiceController extends ManageController
     public function index(Request $request): View
     {
         $daftar = InstallationService::query()
+            ->select(['id_services', 'nama', 'deskripsi', 'harga', 'durasi_pemasangan'])
             ->withCount('bookings')
             ->when($request->query('q'), fn ($q, $kata) => $q->where('nama', 'like', "%{$kata}%"))
             ->orderBy('nama')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return $this->render('manage.services.index', ['services' => $daftar]);
     }

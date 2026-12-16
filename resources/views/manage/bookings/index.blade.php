@@ -2,7 +2,7 @@
 @section('title', 'Jadwal Pemasangan')
 
 @section('content')
-<form method="GET" class="card mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_11rem_auto]">
+<form method="GET" class="card mb-5 grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="relative"><x-icon name="search" size="h-5 w-5" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama pelanggan..." class="form-input pl-10" aria-label="Cari"></div>
     <select name="status" class="form-input" aria-label="Filter status"><option value="">Semua status</option>@foreach (\App\Support\Status::options('pemasangan') as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
     <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-input" aria-label="Tanggal pemasangan">
@@ -14,22 +14,23 @@
     @if ($bookings->isEmpty())
         <x-empty-state icon="calendar" title="Belum ada jadwal pemasangan" />
     @else
-        <div class="table-scroll-wrapper"><table class="data-table">
-            <thead><tr><th>Jadwal</th><th>Jasa</th><th>Pelanggan</th><th>Pesanan</th><th>Pembayaran</th><th>Status</th><th></th></tr></thead>
+        <div class="w-full overflow-x-auto"><table class="data-table w-full">
+            <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Jadwal</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Jasa</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pelanggan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pesanan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pembayaran</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Status</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
             <tbody>@foreach ($bookings as $b)
                 <tr>
-                    <td class="whitespace-nowrap"><p class="font-semibold text-ink-900">{{ tanggal_id($b->jadwal_pemasangan) }}</p><p class="text-xs text-ink-500">{{ $b->jadwal_pemasangan->format('H:i') }} WIB</p></td>
-                    <td><p class="font-medium">{{ $b->service_names }}</p><p class="text-xs text-ink-500">± {{ $b->total_durasi_label }}</p></td>
-                    <td><p>{{ $b->user->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->email }}</p></td>
-                    <td><a href="{{ route($prefix.'.orders.show', $b->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td>
-                    <td><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></td>
-                    <td><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td>
-                    <td class="text-right"><button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-modal', 'booking-{{ $b->id_services_booking }}')"><x-icon name="pencil" size="h-4 w-4" /> Atur</button></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><p class="font-semibold text-ink-900">{{ tanggal_id($b->jadwal_pemasangan) }}</p><p class="text-xs text-ink-500">{{ $b->jadwal_pemasangan->format('H:i') }} WIB</p></td>
+                    <td class="px-3 py-2.5 sm:px-4 sm:py-3"><p class="font-medium">{{ $b->service_names }}</p><p class="text-xs text-ink-500">± {{ $b->total_durasi_label }}</p></td>
+                    <td class="px-3 py-2.5 sm:px-4 sm:py-3"><p>{{ $b->user->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->email }}</p></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><a href="{{ route($prefix.'.orders.show', $b->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 text-right sm:px-4 sm:py-3"><button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-modal', 'booking-{{ $b->id_services_booking }}')"><x-icon name="pencil" size="h-4 w-4" /> Atur</button></td>
                 </tr>
             @endforeach</tbody>
         </table></div>
     @endif
 </div>
+<div class="mt-4"><x-pagination :paginator="$bookings" /></div>
 @foreach ($bookings as $b)
     <x-modal :name="'booking-'.$b->id_services_booking" title="Atur Jadwal Pemasangan" :show="$errors->any() && (int) old('_booking') === $b->id_services_booking">
         <form method="POST" action="{{ route($prefix.'.bookings.update', $b) }}" class="space-y-4" novalidate>

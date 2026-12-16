@@ -7,6 +7,7 @@ use App\Http\Requests\AccountRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -21,10 +22,12 @@ class SuperAdminUserController extends ManageController
     {
         return $this->render('super-admin.users.index', [
             'users' => User::role(User::ROLE_USER)
+                ->select(['id_user', 'nama', 'email', 'alamat', 'role', 'created_at'])
                 ->withCount('orders')
                 ->search($request->query('q'))
                 ->latest('id_user')
-                ->get(),
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 
@@ -50,6 +53,7 @@ class SuperAdminUserController extends ManageController
         }
 
         $user->delete();
+        Cache::forget('superadmin_dashboard_stats');
 
         return back()->with('success', 'Akun pengguna berhasil dihapus.');
     }

@@ -449,11 +449,17 @@ const progress = (() => {
 let spaNavController = null;
 
 function shouldHandleSpa(a, url) {
-    if (!document.querySelector('main#konten') || !document.querySelector('header.nb-header')) return false;
+    if (!document.querySelector('main#konten')) return false;
     if (a.hasAttribute('data-no-spa') || a.closest('[data-no-spa]')) return false;
     const p = url.pathname;
-    if (p.startsWith('/admin') || p.startsWith('/super-admin') || p === '/logout' || p === '/login' || p === '/register') return false;
-    return true;
+    if (p === '/logout' || p === '/login' || p === '/register') return false;
+    if (document.querySelector('header.nb-header')) {
+        return !p.startsWith('/admin') && !p.startsWith('/super-admin');
+    }
+    if (document.querySelector('.adm-topbar')) {
+        return p.startsWith('/admin') || p.startsWith('/super-admin');
+    }
+    return false;
 }
 
 function executeInlineScripts(container) {
@@ -506,6 +512,25 @@ async function spaNavigate(targetUrl, pushHistory = true) {
         const currentDock = document.querySelector('#mobile-bottom-nav');
         if (nextDock && currentDock) {
             currentDock.replaceWith(nextDock);
+        }
+
+        const nextAdmTitle = doc.querySelector('.adm-topbar h1');
+        const currentAdmTitle = document.querySelector('.adm-topbar h1');
+        if (nextAdmTitle && currentAdmTitle) {
+            currentAdmTitle.textContent = nextAdmTitle.textContent;
+        }
+
+        const nextAdmNav = doc.querySelector('.adm-nav');
+        const currentAdmNav = document.querySelector('.adm-nav');
+        if (nextAdmNav && currentAdmNav) {
+            currentAdmNav.innerHTML = nextAdmNav.innerHTML;
+        }
+
+        if (window.Alpine && document.body && document.body._x_dataStack) {
+            const bodyData = window.Alpine.$data(document.body);
+            if (bodyData && 'sidebar' in bodyData) {
+                bodyData.sidebar = false;
+            }
         }
 
         currentMain.innerHTML = nextMain.innerHTML;
@@ -564,7 +589,7 @@ document.addEventListener('click', (e) => {
 });
 
 window.addEventListener('popstate', () => {
-    if (document.querySelector('main#konten') && document.querySelector('header.nb-header')) {
+    if (document.querySelector('main#konten') && (document.querySelector('header.nb-header') || document.querySelector('.adm-topbar'))) {
         spaNavigate(location.href, false);
     }
 });

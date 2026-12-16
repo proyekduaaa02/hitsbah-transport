@@ -12,16 +12,16 @@
     @if ($services->isEmpty())
         <x-empty-state icon="wrench" title="Belum ada jasa pemasangan" text="Tambahkan jasa agar pelanggan dapat melakukan booking." />
     @else
-        <div class="table-scroll-wrapper"><table class="data-table">
-            <thead><tr><th>Nama Jasa</th><th>Deskripsi</th><th class="text-right">Harga</th><th>Durasi</th><th class="text-center">Booking</th><th></th></tr></thead>
+        <div class="w-full overflow-x-auto"><table class="data-table w-full">
+            <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Nama Jasa</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Deskripsi</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Harga</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Durasi</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Booking</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
             <tbody>@foreach ($services as $s)
                 <tr>
-                    <td class="font-semibold text-ink-900">{{ $s->nama }}</td>
-                    <td class="max-w-xs"><p class="line-clamp-2 text-ink-600">{{ $s->deskripsi }}</p></td>
-                    <td class="whitespace-nowrap text-right font-semibold">{{ rupiah($s->harga) }}</td>
-                    <td class="whitespace-nowrap">{{ $s->durasi_label }}</td>
-                    <td class="text-center">{{ $s->bookings_count }}</td>
-                    <td class="whitespace-nowrap text-right">
+                    <td class="px-3 py-2.5 font-semibold text-ink-900 sm:px-4 sm:py-3">{{ $s->nama }}</td>
+                    <td class="max-w-xs px-3 py-2.5 sm:px-4 sm:py-3"><p class="line-clamp-2 text-ink-600">{{ $s->deskripsi }}</p></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold sm:px-4 sm:py-3">{{ rupiah($s->harga) }}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3">{{ $s->durasi_label }}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 text-center sm:px-4 sm:py-3">{{ $s->bookings_count }}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 text-right sm:px-4 sm:py-3">
                         <button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-modal', 'edit-{{ $s->id_services }}')"><x-icon name="pencil" size="h-4 w-4" /> Edit</button>
                         <form method="POST" action="{{ route($prefix.'.services.destroy', $s) }}" class="inline" data-confirm="Hapus jasa {{ $s->nama }}?">@csrf @method('DELETE')<button type="submit" class="btn btn-outline btn-sm text-accent! hover:bg-accent-soft!" data-no-loading aria-label="Hapus {{ $s->nama }}"><x-icon name="trash" size="h-4 w-4" /></button></form>
                     </td>
@@ -30,6 +30,7 @@
         </table></div>
     @endif
 </div>
+<div class="mt-4"><x-pagination :paginator="$services" /></div>
 {{-- Modal tambah --}}
 <x-modal name="create" title="Tambah Jasa Pemasangan" :show="$formBaru">
     <form method="POST" action="{{ route($prefix.'.services.store') }}" class="space-y-4" novalidate>

@@ -8,6 +8,7 @@ use App\Services\PaymentService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminPaymentController extends ManageController
@@ -19,11 +20,13 @@ class AdminPaymentController extends ManageController
     public function index(Request $request): View
     {
         $daftar = Pembayaran::query()
-            ->with('order.user:id_user,nama,email')
+            ->select(['id_pembayaran', 'id_order', 'metode', 'total_pembayaran', 'status', 'tanggal_bayar', 'bukti_pembayaran'])
+            ->with(['order:id_order,id_user', 'order.user:id_user,nama,email'])
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('q'), fn ($q, $kata) => $q->whereHas('order.user', fn ($u) => $u->where('nama', 'like', "%{$kata}%")))
             ->latest('tanggal_bayar')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return $this->render('manage.payments.index', ['payments' => $daftar]);
     }
@@ -55,6 +58,9 @@ class AdminPaymentController extends ManageController
             ]);
         }
 
+        Cache::forget('admin_dashboard_stats');
+        Cache::forget('superadmin_dashboard_stats');
+
         return back()->with('success', 'Pembayaran berhasil diverifikasi. Pesanan masuk ke tahap diproses.');
     }
 
@@ -72,6 +78,9 @@ class AdminPaymentController extends ManageController
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        Cache::forget('admin_dashboard_stats');
+        Cache::forget('superadmin_dashboard_stats');
 
         $payment->loadMissing('order');
         if ($payment->order) {

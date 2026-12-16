@@ -8,6 +8,7 @@ use App\Services\OrderService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminOrderController extends ManageController
@@ -19,13 +20,15 @@ class AdminOrderController extends ManageController
     public function index(Request $request): View
     {
         $daftar = Order::query()
-            ->with(['user:id_user,nama,email', 'pembayaran', 'bookings.service:id_services,nama', 'bookings.services:id_services,nama'])
+            ->select(['id_order', 'id_user', 'tanggal_order', 'total_pembayaran', 'status'])
+            ->with(['user:id_user,nama,email', 'pembayaran:id_pembayaran,id_order,status', 'bookings:id_services_booking,id_order,id_services', 'bookings.service:id_services,nama', 'bookings.services:id_services,nama'])
             ->withCount('items')
             ->search($request->query('q'))
             ->status($request->query('status'))
             ->tanggal($request->query('dari'), $request->query('sampai'))
             ->latest('tanggal_order')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return $this->render('manage.orders.index', ['orders' => $daftar]);
     }
@@ -54,6 +57,10 @@ class AdminOrderController extends ManageController
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        Cache::forget('admin_dashboard_stats');
+        Cache::forget('superadmin_dashboard_stats');
+        Cache::forget('user_dash_stat_'.$order->id_user);
 
         $status = $data['status'];
         if ($status === 'selesai') {
