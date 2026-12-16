@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UserDashboardController extends Controller
@@ -28,11 +29,20 @@ class UserDashboardController extends Controller
             });
         }
 
+        $navCache = Cache::get('nav_user_'.$user->id_user);
+        $keranjangCount = is_array($navCache) && isset($navCache['cart_count'])
+            ? (int) $navCache['cart_count']
+            : (int) DB::table('cart_item')
+                ->join('carts', 'carts.id', '=', 'cart_item.id_cart')
+                ->where('carts.id_user', $user->id_user)
+                ->sum('cart_item.jumlah');
+
         return view('user.dashboard', [
             'pesananAktif' => (int) ($stats['pesananAktif'] ?? 0),
             'pesananSelesai' => (int) ($stats['pesananSelesai'] ?? 0),
             'bookingAktif' => (int) ($stats['bookingAktif'] ?? 0),
             'menungguBayar' => (int) ($stats['menungguBayar'] ?? 0),
+            'keranjangCount' => $keranjangCount,
             'pesananTerbaru' => $user->orders()
                 ->select(['id_order', 'id_user', 'tanggal_order', 'total_pembayaran', 'status'])
                 ->with(['pembayaran:id_pembayaran,id_order,status,metode', 'bookings:id_services_booking,id_order,status_pemasangan'])

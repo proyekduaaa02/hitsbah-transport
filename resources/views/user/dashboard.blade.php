@@ -85,65 +85,71 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <a href="{{ route('user.orders.index') }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-blue-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
-                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-blue-500/70 via-blue-400/40 to-transparent"></span>
-                <div class="relative z-10 flex items-center justify-between">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 ring-1 ring-blue-200/60">
-                        <x-icon name="list" size="h-5 w-5" />
-                    </span>
-                </div>
-                <div class="relative z-10">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $pesananAktif }}</p>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Pesanan Aktif</p>
-                    <p class="text-[11px] font-semibold text-blue-600 mt-1">Sedang berjalan</p>
-                </div>
-            </a>
-
-            <a href="{{ route('user.orders.index', ['status' => 'selesai']) }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-emerald-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
-                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500/70 via-emerald-400/40 to-transparent"></span>
-                <div class="relative z-10 flex items-center justify-between">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100/80 text-emerald-600 ring-1 ring-emerald-200/60">
-                        <x-icon name="check" size="h-5 w-5" />
-                    </span>
-                </div>
-                <div class="relative z-10">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $pesananSelesai }}</p>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Pesanan Selesai</p>
-                    <p class="text-[11px] font-semibold text-emerald-600 mt-1">Riwayat tuntas</p>
-                </div>
-            </a>
-
-            <a href="{{ route('user.services.index') }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-red-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
-                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-600/75 via-red-400/40 to-transparent"></span>
-                <div class="relative z-10 flex items-center justify-between">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100/80 text-red-600 ring-1 ring-red-200/60">
-                        <x-icon name="calendar" size="h-5 w-5" />
-                    </span>
-                </div>
-                <div class="relative z-10">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $bookingAktif }}</p>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Booking Pemasangan</p>
-                    <p class="text-[11px] font-semibold text-red-600 mt-1">Jadwal bengkel</p>
-                </div>
-            </a>
-
-            <a href="{{ route('user.orders.index', ['status' => 'pending']) }}" class="group relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <span aria-hidden="true" class="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full bg-amber-500/10 blur-xl transition-transform duration-300 group-hover:scale-125"></span>
-                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-500/75 via-amber-400/40 to-transparent"></span>
-                <div class="relative z-10 flex items-center justify-between">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-amber-50 to-amber-100/80 text-amber-600 ring-1 ring-amber-200/60">
+        @if ($menungguBayar > 0)
+            <div class="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                         <x-icon name="credit-card" size="h-5 w-5" />
                     </span>
+                    <p class="text-sm font-medium text-amber-950">
+                        Anda memiliki <strong class="font-bold">{{ $menungguBayar }}</strong> pesanan yang menunggu pembayaran atau konfirmasi.
+                    </p>
                 </div>
-                <div class="relative z-10">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3 leading-none">{{ $menungguBayar }}</p>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Menunggu Pembayaran</p>
-                    <p class="text-[11px] font-semibold text-amber-600 mt-1">Perlu konfirmasi</p>
+                <a href="{{ route('user.orders.index') }}" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 sm:text-sm">
+                    <span>Selesaikan Sekarang &rarr;</span>
+                </a>
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <a href="{{ route('user.orders.index') }}" class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md sm:p-5">
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <x-icon name="cube" size="h-5 w-5" />
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900 sm:text-base">Lacak Pesanan</span>
+                            @if ($pesananAktif > 0)
+                                <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">{{ $pesananAktif }} Aktif</span>
+                            @endif
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">Pantau status pengiriman &amp; riwayat belanja</p>
+                    </div>
                 </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+            </a>
+
+            <a href="{{ route('user.services.index') }}" class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md sm:p-5">
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                        <x-icon name="calendar" size="h-5 w-5" />
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900 sm:text-base">Jadwal Bengkel</span>
+                            <span class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">{{ $bookingAktif > 0 ? $bookingAktif.' Jadwal' : 'Siap Booking' }}</span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">Cek tanggal &amp; antrean pemasangan mobil</p>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+            </a>
+
+            <a href="{{ route('user.cart.index') }}" class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md sm:p-5">
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <x-icon name="cart" size="h-5 w-5" />
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900 sm:text-base">Keranjang Saya</span>
+                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ $keranjangCount ?? 0 }} Item</span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">Lanjutkan checkout aksesoris pilihan Anda</p>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
             </a>
         </div>
 
