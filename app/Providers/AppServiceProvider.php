@@ -53,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
             $user = Auth::user();
             if ($user && $user->isUser()) {
                 $jumlah = (int) DB::table('cart_item')
-                    ->join('carts', 'carts.id_cart', '=', 'cart_item.id_cart')
+                    ->join('carts', 'carts.id', '=', 'cart_item.id_cart')
                     ->where('carts.id_user', $user->id_user)
                     ->sum('cart_item.jumlah');
             }
