@@ -5,9 +5,9 @@
 @endphp
 <span {{ $attributes->class(['inline-flex items-center gap-2 sm:gap-2.5 shrink-0']) }}>
     @if (! empty($site['logo']))
-        <img src="{{ asset('storage/'.$site['logo']) }}" alt="Logo {{ $site['nama_usaha'] }}" width="36" height="36" fetchpriority="high" class="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg object-contain">
+        <img src="{{ asset('storage/'.$site['logo']) }}" alt="Logo {{ $site['nama_usaha'] }}" fetchpriority="high" class="w-9 h-9 sm:w-10 sm:h-10 aspect-square shrink-0 rounded-full object-cover object-center">
     @else
-        <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><x-icon name="bolt" size="h-5 w-5" /></span>
+        <span class="flex w-9 h-9 sm:w-10 sm:h-10 aspect-square shrink-0 items-center justify-center rounded-full bg-accent text-white"><x-icon name="bolt" size="h-5 w-5" /></span>
     @endif
     <span class="min-w-0 leading-none">
         <span class="block whitespace-nowrap text-sm sm:text-base font-extrabold uppercase tracking-tight leading-none">
