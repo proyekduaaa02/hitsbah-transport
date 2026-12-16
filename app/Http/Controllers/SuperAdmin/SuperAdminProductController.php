@@ -8,7 +8,9 @@ use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SuperAdminProductController extends ManageController
@@ -46,7 +48,7 @@ class SuperAdminProductController extends ManageController
         $data = $request->safe()->except('gambar');
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('products', 'public');
+            $data['gambar'] = $this->storeAsWebp($request->file('gambar'));
         }
 
         Produk::create($data);
@@ -70,7 +72,7 @@ class SuperAdminProductController extends ManageController
             if ($product->gambar) {
                 Storage::disk('public')->delete($product->gambar);
             }
-            $data['gambar'] = $request->file('gambar')->store('products', 'public');
+            $data['gambar'] = $this->storeAsWebp($request->file('gambar'));
         }
 
         $product->update($data);
@@ -91,5 +93,67 @@ class SuperAdminProductController extends ManageController
         $product->delete();
 
         return back()->with('success', 'Data produk berhasil dihapus.');
+    }
+
+    private function storeAsWebp(UploadedFile $file, string $directory = 'products', int $maxWidth = 800, int $quality = 80): string
+    {
+        $raw = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
+        if ($raw === false || ! function_exists('imagecreatefromstring') || ! function_exists('imagewebp')) {
+            return $file->store($directory, 'public');
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if (! $src) {
+            return $file->store($directory, 'public');
+        }
+
+        if (function_exists('exif_read_data') && in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg'], true)) {
+            $exif = @exif_read_data($file->getRealPath());
+            $orientation = $exif['Orientation'] ?? null;
+            $rotated = match ($orientation) {
+                3 => @imagerotate($src, 180, 0),
+                6 => @imagerotate($src, -90, 0),
+                8 => @imagerotate($src, 90, 0),
+                default => false,
+            };
+            if ($rotated) {
+                imagedestroy($src);
+                $src = $rotated;
+            }
+        }
+
+        $origWidth = imagesx($src);
+        $origHeight = imagesy($src);
+
+        if ($origWidth > $maxWidth) {
+            $newWidth = $maxWidth;
+            $newHeight = max(1, (int) round($origHeight * ($maxWidth / $origWidth)));
+            $canvas = imagecreatetruecolor($newWidth, $newHeight);
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+            imagefill($canvas, 0, 0, $transparent);
+            imagecopyresampled($canvas, $src, 0, 0, 0, 0, $newWidth, $newHeight, $origWidth, $origHeight);
+            imagedestroy($src);
+            $src = $canvas;
+        } else {
+            imagepalettetotruecolor($src);
+            imagealphablending($src, true);
+            imagesavealpha($src, true);
+        }
+
+        ob_start();
+        imagewebp($src, null, $quality);
+        $webpData = ob_get_clean();
+        imagedestroy($src);
+
+        if ($webpData === false || $webpData === '') {
+            return $file->store($directory, 'public');
+        }
+
+        $path = trim($directory, '/').'/'.Str::random(40).'.webp';
+        Storage::disk('public')->put($path, $webpData);
+
+        return $path;
     }
 }

@@ -19,7 +19,7 @@ class ProductRequest extends FormRequest
             'deskripsi' => ['nullable', 'string', 'max:5000'],
             'harga' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'stok' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 
