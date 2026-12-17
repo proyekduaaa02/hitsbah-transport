@@ -69,8 +69,8 @@
         <div data-stagger="70" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach ($kategori as $k)
                 @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
-                <a href="{{ route('kategori.show', $k) }}" class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-white hover:shadow-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-colors duration-200 group-hover:bg-red-600 group-hover:text-white">
+                <a href="{{ route('kategori.show', $k) }}" class="group flex min-h-[68px] items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-white hover:shadow-md">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-colors duration-200 group-hover:bg-red-600 group-hover:text-white">
                         @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
                         @elseif (str_contains($namaLower, 'eksterior'))
@@ -86,8 +86,8 @@
                         @endif
                     </span>
                     <div class="min-w-0 flex-1">
-                        <span class="block truncate text-xs font-bold leading-tight text-slate-800 transition-colors group-hover:text-red-600 sm:text-[13px]">{{ $k->nama }}</span>
-                        <span class="mt-0.5 block text-[11px] font-medium text-slate-500">{{ $k->produk_count ?? 0 }} Produk</span>
+                        <span class="block text-sm font-bold leading-snug text-slate-800 transition-colors group-hover:text-red-600 sm:text-[14px]">{{ $k->nama }}</span>
+                        <span class="mt-0.5 block text-xs font-medium text-slate-500">{{ $k->produk_count ?? 0 }} Produk</span>
                     </div>
                 </a>
             @endforeach
