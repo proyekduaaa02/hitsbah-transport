@@ -2,7 +2,7 @@
 @section('title', 'Dashboard Admin')
 
 @section('content')
-<div data-stagger="80" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6">
+<div data-stagger="80" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
     <x-stat-card label="Total Pesanan" :count="$stat['total']" sub="Semua riwayat masuk" icon="list" tone="dark" :href="route('admin.orders.index')" :desktop-only="true" />
     <x-stat-card label="Pesanan Baru" :count="$stat['baru']" sub="Perlu segera dikonfirmasi" icon="bolt" tone="red" :href="route('admin.orders.index', ['status' => 'pending'])" />
     <x-stat-card label="Pesanan Diproses" :count="$stat['diproses']" sub="Sedang dikerjakan" icon="clock" tone="blue" :href="route('admin.orders.index', ['status' => 'diproses'])" />
