@@ -6,47 +6,49 @@
 @section('content')
 <style>
     .hero-section{overflow-x:hidden}
-    @media (max-width:768px){
-        .hero-grid{padding-top:32px;padding-bottom:40px;gap:32px}
-        .hero-title{font-size:clamp(1.75rem,6.5vw,2.25rem) !important;line-height:1.2 !important}
-        .hero-stats{gap:12px !important;margin-top:28px !important;padding-top:20px !important}
-        .hero-stats dd{font-size:1.25rem !important;line-height:1.3 !important;white-space:nowrap}
-        .hero-visual,.hero-car-wrapper,img[src*="hero-car"]{display:none !important}
-    }
     @media (max-width:400px){
         .hero-cta{flex-direction:column}
         .hero-cta a{width:100%;justify-content:center}
     }
 </style>
-<section class="hero-section relative overflow-hidden bg-white">
-    <div class="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-accent-soft" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-0 opacity-[0.5]" aria-hidden="true" style="background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to bottom, #000, transparent 85%);"></div>
+<section class="hero-section relative flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white lg:min-h-[600px]">
+    <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-55 lg:opacity-65" loading="eager" fetchpriority="high">
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/30" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 lg:hidden" aria-hidden="true"></div>
 
-    <div class="hero-grid relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
-        <div>
-            <span class="anim-up eyebrow inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 shadow-sm" style="--d: 0ms"><span class="h-1.5 w-1.5 rounded-full bg-accent pulse-dot"></span> Toko &amp; Bengkel Aksesoris Mobil</span>
-            <h1 class="hero-title h1 anim-up mt-5 text-fg" style="--d: 80ms">Aksesoris Mobil Berkualitas &amp; <span class="text-accent">Jasa Pemasangan</span> Profesional</h1>
-            <p class="anim-up mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg" style="--d: 180ms">Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.</p>
-            <div class="hero-cta anim-up mt-8 flex flex-wrap gap-3" style="--d: 280ms">
-                <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 text-base">Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" /></a>
-                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="btn btn-outline px-6 py-3 text-base"><x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa</a>
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div class="max-w-2xl">
+            <span class="anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-400 backdrop-blur-md" style="--d: 0ms">
+                <span class="h-1.5 w-1.5 rounded-full bg-red-500 pulse-dot"></span>
+                TOKO &amp; BENGKEL AKSESORIS MOBIL
+            </span>
+            <h1 class="anim-up mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl" style="--d: 80ms">
+                Aksesoris Mobil Berkualitas &amp; <span class="text-red-500">Jasa Pemasangan</span> Profesional
+            </h1>
+            <p class="anim-up mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base" style="--d: 160ms">
+                Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.
+            </p>
+            <div class="hero-cta anim-up mt-7 flex flex-wrap gap-3" style="--d: 240ms">
+                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all hover:bg-red-500 sm:text-base">
+                    Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" />
+                </a>
+                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 sm:text-base">
+                    <x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa
+                </a>
             </div>
-            <dl class="hero-stats anim-up mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-8" style="--d: 380ms">
-                <div><dt class="caption uppercase tracking-wider">Produk</dt><dd class="mt-1 text-2xl font-bold text-fg">{{ $totalProduk }}+</dd></div>
-                <div><dt class="caption uppercase tracking-wider">Layanan</dt><dd class="mt-1 text-2xl font-bold text-fg">{{ $totalJasa }}</dd></div>
-                <div><dt class="caption uppercase tracking-wider">Pemasangan</dt><dd class="mt-1 text-2xl font-bold text-fg">Di Tempat</dd></div>
-            </dl>
-        </div>
-
-        <div class="hero-visual anim-right relative mx-auto w-full max-w-[520px]" style="--d: 200ms">
-            <img src="{{ asset('images/hero-car.webp') }}" alt="HITSBAH Transport Mobil & Aksesoris" width="1040" height="780" class="relative z-10 mx-auto h-auto w-full max-w-[520px] object-contain mix-blend-multiply drop-shadow-xl" loading="eager" fetchpriority="high">
-            <div style="top: 14%; left: -1rem;" class="float-slow absolute z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon name="wrench" size="h-5 w-5" /></span>
-                <span class="text-sm"><span class="block font-semibold text-fg">Pemasangan di Tempat</span><span class="caption">Teknisi berpengalaman</span></span>
-            </div>
-            <div style="bottom: 10%; right: -0.5rem;" class="float-slower absolute z-20 hidden items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lg sm:flex">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon name="calendar" size="h-5 w-5" /></span>
-                <span class="text-sm"><span class="block font-semibold text-fg">Booking Jadwal Online</span><span class="caption">Pilih jam yang tersedia</span></span>
+            <div class="anim-up mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-xs text-slate-300 sm:text-sm" style="--d: 320ms">
+                <span class="inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                    <span>Stok Real-Time</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26"/></svg>
+                    <span>Teknisi Berpengalaman</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+                    <span>Pembayaran QRIS &amp; VA</span>
+                </span>
             </div>
         </div>
     </div>
