@@ -55,7 +55,7 @@
             <h1 class="cat-title section-title">{{ $kategoriAktif ? $kategoriAktif->nama : 'Katalog Produk' }}</h1>
             <p class="cat-desc mt-1 text-sm text-ink-500">{{ $kategoriAktif?->deskripsi ?? 'Temukan aksesoris mobil terbaik untuk kendaraan Anda.' }}</p>
         </div>
-        <p class="cat-count text-sm text-ink-500">{{ $produk->total() }} produk ditemukan</p>
+        <p class="cat-count text-sm text-ink-500">{{ $produk->count() }} produk ditemukan</p>
     </div>
 
     <form id="cat-filter-form" method="GET" class="cat-filter card mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_12rem_auto]">
@@ -226,9 +226,6 @@
             @foreach ($produk as $item)
                 <x-product-card :produk="$item" />
             @endforeach
-        </div>
-        <div class="px-3 sm:px-0">
-            <x-pagination :paginator="$produk" />
         </div>
     @endif
 </div>

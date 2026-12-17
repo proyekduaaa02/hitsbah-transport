@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -34,16 +33,7 @@ class ProductController extends Controller
             default => $items->sortByDesc(fn (Produk $p) => (int) $p->id_produk),
         };
 
-        $items = $items->values();
-        $perPage = 12;
-        $page = max(1, (int) $request->query('page', 1));
-        $produk = new LengthAwarePaginator(
-            $items->forPage($page, $perPage)->values(),
-            $items->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
+        $produk = $items->values();
 
         return view('produk.index', [
             'produk' => $produk,
