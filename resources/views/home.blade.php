@@ -20,21 +20,21 @@
 
     <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20">
         <div class="max-w-2xl">
-            <span class="anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-400 backdrop-blur-md" style="--d: 0ms">
+            <span class="font-display italic anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 pr-4 text-[11px] font-bold uppercase tracking-wider text-red-400 backdrop-blur-md" style="--d: 0ms">
                 <span class="h-1.5 w-1.5 rounded-full bg-red-500 pulse-dot"></span>
                 TOKO &amp; BENGKEL AKSESORIS MOBIL
             </span>
-            <h1 class="anim-up mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl" style="--d: 80ms">
+            <h1 class="font-display italic anim-up mt-5 pr-1 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:pr-2 sm:text-5xl lg:text-6xl" style="--d: 80ms">
                 Aksesoris Mobil Berkualitas &amp; <span class="text-red-500">Jasa Pemasangan</span> Profesional
             </h1>
             <p class="anim-up mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base" style="--d: 160ms">
                 Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.
             </p>
             <div class="hero-cta anim-up mt-7 flex flex-wrap gap-3" style="--d: 240ms">
-                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
+                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold italic text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
                     Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" />
                 </a>
-                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
+                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold italic text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
                     <x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa
                 </a>
             </div>
@@ -300,10 +300,10 @@
     <div class="reveal relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 bg-automotive-grid px-6 py-14 text-center text-white shadow-2xl shadow-slate-950/20 sm:px-12" data-reveal="zoom">
         <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-red-600/25 blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-red-800/20 blur-3xl" aria-hidden="true"></div>
-        <h2 class="relative z-10 text-2xl font-bold sm:text-3xl">Siap Upgrade Mobil Anda?</h2>
+        <h2 class="font-display italic relative z-10 pr-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Siap Upgrade Mobil Anda?</h2>
         <p class="relative z-10 mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">Pilih aksesoris favorit dan booking jadwal pemasangan sekarang juga.</p>
         <div class="relative z-10 mt-7 flex flex-wrap justify-center gap-3">
-            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 transition-all duration-300 hover:-translate-y-0.5">Belanja Sekarang</a>
+            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 font-bold italic transition-all duration-300 hover:-translate-y-0.5">Belanja Sekarang</a>
             @guest<a href="{{ route('register') }}" class="btn border border-white/30 bg-transparent px-6 py-3 text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">Buat Akun Gratis</a>@endguest
         </div>
     </div>
