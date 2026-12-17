@@ -15,8 +15,10 @@
     <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-55 lg:opacity-65" loading="eager" fetchpriority="high">
     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/30" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 lg:hidden" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/15 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-44 -translate-x-1/2 bg-gradient-to-r from-transparent via-red-500/70 to-transparent" aria-hidden="true"></div>
 
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20">
         <div class="max-w-2xl">
             <span class="anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-400 backdrop-blur-md" style="--d: 0ms">
                 <span class="h-1.5 w-1.5 rounded-full bg-red-500 pulse-dot"></span>
@@ -29,10 +31,10 @@
                 Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.
             </p>
             <div class="hero-cta anim-up mt-7 flex flex-wrap gap-3" style="--d: 240ms">
-                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all hover:bg-red-500 sm:text-base">
+                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
                     Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" />
                 </a>
-                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 sm:text-base">
+                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
                     <x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa
                 </a>
             </div>
@@ -51,25 +53,40 @@
                 </span>
             </div>
         </div>
+
+        <div class="anim-up hidden shrink-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md lg:block" style="--d: 260ms">
+            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                <span>Booking Online Aktif</span>
+            </div>
+            <p class="mt-1.5 text-sm font-bold text-white">Buka Senin &ndash; Sabtu</p>
+            <p class="text-xs text-slate-300">08.00 &ndash; 17.00 WIB &bull; Bengkel Resmi</p>
+        </div>
     </div>
 </section>
 
 {{-- ============ TENTANG ============ --}}
-<section id="tentang" class="scroll-mt-20 border-y border-line bg-surface-alt">
+<section id="tentang" class="scroll-mt-20 border-y border-slate-200/70 bg-slate-50/80 bg-automotive-grid">
     <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div data-reveal="left">
+        <div class="reveal" data-reveal="left">
             <p class="eyebrow">Tentang Kami</p>
             <h2 class="h2 mt-2">{{ $site['nama_usaha'] }}</h2>
             <p class="mt-4 leading-relaxed text-muted">{{ $site['deskripsi'] }}</p>
             <p class="mt-3 leading-relaxed text-muted">Dengan website ini, pelanggan tidak perlu datang hanya untuk bertanya stok atau memesan lewat chat. Semuanya tercatat rapi: katalog, pesanan, pembayaran, hingga jadwal pemasangan.</p>
-            <div class="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
-                <x-icon name="map-pin" class="mt-0.5 text-accent" size="h-6 w-6" />
+            <div class="mt-6 flex items-start gap-3.5 rounded-2xl border border-slate-200/80 border-l-4 border-l-red-600 bg-white p-4 shadow-sm transition-all hover:shadow-md">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <x-icon name="map-pin" size="h-5 w-5" />
+                </span>
                 <div><p class="text-sm font-semibold text-fg">Lokasi Bengkel &amp; Toko</p><p class="text-sm text-muted">{{ $site['alamat'] }}</p><p class="caption mt-1">Layanan pemasangan hanya tersedia di tempat.</p></div>
             </div>
         </div>
         <div data-stagger="90" class="grid grid-cols-2 gap-4">
             @foreach ([['Katalog Lengkap', 'Interior, eksterior, audio, lampu, hingga keamanan.', 'cube'], ['Pemasangan Profesional', 'Teknisi berpengalaman, hasil rapi.', 'wrench'], ['Stok Transparan', 'Stok produk selalu diperbarui.', 'chart'], ['Riwayat Tercatat', 'Semua transaksi tersimpan rapi.', 'list']] as [$j, $t, $ik])
-                <div class="card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg"><x-icon :name="$ik" class="text-accent" size="h-7 w-7" /><p class="mt-3 font-semibold text-fg">{{ $j }}</p><p class="mt-1 text-sm text-muted">{{ $t }}</p></div>
+                <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-lg">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-red-50 to-rose-100/70 text-red-600"><x-icon :name="$ik" size="h-6 w-6" /></span>
+                    <p class="mt-3 font-semibold text-fg">{{ $j }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $t }}</p>
+                </div>
             @endforeach
         </div>
     </div>
@@ -96,18 +113,18 @@
     .cat-sec-all{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:border-color .2s ease,color .2s ease,background-color .2s ease}
     .cat-sec-all:hover{border-color:#fecaca;background:#fef2f2;color:#dc2626}
     .cat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-    .cat-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:linear-gradient(180deg,#ffffff 0%,#fcfcfd 100%);border:1px solid #e2e8f0;border-radius:22px;padding:24px 16px;text-decoration:none;box-shadow:0 4px 16px rgba(15,23,42,.04);transition:all .3s cubic-bezier(.22,1,.36,1)}
-    .cat-card::before{content:"";position:absolute;top:-26px;right:-26px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(220,38,38,.08) 0%,rgba(220,38,38,0) 70%);pointer-events:none}
+    .cat-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:#ffffff;border:1px solid rgba(226,232,240,.75);border-radius:18px;padding:22px 16px;text-decoration:none;box-shadow:0 2px 10px rgba(15,23,42,.04);transition:all .3s cubic-bezier(.22,1,.36,1)}
     .cat-card::after{content:"";position:absolute;bottom:0;left:50%;width:0;height:3px;border-radius:999px;background:linear-gradient(90deg,#dc2626,#ef4444);transform:translateX(-50%);transition:width .3s cubic-bezier(.22,1,.36,1)}
-    .cat-card:hover{transform:translateY(-5px);border-color:#fecaca;box-shadow:0 14px 30px rgba(220,38,38,.10)}
+    .cat-card:hover{transform:translateY(-4px);background:#020617;border-color:#020617;box-shadow:0 20px 32px -10px rgba(2,6,23,.28)}
     .cat-card:hover::after{width:65%}
-    .cat-icon-box{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);color:#dc2626;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px rgba(220,38,38,.10);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease}
+    .cat-icon-box{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);color:#dc2626;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease}
     .cat-icon-box svg{width:24px;height:24px}
-    .cat-card:hover .cat-icon-box{background:linear-gradient(135deg,#dc2626,#991b1b);color:#ffffff;transform:scale(1.08) rotate(-3deg)}
+    .cat-card:hover .cat-icon-box{background:linear-gradient(135deg,#dc2626,#ef4444);color:#ffffff;transform:scale(1.08) rotate(-3deg)}
     .cat-info{display:flex;flex-direction:column;align-items:center}
-    .cat-name{font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:8px}
+    .cat-name{font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:8px;transition:color .25s ease}
+    .cat-card:hover .cat-name{color:#ffffff}
     .cat-count-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#64748b;background:#f1f5f9;padding:3px 10px;border-radius:999px;transition:background-color .25s ease,color .25s ease}
-    .cat-card:hover .cat-count-pill{background:#fef2f2;color:#dc2626}
+    .cat-card:hover .cat-count-pill{background:rgba(255,255,255,.12);color:#e2e8f0}
     @media (max-width:1024px) and (min-width:769px){
         .cat-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
     }
@@ -164,17 +181,25 @@
         <a href="{{ route('jasa.index') }}" class="btn btn-outline">Lihat Semua Jasa <x-icon name="arrow-right" size="h-4 w-4" /></a>
     </div>
     <div data-stagger="80" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach ($jasa as $j)<x-service-card :jasa="$j" />@endforeach
+        @foreach ($jasa as $idx => $j)<x-service-card :jasa="$j" :index="$idx" />@endforeach
     </div>
 </section>
 
 {{-- ============ KEUNGGULAN ============ --}}
-<section class="border-y border-line bg-surface-alt">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div data-reveal class="mx-auto max-w-2xl text-center"><p class="eyebrow">Mengapa Kami</p><h2 class="h2 mt-2">Keunggulan {{ $site['site_name'] }}</h2></div>
+<section class="relative overflow-hidden bg-slate-950 py-16 text-white lg:py-20">
+    <div class="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-red-600/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-red-400">Mengapa Kami</p>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Keunggulan {{ $site['site_name'] }}</h2>
+        </div>
         <div data-stagger="90" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([['shield', 'Produk Berkualitas', 'Aksesoris dipilih dengan standar kualitas yang jelas.'], ['wrench', 'Pemasangan Profesional', 'Dikerjakan teknisi berpengalaman di bengkel kami.'], ['calendar', 'Booking Mudah', 'Pilih jadwal pemasangan yang tersedia secara online.'], ['credit-card', 'Pembayaran Praktis', 'QRIS & e-wallet dengan verifikasi cepat dari admin.']] as [$ik, $j, $t])
-                <div class="group text-center"><span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-white text-accent shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:shadow-md"><x-icon :name="$ik" size="h-7 w-7" /></span><h3 class="h3 mt-4">{{ $j }}</h3><p class="mt-1 text-sm text-muted">{{ $t }}</p></div>
+                <div class="reveal group rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center transition-all duration-300 hover:border-red-500/40 hover:bg-white/[0.08]">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-red-400 ring-1 ring-red-500/25 transition duration-300 group-hover:scale-105"><x-icon :name="$ik" size="h-7 w-7" /></span>
+                    <h3 class="mt-4 text-base font-bold text-white">{{ $j }}</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-slate-300">{{ $t }}</p>
+                </div>
             @endforeach
         </div>
     </div>
@@ -182,11 +207,12 @@
 
 {{-- ============ PROSES PEMESANAN ============ --}}
 <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div data-reveal class="mx-auto max-w-2xl text-center"><p class="eyebrow">Cara Pemesanan</p><h2 class="h2 mt-2">Pesan dalam 5 Langkah</h2></div>
-    <ol data-stagger="90" class="mt-10 grid gap-4 md:grid-cols-5">
+    <div class="reveal mx-auto max-w-2xl text-center"><p class="eyebrow">Cara Pemesanan</p><h2 class="h2 mt-2">Pesan dalam 5 Langkah</h2></div>
+    <ol data-stagger="90" class="relative mt-10 grid gap-4 md:grid-cols-5">
+        <div class="pointer-events-none absolute left-[10%] right-[10%] top-11 z-0 hidden h-0.5 bg-gradient-to-r from-red-200 via-red-400 to-red-200 lg:block" aria-hidden="true"></div>
         @foreach (['Daftar / Login', 'Pilih Produk atau Jasa', 'Checkout & Pilih Jadwal', 'Bayar & Unggah Bukti', 'Diverifikasi & Diproses'] as $i => $langkah)
-            <li class="card p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">{{ $i + 1 }}</span>
+            <li class="reveal relative z-10 card p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-red-50">{{ $i + 1 }}</span>
                 <p class="mt-3 text-sm font-semibold text-fg">{{ $langkah }}</p>
             </li>
         @endforeach
@@ -280,14 +306,40 @@
 
 {{-- ============ CTA ============ --}}
 <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div data-reveal="zoom" class="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-white sm:px-12">
-        <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/25" aria-hidden="true"></div>
-        <h2 class="relative text-2xl font-bold sm:text-3xl">Siap Upgrade Mobil Anda?</h2>
-        <p class="relative mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">Pilih aksesoris favorit dan booking jadwal pemasangan sekarang juga.</p>
-        <div class="relative mt-7 flex flex-wrap justify-center gap-3">
-            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3">Belanja Sekarang</a>
-            @guest<a href="{{ route('register') }}" class="btn border border-white/30 bg-transparent px-6 py-3 text-white hover:bg-white/10">Buat Akun Gratis</a>@endguest
+    <div class="reveal relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 bg-automotive-grid px-6 py-14 text-center text-white shadow-2xl shadow-slate-950/20 sm:px-12" data-reveal="zoom">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-red-600/25 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-red-800/20 blur-3xl" aria-hidden="true"></div>
+        <h2 class="relative z-10 text-2xl font-bold sm:text-3xl">Siap Upgrade Mobil Anda?</h2>
+        <p class="relative z-10 mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">Pilih aksesoris favorit dan booking jadwal pemasangan sekarang juga.</p>
+        <div class="relative z-10 mt-7 flex flex-wrap justify-center gap-3">
+            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 transition-all duration-300 hover:-translate-y-0.5">Belanja Sekarang</a>
+            @guest<a href="{{ route('register') }}" class="btn border border-white/30 bg-transparent px-6 py-3 text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">Buat Akun Gratis</a>@endguest
         </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        var targets = document.querySelectorAll('.reveal');
+        if (!targets.length) return;
+        if (!('IntersectionObserver' in window)) {
+            targets.forEach(function (el) { el.classList.add('is-visible'); });
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+        targets.forEach(function (el, idx) {
+            if (!el.style.getPropertyValue('--d')) {
+                el.style.setProperty('--d', ((idx % 4) * 60) + 'ms');
+            }
+            observer.observe(el);
+        });
+    })();
+</script>
 @endsection

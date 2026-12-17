@@ -6,20 +6,20 @@
     $placeholder = file_exists(public_path("images/placeholders/{$slug}.svg")) ? $slug : 'default';
 @endphp
 
-<article class="product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-xl">
-    <a href="{{ route('produk.show', $produk) }}" class="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100/70 p-4" aria-label="Lihat detail {{ $produk->nama }}">
-        <span class="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-5.5rem)] truncate rounded-full bg-slate-900/85 px-3 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+<article class="product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-slate-200/60">
+    <a href="{{ route('produk.show', $produk) }}" class="relative flex aspect-square items-center justify-center overflow-hidden rounded-t-2xl bg-slate-100/75 p-4" aria-label="Lihat detail {{ $produk->nama }}">
+        <span class="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-5.5rem)] truncate rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
             {{ $produk->kategori->nama }}
         </span>
         @if ($produk->stok > 0 && $produk->stok <= 5)
-            <span class="absolute right-2.5 top-2.5 z-10 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+            <span class="absolute right-2.5 top-2.5 z-10 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
                 Sisa {{ $produk->stok }}
             </span>
         @endif
         @if ($produk->gambar_url)
-            <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105">
+            <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105">
         @else
-            <img src="{{ asset("images/placeholders/{$placeholder}.svg") }}" alt="Ilustrasi {{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105">
+            <img src="{{ asset("images/placeholders/{$placeholder}.svg") }}" alt="Ilustrasi {{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105">
         @endif
     </a>
 
@@ -46,7 +46,7 @@
         <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
             <div class="min-w-0">
                 <span class="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Harga</span>
-                <p class="whitespace-nowrap text-base font-extrabold tracking-tight text-red-600 sm:text-lg">{{ rupiah($produk->harga) }}</p>
+                <p class="whitespace-nowrap text-base font-extrabold tracking-tight tabular-nums text-red-600 sm:text-lg">{{ rupiah($produk->harga) }}</p>
             </div>
             @if ($bisaBeli)
                 @auth

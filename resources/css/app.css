@@ -297,3 +297,16 @@
 /* Gambar produk: skeleton shimmer sampai gambar selesai dimuat */
 .js .img-zoom img:not(.is-loaded) { opacity: 0; }
 .img-zoom img.is-loaded { opacity: 1; }
+
+html {
+    scroll-behavior: smooth;
+}
+
+.bg-automotive-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.reveal {
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
