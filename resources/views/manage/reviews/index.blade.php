@@ -2,11 +2,11 @@
 @section('title', 'Ulasan Pelanggan')
 
 @section('content')
-<form method="GET" class="card mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_10rem_12rem_auto]">
-    <div class="relative"><x-icon name="search" size="h-5 w-5" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari komentar / produk / pelanggan..." class="form-input pl-10" aria-label="Cari ulasan"></div>
-    <select name="rating" class="form-input" aria-label="Filter rating"><option value="">Semua rating</option>@for ($i = 5; $i >= 1; $i--)<option value="{{ $i }}" @selected(request('rating') == $i)>{{ $i }} bintang</option>@endfor</select>
-    <select name="balasan" class="form-input" aria-label="Filter balasan"><option value="">Semua ulasan</option><option value="belum" @selected(request('balasan') === 'belum')>Belum dibalas</option></select>
-    <div class="flex gap-2"><button type="submit" class="btn btn-dark flex-1">Filter</button><a href="{{ route($prefix.'.reviews.index') }}" class="btn btn-outline">Reset</a></div>
+<form method="GET" class="card mb-5 flex w-full flex-col gap-2.5 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+    <div class="relative min-w-0 flex-1 sm:min-w-[200px]"><x-icon name="search" size="h-5 w-5" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari komentar / produk / pelanggan..." class="form-input w-full min-w-0 max-w-full rounded-xl pl-10 text-sm" aria-label="Cari ulasan"></div>
+    <select name="rating" class="form-input w-full min-w-0 max-w-full truncate rounded-xl px-3 py-2.5 text-xs sm:w-40 sm:text-sm" aria-label="Filter rating"><option value="">Semua rating</option>@for ($i = 5; $i >= 1; $i--)<option value="{{ $i }}" @selected(request('rating') == $i)>{{ $i }} bintang</option>@endfor</select>
+    <select name="balasan" class="form-input w-full min-w-0 max-w-full truncate rounded-xl px-3 py-2.5 text-xs sm:w-44 sm:text-sm" aria-label="Filter balasan"><option value="">Semua ulasan</option><option value="belum" @selected(request('balasan') === 'belum')>Belum dibalas</option></select>
+    <div class="flex w-full gap-2 sm:w-auto"><button type="submit" class="btn btn-dark flex-1 rounded-xl sm:flex-initial">Filter</button><a href="{{ route($prefix.'.reviews.index') }}" class="btn btn-outline rounded-xl">Reset</a></div>
 </form>
 
 @if ($reviews->isEmpty())
