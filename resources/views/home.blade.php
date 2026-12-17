@@ -18,7 +18,7 @@
     <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/15 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-44 -translate-x-1/2 bg-gradient-to-r from-transparent via-red-500/70 to-transparent" aria-hidden="true"></div>
 
-    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 pb-20 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20 lg:pb-24">
+    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 pt-14 pb-16 sm:px-6 sm:pb-20 lg:flex-row lg:items-end lg:px-8 lg:pt-20 lg:pb-24">
         <div class="max-w-2xl">
             <span class="anim-up inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-red-400" style="--d: 0ms">
                 <span class="text-red-500">///</span>
@@ -56,9 +56,10 @@
     </div>
 </section>
 
+<div class="bg-[#f1f3f5]">
 {{-- ============ KATEGORI PRODUK ============ --}}
 <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative z-10 -mt-6 rounded-3xl border border-slate-200/70 bg-white px-6 py-8 shadow-sm sm:px-8">
+    <div class="relative z-20 -mt-8 rounded-3xl border border-slate-200/70 bg-white px-6 py-7 shadow-[0_10px_35px_rgba(15,23,42,0.08)] sm:-mt-12 sm:px-8 sm:py-8 lg:-mt-14 lg:px-10">
         <div class="flex items-center justify-center gap-4">
             <span class="h-px flex-1 bg-slate-200"></span>
             <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Kategori Produk</h2>
@@ -92,8 +93,8 @@
 </section>
 
 {{-- ============ PRODUK UNGGULAN ============ --}}
-<section class="shopee-section mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-    <div data-reveal class="shopee-section-head flex items-center justify-between gap-4">
+<section class="mx-auto max-w-7xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
+    <div data-reveal class="flex items-center justify-between gap-4">
         <div class="flex flex-1 items-center justify-center gap-4">
             <span class="h-px flex-1 bg-slate-200"></span>
             <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Produk Unggulan</h2>
@@ -104,11 +105,12 @@
     @if ($produkUnggulan->isEmpty())
         <x-empty-state class="mt-8" icon="cube" title="Produk belum tersedia" text="Katalog produk akan segera ditampilkan." />
     @else
-        <div data-stagger="80" class="shopee-grid mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+        <div data-stagger="80" class="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             @foreach ($produkUnggulan as $produk)<x-product-card :produk="$produk" />@endforeach
         </div>
     @endif
 </section>
+</div>
 
 {{-- ============ JASA PEMASANGAN ============ --}}
 <section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
