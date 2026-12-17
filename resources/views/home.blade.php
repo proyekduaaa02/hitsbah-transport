@@ -66,12 +66,11 @@
             <span class="h-[2px] flex-1 bg-gradient-to-l from-transparent via-red-300 to-red-500/70"></span>
         </div>
 
-        <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        <div data-stagger="70" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach ($kategori as $k)
                 @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
-                <a href="{{ route('kategori.show', $k) }}" class="group relative flex min-h-[125px] flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/70 hover:shadow-xl hover:shadow-red-600/15 sm:p-5">
-                    <span class="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-red-600/20 blur-2xl transition-all duration-300 group-hover:bg-red-500/35" aria-hidden="true"></span>
-                    <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-red-400 transition-all duration-300 group-hover:border-red-500 group-hover:bg-red-600 group-hover:text-white">
+                <a href="{{ route('kategori.show', $k) }}" class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-white hover:shadow-md">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-colors duration-200 group-hover:bg-red-600 group-hover:text-white">
                         @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
                         @elseif (str_contains($namaLower, 'eksterior'))
@@ -86,12 +85,9 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
                         @endif
                     </span>
-                    <div class="relative z-10 mt-4">
-                        <span class="block text-sm font-bold leading-snug text-white transition-colors group-hover:text-red-50">{{ $k->nama }}</span>
-                        <div class="mt-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
-                            <span>{{ $k->produk_count ?? 0 }} Produk</span>
-                            <span class="transition-all group-hover:translate-x-1 group-hover:text-red-400">&rarr;</span>
-                        </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block truncate text-xs font-bold leading-tight text-slate-800 transition-colors group-hover:text-red-600 sm:text-[13px]">{{ $k->nama }}</span>
+                        <span class="mt-0.5 block text-[11px] font-medium text-slate-500">{{ $k->produk_count ?? 0 }} Produk</span>
                     </div>
                 </a>
             @endforeach
