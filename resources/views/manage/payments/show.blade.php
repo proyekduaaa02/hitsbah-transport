@@ -45,9 +45,10 @@
         @endif
 
         @if ($payment->status === 'pending')
-            <div class="mt-6 space-y-4 border-t border-ink-100 pt-5">
+            <div class="mt-6 space-y-3 border-t border-ink-100 pt-5">
                 <form method="POST" action="{{ route($prefix.'.payments.verify', $payment) }}" data-confirm="Verifikasi pembayaran ini? Pesanan akan masuk tahap diproses.">@csrf @method('PATCH')<button type="submit" class="btn btn-primary w-full"><x-icon name="check" size="h-4 w-4" /> Verifikasi Pembayaran</button></form>
-                <form method="POST" action="{{ route($prefix.'.payments.reject', $payment) }}" class="adm-reject-panel space-y-2">
+                <button type="button" id="toggleRejectPaymentBtn" class="w-full cursor-pointer rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 {{ old('rejection_reason') ? 'hidden' : '' }}">Tolak Pembayaran</button>
+                <form method="POST" id="rejectPaymentPanel" action="{{ route($prefix.'.payments.reject', $payment) }}" class="adm-reject-panel space-y-2.5 transition-all duration-200 {{ old('rejection_reason') ? '' : 'hidden' }}">
                     @csrf @method('PATCH')
                     <label for="payment-rejection-reason" class="block text-xs font-bold uppercase tracking-wider text-red-700">Alasan Penolakan</label>
                     <div class="adm-chip-list">
@@ -56,7 +57,10 @@
                         @endforeach
                     </div>
                     <textarea id="payment-rejection-reason" name="rejection_reason" rows="2" class="adm-reject-textarea" placeholder="Pilih alasan cepat di atas atau ketik alasan penolakan...">{{ old('rejection_reason') }}</textarea>
-                    <button type="submit" class="btn btn-outline w-full border-accent/40! text-accent! hover:bg-accent-soft!">Tolak Pembayaran</button>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="cancelRejectPaymentBtn" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="flex-1 cursor-pointer rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700">Konfirmasi Tolak Pembayaran</button>
+                    </div>
                 </form>
             </div>
         @endif
@@ -80,6 +84,26 @@
 
 <script>
     (function () {
+        var toggleBtn = document.getElementById('toggleRejectPaymentBtn');
+        var rejectPanel = document.getElementById('rejectPaymentPanel');
+        var cancelBtn = document.getElementById('cancelRejectPaymentBtn');
+        var textarea = document.getElementById('payment-rejection-reason');
+
+        if (toggleBtn && rejectPanel) {
+            toggleBtn.addEventListener('click', function () {
+                toggleBtn.classList.add('hidden');
+                rejectPanel.classList.remove('hidden');
+                if (textarea) textarea.focus();
+            });
+        }
+
+        if (cancelBtn && toggleBtn && rejectPanel) {
+            cancelBtn.addEventListener('click', function () {
+                rejectPanel.classList.add('hidden');
+                toggleBtn.classList.remove('hidden');
+            });
+        }
+
         document.querySelectorAll('[data-chip-target]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var target = document.getElementById(btn.getAttribute('data-chip-target'));
