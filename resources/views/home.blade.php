@@ -69,26 +69,30 @@
         <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             @foreach ($kategori as $k)
                 @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
-                <a href="{{ route('kategori.show', $k) }}" class="group flex flex-col items-center rounded-2xl border border-transparent bg-slate-50/70 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-red-200/80 hover:bg-white hover:shadow-lg hover:shadow-slate-900/5 sm:p-3">
-                    <span class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-white p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.04)] sm:aspect-[5/4] sm:p-5">
-                        @if (! empty($k->preview_gambar_url))
-                            <img src="{{ $k->preview_gambar_url }}" alt="{{ $k->nama }}" loading="lazy" decoding="async" class="h-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110">
-                        @elseif (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
+                <a href="{{ route('kategori.show', $k) }}" class="group relative flex min-h-[125px] flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/70 hover:shadow-xl hover:shadow-red-600/15 sm:p-5">
+                    <span class="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-red-600/20 blur-2xl transition-all duration-300 group-hover:bg-red-500/35" aria-hidden="true"></span>
+                    <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-red-400 transition-all duration-300 group-hover:border-red-500 group-hover:bg-red-600 group-hover:text-white">
+                        @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
                         @elseif (str_contains($namaLower, 'eksterior'))
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
                         @elseif (str_contains($namaLower, 'interior'))
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 10.2h6.3m4.2 0h6.3M12 14.2V21"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 10.2h6.3m4.2 0h6.3M12 14.2V21"/></svg>
                         @elseif (str_contains($namaLower, 'keamanan') || str_contains($namaLower, 'perlindungan'))
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.2v5.3c0 4.8 3.2 8.9 7.5 10.5 4.3-1.6 7.5-5.7 7.5-10.5V6.2L12 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.2 2 2 4-4"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.2v5.3c0 4.8 3.2 8.9 7.5 10.5 4.3-1.6 7.5-5.7 7.5-10.5V6.2L12 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.2 2 2 4-4"/></svg>
                         @elseif (str_contains($namaLower, 'lampu') || str_contains($namaLower, 'pencahayaan'))
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>
                         @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
                         @endif
                     </span>
-                    <span class="mt-3 line-clamp-2 text-center text-xs font-bold leading-snug text-slate-800 transition-colors group-hover:text-red-600 sm:text-sm">{{ $k->nama }}</span>
-                    <span class="mt-1.5 h-[2px] w-6 scale-x-0 rounded-full bg-red-500 opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100"></span>
+                    <div class="relative z-10 mt-4">
+                        <span class="block text-sm font-bold leading-snug text-white transition-colors group-hover:text-red-50">{{ $k->nama }}</span>
+                        <div class="mt-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                            <span>{{ $k->produk_count ?? 0 }} Produk</span>
+                            <span class="transition-all group-hover:translate-x-1 group-hover:text-red-400">&rarr;</span>
+                        </div>
+                    </div>
                 </a>
             @endforeach
         </div>
