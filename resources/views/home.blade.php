@@ -97,18 +97,17 @@
 
 {{-- ============ PRODUK UNGGULAN ============ --}}
 <section class="mx-auto max-w-7xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
-    <div data-reveal class="flex items-center justify-between gap-4">
-        <div class="flex flex-1 items-center justify-center gap-4">
-            <span class="h-px flex-1 bg-slate-200"></span>
-            <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Produk Unggulan</h2>
-            <span class="h-px flex-1 bg-slate-200"></span>
+    <div data-reveal class="mb-5 flex items-center justify-between gap-3 sm:mb-6">
+        <div class="flex items-center gap-3">
+            <h2 class="font-display text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">Produk Unggulan</h2>
+            <span class="hidden h-[2px] w-12 rounded-full bg-gradient-to-r from-red-500 to-transparent sm:inline-block"></span>
         </div>
-        <a href="{{ route('produk.index') }}" class="shrink-0 whitespace-nowrap text-xs font-bold text-red-600 transition hover:text-red-700 sm:text-sm">Lihat Semua &rarr;</a>
+        <a href="{{ route('produk.index') }}" class="shrink-0 whitespace-nowrap text-xs font-semibold text-red-600 transition hover:text-red-700 sm:text-sm">Lihat Semua &rarr;</a>
     </div>
     @if ($produkUnggulan->isEmpty())
         <x-empty-state class="mt-8" icon="cube" title="Produk belum tersedia" text="Katalog produk akan segera ditampilkan." />
     @else
-        <div data-stagger="80" class="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+        <div data-stagger="80" class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             @foreach ($produkUnggulan as $produk)<x-product-card :produk="$produk" />@endforeach
         </div>
     @endif
