@@ -12,8 +12,8 @@
     @if ($services->isEmpty())
         <x-empty-state icon="wrench" title="Belum ada jasa pemasangan" text="Tambahkan jasa agar pelanggan dapat melakukan booking." />
     @else
-        <div class="w-full overflow-x-auto"><table class="data-table w-full">
-            <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Nama Jasa</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Deskripsi</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Harga</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Durasi</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Booking</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
+        <div class="max-h-[65vh] w-full overflow-auto rounded-b-xl"><table class="data-table w-full">
+            <thead class="sticky top-0 z-10 bg-white shadow-sm"><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Nama Jasa</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Deskripsi</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Harga</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Durasi</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Booking</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
             <tbody>@foreach ($services as $s)
                 <tr>
                     <td class="px-3 py-2.5 font-semibold text-ink-900 sm:px-4 sm:py-3">{{ $s->nama }}</td>
@@ -30,7 +30,6 @@
         </table></div>
     @endif
 </div>
-<div class="mt-4"><x-pagination :paginator="$services" /></div>
 {{-- Modal tambah --}}
 <x-modal name="create" title="Tambah Jasa Pemasangan" :show="$formBaru">
     <form method="POST" action="{{ route($prefix.'.services.store') }}" class="space-y-4" novalidate>

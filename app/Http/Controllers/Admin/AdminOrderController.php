@@ -27,8 +27,7 @@ class AdminOrderController extends ManageController
             ->status($request->query('status'))
             ->tanggal($request->query('dari'), $request->query('sampai'))
             ->latest('tanggal_order')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.orders.index', ['orders' => $daftar]);
     }

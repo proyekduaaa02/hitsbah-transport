@@ -25,8 +25,7 @@ class AdminPaymentController extends ManageController
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('q'), fn ($q, $kata) => $q->whereHas('order.user', fn ($u) => $u->where('nama', 'like', "%{$kata}%")))
             ->latest('tanggal_bayar')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.payments.index', ['payments' => $daftar]);
     }

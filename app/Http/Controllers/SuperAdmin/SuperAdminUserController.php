@@ -26,8 +26,7 @@ class SuperAdminUserController extends ManageController
                 ->withCount('orders')
                 ->search($request->query('q'))
                 ->latest('id_user')
-                ->paginate(15)
-                ->withQueryString(),
+                ->get(),
         ]);
     }
 

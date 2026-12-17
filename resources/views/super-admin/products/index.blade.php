@@ -10,7 +10,7 @@
 </style>
 
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <span class="sa-prod-badge">Total {{ $products->total() }} Produk</span>
+    <span class="sa-prod-badge">Total {{ $products->count() }} Produk</span>
     <a href="{{ route('superadmin.products.create') }}" class="btn btn-primary"><x-icon name="plus" size="h-4 w-4" /> Tambah Produk</a>
 </div>
 <form method="GET" class="card mb-5 grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -25,9 +25,9 @@
     @if ($products->isEmpty())
         <x-empty-state icon="cube" title="Produk tidak ditemukan" text="Tambahkan produk baru atau ubah filter."><a href="{{ route('superadmin.products.create') }}" class="btn btn-primary">Tambah Produk</a></x-empty-state>
     @else
-        <div class="w-full overflow-x-auto">
+        <div class="max-h-[65vh] w-full overflow-auto rounded-b-xl">
             <table class="data-table w-full">
-                <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Produk</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Kategori</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Harga</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Stok</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Aksi</th></tr></thead>
+                <thead class="sticky top-0 z-10 bg-white shadow-sm"><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Produk</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Kategori</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Harga</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Stok</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Aksi</th></tr></thead>
                 <tbody>@foreach ($products as $p)
                     <tr>
                         <td class="px-3 py-2.5 sm:px-4 sm:py-3"><div class="flex items-center gap-3"><div class="w-12 shrink-0 overflow-hidden rounded-lg"><x-product-image :produk="$p" ratio="aspect-square" /></div><span class="max-w-xs font-semibold text-ink-900">{{ $p->nama }}</span></div></td>
@@ -44,5 +44,4 @@
         </div>
     @endif
 </div>
-<div class="mt-4"><x-pagination :paginator="$products" /></div>
 @endsection

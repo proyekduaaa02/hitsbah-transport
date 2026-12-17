@@ -4,15 +4,15 @@
 @section('content')
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <form method="GET" class="relative w-full sm:w-80"><x-icon name="search" size="h-5 w-5" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / email..." class="form-input pl-10" aria-label="Cari user"></form>
-    <p class="text-sm text-ink-500">{{ $users->total() }} pelanggan terdaftar</p>
+    <p class="text-sm text-ink-500">{{ $users->count() }} pelanggan terdaftar</p>
 </div>
 
 <div class="card overflow-hidden">
     @if ($users->isEmpty())
         <x-empty-state icon="users" title="User tidak ditemukan" />
     @else
-        <div class="w-full overflow-x-auto"><table class="data-table w-full">
-            <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pelanggan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Alamat</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Pesanan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Terdaftar</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
+        <div class="max-h-[65vh] w-full overflow-auto rounded-b-xl"><table class="data-table w-full">
+            <thead class="sticky top-0 z-10 bg-white shadow-sm"><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pelanggan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Alamat</th><th class="px-3 py-2.5 text-center sm:px-4 sm:py-3">Pesanan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Terdaftar</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
             <tbody>@foreach ($users as $u)
                 <tr>
                     <td class="px-3 py-2.5 sm:px-4 sm:py-3"><div class="flex items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-bold uppercase text-white">{{ strtoupper(mb_substr($u->nama, 0, 2)) }}</span><div><p class="font-semibold text-ink-900">{{ $u->nama }}</p><p class="text-xs text-ink-500">{{ $u->email }}</p></div></div></td>
@@ -28,7 +28,6 @@
         </table></div>
     @endif
 </div>
-<div class="mt-4"><x-pagination :paginator="$users" /></div>
 @foreach ($users as $u)
     @php $err = old('_form') === 'user-'.$u->id_user; @endphp
     <x-modal :name="'user-'.$u->id_user" title="Edit Akun Pelanggan" :show="$err">

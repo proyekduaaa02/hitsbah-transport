@@ -17,8 +17,7 @@ class AdminServiceController extends ManageController
             ->withCount('bookings')
             ->when($request->query('q'), fn ($q, $kata) => $q->where('nama', 'like', "%{$kata}%"))
             ->orderBy('nama')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return $this->render('manage.services.index', ['services' => $daftar]);
     }

@@ -12,8 +12,8 @@
     @if ($payments->isEmpty())
         <x-empty-state icon="credit-card" title="Belum ada pembayaran" text="Pembayaran yang dikirim pelanggan akan muncul di sini." />
     @else
-        <div class="w-full overflow-x-auto"><table class="data-table w-full">
-            <thead><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pesanan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pelanggan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Metode</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Tanggal Bayar</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Total</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Status</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
+        <div class="max-h-[65vh] w-full overflow-auto rounded-b-xl"><table class="data-table w-full">
+            <thead class="sticky top-0 z-10 bg-white shadow-sm"><tr><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pesanan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Pelanggan</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Metode</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Tanggal Bayar</th><th class="px-3 py-2.5 text-right sm:px-4 sm:py-3">Total</th><th class="px-3 py-2.5 sm:px-4 sm:py-3">Status</th><th class="px-3 py-2.5 sm:px-4 sm:py-3"></th></tr></thead>
             <tbody>@foreach ($payments as $p)
                 <tr>
                     <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><a href="{{ route($prefix.'.orders.show', $p->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $p->order->kode }}</a></td>
@@ -27,5 +27,4 @@
         </table></div>
     @endif
 </div>
-<div class="mt-4"><x-pagination :paginator="$payments" /></div>
 @endsection
