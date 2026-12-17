@@ -61,17 +61,19 @@
 <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="relative z-20 -mt-8 rounded-3xl border border-slate-200/70 bg-white px-6 py-7 shadow-[0_10px_35px_rgba(15,23,42,0.08)] sm:-mt-12 sm:px-8 sm:py-8 lg:-mt-14 lg:px-10">
         <div class="flex items-center justify-center gap-4">
-            <span class="h-px flex-1 bg-slate-200"></span>
+            <span class="h-[2px] flex-1 bg-gradient-to-r from-transparent via-red-300 to-red-500/70"></span>
             <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Kategori Produk</h2>
-            <span class="h-px flex-1 bg-slate-200"></span>
+            <span class="h-[2px] flex-1 bg-gradient-to-l from-transparent via-red-300 to-red-500/70"></span>
         </div>
 
         <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($kategori as $k)
                 @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
                 <a href="{{ route('kategori.show', $k) }}" class="group flex flex-col items-center text-center">
-                    <span class="flex aspect-square w-20 items-center justify-center rounded-2xl bg-slate-50 p-4 text-red-600 transition-colors duration-200 group-hover:bg-red-50 sm:w-24">
-                        @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
+                    <span class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-100/75 p-3 transition-colors duration-200 group-hover:bg-slate-200/60">
+                        @if (! empty($k->preview_gambar_url))
+                            <img src="{{ $k->preview_gambar_url }}" alt="{{ $k->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105">
+                        @elseif (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
                         @elseif (str_contains($namaLower, 'eksterior'))
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>

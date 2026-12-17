@@ -17,6 +17,10 @@ class HomeController extends Controller
         $catalog = Produk::cachedCatalog();
         $services = InstallationService::cachedAll();
         $kategori = Kategori::cachedWithProductCount();
+        $kategori->each(function (Kategori $k) use ($catalog): void {
+            $sample = $catalog->first(fn (Produk $p): bool => (int) $p->id_kategori === (int) $k->id_kategori && ! empty($p->gambar_url));
+            $k->setAttribute('preview_gambar_url', $sample?->gambar_url);
+        });
 
         $homeCached = Cache::get('public_home_data');
         if (! is_array($homeCached)) {
