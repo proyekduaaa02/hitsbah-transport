@@ -18,23 +18,23 @@
     <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/15 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-44 -translate-x-1/2 bg-gradient-to-r from-transparent via-red-500/70 to-transparent" aria-hidden="true"></div>
 
-    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20">
+    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 pb-20 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20 lg:pb-24">
         <div class="max-w-2xl">
-            <span class="anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-400 backdrop-blur-md" style="--d: 0ms">
-                <span class="h-1.5 w-1.5 rounded-full bg-red-500 pulse-dot"></span>
+            <span class="anim-up inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-red-400" style="--d: 0ms">
+                <span class="text-red-500">///</span>
                 TOKO &amp; BENGKEL AKSESORIS MOBIL
             </span>
-            <h1 class="font-display italic anim-up mt-5 pr-1 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:pr-2 sm:text-5xl lg:text-6xl" style="--d: 80ms">
+            <h1 class="font-display italic anim-up mt-4 pr-1 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:pr-2 sm:text-5xl lg:text-6xl" style="--d: 80ms">
                 Aksesoris Mobil Berkualitas &amp; <span class="text-red-500">Jasa Pemasangan</span> Profesional
             </h1>
-            <p class="anim-up mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base" style="--d: 160ms">
-                Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.
+            <p class="anim-up mt-4 line-clamp-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base" style="--d: 160ms">
+                Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website — pilih produk, tentukan jadwal di bengkel kami, dan pantau statusnya.
             </p>
             <div class="hero-cta anim-up mt-7 flex flex-wrap gap-3" style="--d: 240ms">
-                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
+                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
                     Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" />
                 </a>
-                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
+                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
                     <x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa
                 </a>
             </div>
@@ -56,113 +56,58 @@
     </div>
 </section>
 
-{{-- ============ TENTANG ============ --}}
-<section id="tentang" class="scroll-mt-20 border-y border-slate-200/70 bg-slate-50/80 bg-automotive-grid">
-    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div class="reveal" data-reveal="left">
-            <p class="eyebrow">Tentang Kami</p>
-            <h2 class="h2 font-display mt-2 font-bold tracking-tight">{{ $site['nama_usaha'] }}</h2>
-            <p class="mt-4 leading-relaxed text-muted">{{ $site['deskripsi'] }}</p>
-            <p class="mt-3 leading-relaxed text-muted">Dengan website ini, pelanggan tidak perlu datang hanya untuk bertanya stok atau memesan lewat chat. Semuanya tercatat rapi: katalog, pesanan, pembayaran, hingga jadwal pemasangan.</p>
-            <div class="mt-6 flex items-start gap-3.5 rounded-2xl border border-slate-200/80 border-l-4 border-l-red-600 bg-white p-4 shadow-sm transition-all hover:shadow-md">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                    <x-icon name="map-pin" size="h-5 w-5" />
-                </span>
-                <div><p class="text-sm font-semibold text-fg">Lokasi Bengkel &amp; Toko</p><p class="text-sm text-muted">{{ $site['alamat'] }}</p><p class="caption mt-1">Layanan pemasangan hanya tersedia di tempat.</p></div>
-            </div>
+{{-- ============ KATEGORI PRODUK ============ --}}
+<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="relative z-10 -mt-6 rounded-3xl border border-slate-200/70 bg-white px-6 py-8 shadow-sm sm:px-8">
+        <div class="flex items-center justify-center gap-4">
+            <span class="h-px flex-1 bg-slate-200"></span>
+            <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Kategori Produk</h2>
+            <span class="h-px flex-1 bg-slate-200"></span>
         </div>
-        <div data-stagger="90" class="grid grid-cols-2 gap-4">
-            @foreach ([['Katalog Lengkap', 'Interior, eksterior, audio, lampu, hingga keamanan.', 'cube'], ['Pemasangan Profesional', 'Teknisi berpengalaman, hasil rapi.', 'wrench'], ['Stok Transparan', 'Stok produk selalu diperbarui.', 'chart'], ['Riwayat Tercatat', 'Semua transaksi tersimpan rapi.', 'list']] as [$j, $t, $ik])
-                <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-lg">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-red-50 to-rose-100/70 text-red-600"><x-icon :name="$ik" size="h-6 w-6" /></span>
-                    <p class="mt-3 font-semibold text-fg">{{ $j }}</p>
-                    <p class="mt-1 text-sm text-muted">{{ $t }}</p>
-                </div>
+
+        <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+            @foreach ($kategori as $k)
+                @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
+                <a href="{{ route('kategori.show', $k) }}" class="group flex flex-col items-center text-center">
+                    <span class="flex aspect-square w-20 items-center justify-center rounded-2xl bg-slate-50 p-4 text-red-600 transition-colors duration-200 group-hover:bg-red-50 sm:w-24">
+                        @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
+                        @elseif (str_contains($namaLower, 'eksterior'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+                        @elseif (str_contains($namaLower, 'interior'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 10.2h6.3m4.2 0h6.3M12 14.2V21"/></svg>
+                        @elseif (str_contains($namaLower, 'keamanan') || str_contains($namaLower, 'perlindungan'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.2v5.3c0 4.8 3.2 8.9 7.5 10.5 4.3-1.6 7.5-5.7 7.5-10.5V6.2L12 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.2 2 2 4-4"/></svg>
+                        @elseif (str_contains($namaLower, 'lampu') || str_contains($namaLower, 'pencahayaan'))
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>
+                        @else
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                        @endif
+                    </span>
+                    <span class="mt-3 text-center text-sm font-bold text-slate-900 transition-colors group-hover:text-red-600">{{ $k->nama }}</span>
+                </a>
             @endforeach
         </div>
     </div>
 </section>
 
 {{-- ============ PRODUK UNGGULAN ============ --}}
-<section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div data-reveal class="shopee-section-head flex flex-wrap items-end justify-between gap-4">
-        <div><p class="eyebrow">Pilihan Terbaik</p><h2 class="h2 font-display mt-2 font-bold tracking-tight">Produk Unggulan</h2></div>
-        <a href="{{ route('produk.index') }}" class="btn btn-outline">Semua Produk <x-icon name="arrow-right" size="h-4 w-4" /></a>
+<section class="shopee-section mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div data-reveal class="shopee-section-head flex items-center justify-between gap-4">
+        <div class="flex flex-1 items-center justify-center gap-4">
+            <span class="h-px flex-1 bg-slate-200"></span>
+            <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Produk Unggulan</h2>
+            <span class="h-px flex-1 bg-slate-200"></span>
+        </div>
+        <a href="{{ route('produk.index') }}" class="shrink-0 whitespace-nowrap text-xs font-bold text-red-600 transition hover:text-red-700 sm:text-sm">Lihat Semua &rarr;</a>
     </div>
     @if ($produkUnggulan->isEmpty())
         <x-empty-state class="mt-8" icon="cube" title="Produk belum tersedia" text="Katalog produk akan segera ditampilkan." />
     @else
-        <div data-stagger="80" class="shopee-grid mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-stagger="80" class="shopee-grid mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             @foreach ($produkUnggulan as $produk)<x-product-card :produk="$produk" />@endforeach
         </div>
     @endif
-</section>
-
-<style>
-    .cat-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
-    .cat-sec-eyebrow{color:#dc2626;letter-spacing:2px;font-size:11.5px;font-weight:700;text-transform:uppercase}
-    .cat-sec-all{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:border-color .2s ease,color .2s ease,background-color .2s ease}
-    .cat-sec-all:hover{border-color:#fecaca;background:#fef2f2;color:#dc2626}
-    .cat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-    .cat-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:#ffffff;border:1px solid rgba(226,232,240,.75);border-radius:18px;padding:22px 16px;text-decoration:none;box-shadow:0 2px 10px rgba(15,23,42,.04);transition:all .3s cubic-bezier(.22,1,.36,1)}
-    .cat-card::after{content:"";position:absolute;bottom:0;left:50%;width:0;height:3px;border-radius:999px;background:linear-gradient(90deg,#dc2626,#ef4444);transform:translateX(-50%);transition:width .3s cubic-bezier(.22,1,.36,1)}
-    .cat-card:hover{transform:translateY(-4px);background:#020617;border-color:#020617;box-shadow:0 20px 32px -10px rgba(2,6,23,.28)}
-    .cat-card:hover::after{width:65%}
-    .cat-icon-box{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);color:#dc2626;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease}
-    .cat-icon-box svg{width:24px;height:24px}
-    .cat-card:hover .cat-icon-box{background:linear-gradient(135deg,#dc2626,#ef4444);color:#ffffff;transform:scale(1.08) rotate(-3deg)}
-    .cat-info{display:flex;flex-direction:column;align-items:center}
-    .cat-name{font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:8px;transition:color .25s ease}
-    .cat-card:hover .cat-name{color:#ffffff}
-    .cat-count-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#64748b;background:#f1f5f9;padding:3px 10px;border-radius:999px;transition:background-color .25s ease,color .25s ease}
-    .cat-card:hover .cat-count-pill{background:rgba(255,255,255,.12);color:#e2e8f0}
-    @media (max-width:1024px) and (min-width:769px){
-        .cat-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-    }
-    @media (max-width:768px){
-        .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-        .cat-card{padding:20px 12px}
-        .cat-card:last-child:nth-child(odd){grid-column:span 2;flex-direction:row;text-align:left;justify-content:flex-start;gap:16px;padding:18px 20px}
-        .cat-card:last-child:nth-child(odd) .cat-icon-box{margin-bottom:0}
-        .cat-card:last-child:nth-child(odd) .cat-info{align-items:flex-start}
-    }
-</style>
-<section class="border-y border-line bg-surface-alt">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div data-reveal class="cat-sec-head">
-            <div>
-                <p class="cat-sec-eyebrow">Telusuri</p>
-                <h2 class="h2 font-display mt-1.5 font-bold tracking-tight">Kategori Produk</h2>
-            </div>
-            <a href="{{ route('produk.index') }}" class="cat-sec-all">Lihat Semua &rarr;</a>
-        </div>
-        <div data-stagger="70" class="cat-grid">
-            @foreach ($kategori as $k)
-                @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
-                <a href="{{ route('kategori.show', $k) }}" class="cat-card">
-                    <span class="cat-icon-box">
-                        @if (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
-                        @elseif (str_contains($namaLower, 'eksterior'))
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13m-18 0v4.5a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1V16h11v1.5a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1V13M3 13h18M6.5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
-                        @elseif (str_contains($namaLower, 'interior'))
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 10.2h6.3m4.2 0h6.3M12 14.2V21"/></svg>
-                        @elseif (str_contains($namaLower, 'keamanan') || str_contains($namaLower, 'perlindungan'))
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.2v5.3c0 4.8 3.2 8.9 7.5 10.5 4.3-1.6 7.5-5.7 7.5-10.5V6.2L12 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.2 2 2 4-4"/></svg>
-                        @elseif (str_contains($namaLower, 'lampu') || str_contains($namaLower, 'pencahayaan'))
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>
-                        @else
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-                        @endif
-                    </span>
-                    <div class="cat-info">
-                        <span class="cat-name">{{ $k->nama }}</span>
-                        <span class="cat-count-pill">{{ $k->produk_count }} produk</span>
-                    </div>
-                </a>
-            @endforeach
-        </div>
-    </div>
 </section>
 
 {{-- ============ JASA PEMASANGAN ============ --}}
@@ -208,6 +153,33 @@
             </li>
         @endforeach
     </ol>
+</section>
+
+{{-- ============ TENTANG ============ --}}
+<section id="tentang" class="scroll-mt-20 border-y border-slate-200/70 bg-slate-50/80 bg-automotive-grid">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div class="reveal" data-reveal="left">
+            <p class="eyebrow">Tentang Kami</p>
+            <h2 class="h2 font-display mt-2 font-bold tracking-tight">{{ $site['nama_usaha'] }}</h2>
+            <p class="mt-4 leading-relaxed text-muted">{{ $site['deskripsi'] }}</p>
+            <p class="mt-3 leading-relaxed text-muted">Dengan website ini, pelanggan tidak perlu datang hanya untuk bertanya stok atau memesan lewat chat. Semuanya tercatat rapi: katalog, pesanan, pembayaran, hingga jadwal pemasangan.</p>
+            <div class="mt-6 flex items-start gap-3.5 rounded-2xl border border-slate-200/80 border-l-4 border-l-red-600 bg-white p-4 shadow-sm transition-all hover:shadow-md">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <x-icon name="map-pin" size="h-5 w-5" />
+                </span>
+                <div><p class="text-sm font-semibold text-fg">Lokasi Bengkel &amp; Toko</p><p class="text-sm text-muted">{{ $site['alamat'] }}</p><p class="caption mt-1">Layanan pemasangan hanya tersedia di tempat.</p></div>
+            </div>
+        </div>
+        <div data-stagger="90" class="grid grid-cols-2 gap-4">
+            @foreach ([['Katalog Lengkap', 'Interior, eksterior, audio, lampu, hingga keamanan.', 'cube'], ['Pemasangan Profesional', 'Teknisi berpengalaman, hasil rapi.', 'wrench'], ['Stok Transparan', 'Stok produk selalu diperbarui.', 'chart'], ['Riwayat Tercatat', 'Semua transaksi tersimpan rapi.', 'list']] as [$j, $t, $ik])
+                <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-lg">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-red-50 to-rose-100/70 text-red-600"><x-icon :name="$ik" size="h-6 w-6" /></span>
+                    <p class="mt-3 font-semibold text-fg">{{ $j }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $t }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </section>
 
 @if ($testimoni->isNotEmpty())
