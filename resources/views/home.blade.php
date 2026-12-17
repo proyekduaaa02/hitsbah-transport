@@ -53,15 +53,6 @@
                 </span>
             </div>
         </div>
-
-        <div class="anim-up hidden shrink-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md lg:block" style="--d: 260ms">
-            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot"></span>
-                <span>Booking Online Aktif</span>
-            </div>
-            <p class="mt-1.5 text-sm font-bold text-white">Buka Senin &ndash; Sabtu</p>
-            <p class="text-xs text-slate-300">08.00 &ndash; 17.00 WIB &bull; Bengkel Resmi</p>
-        </div>
     </div>
 </section>
 
