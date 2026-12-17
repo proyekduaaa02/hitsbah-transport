@@ -20,7 +20,7 @@
 
     <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-20">
         <div class="max-w-2xl">
-            <span class="font-display italic anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 pr-4 text-[11px] font-bold uppercase tracking-wider text-red-400 backdrop-blur-md" style="--d: 0ms">
+            <span class="anim-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-400 backdrop-blur-md" style="--d: 0ms">
                 <span class="h-1.5 w-1.5 rounded-full bg-red-500 pulse-dot"></span>
                 TOKO &amp; BENGKEL AKSESORIS MOBIL
             </span>
@@ -31,10 +31,10 @@
                 Beli aksesoris mobil dan pesan jasa pemasangan langsung dari website. Pilih produk, tentukan jadwal pemasangan di bengkel kami, bayar secara digital, lalu pantau statusnya kapan saja.
             </p>
             <div class="hero-cta anim-up mt-7 flex flex-wrap gap-3" style="--d: 240ms">
-                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold italic text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
+                <a href="{{ route('produk.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-500 sm:text-base">
                     Lihat Produk <x-icon name="arrow-right" size="h-5 w-5" />
                 </a>
-                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold italic text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
+                <a href="{{ auth()->check() && auth()->user()->isUser() ? route('user.services.booking') : route('jasa.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:text-base">
                     <x-icon name="wrench" size="h-5 w-5" /> Pesan Jasa
                 </a>
             </div>
@@ -61,7 +61,7 @@
     <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div class="reveal" data-reveal="left">
             <p class="eyebrow">Tentang Kami</p>
-            <h2 class="h2 mt-2">{{ $site['nama_usaha'] }}</h2>
+            <h2 class="h2 font-display mt-2 font-bold tracking-tight">{{ $site['nama_usaha'] }}</h2>
             <p class="mt-4 leading-relaxed text-muted">{{ $site['deskripsi'] }}</p>
             <p class="mt-3 leading-relaxed text-muted">Dengan website ini, pelanggan tidak perlu datang hanya untuk bertanya stok atau memesan lewat chat. Semuanya tercatat rapi: katalog, pesanan, pembayaran, hingga jadwal pemasangan.</p>
             <div class="mt-6 flex items-start gap-3.5 rounded-2xl border border-slate-200/80 border-l-4 border-l-red-600 bg-white p-4 shadow-sm transition-all hover:shadow-md">
@@ -86,7 +86,7 @@
 {{-- ============ PRODUK UNGGULAN ============ --}}
 <section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
     <div data-reveal class="shopee-section-head flex flex-wrap items-end justify-between gap-4">
-        <div><p class="eyebrow">Pilihan Terbaik</p><h2 class="h2 mt-2">Produk Unggulan</h2></div>
+        <div><p class="eyebrow">Pilihan Terbaik</p><h2 class="h2 font-display mt-2 font-bold tracking-tight">Produk Unggulan</h2></div>
         <a href="{{ route('produk.index') }}" class="btn btn-outline">Semua Produk <x-icon name="arrow-right" size="h-4 w-4" /></a>
     </div>
     @if ($produkUnggulan->isEmpty())
@@ -132,7 +132,7 @@
         <div data-reveal class="cat-sec-head">
             <div>
                 <p class="cat-sec-eyebrow">Telusuri</p>
-                <h2 class="h2 mt-1.5">Kategori Produk</h2>
+                <h2 class="h2 font-display mt-1.5 font-bold tracking-tight">Kategori Produk</h2>
             </div>
             <a href="{{ route('produk.index') }}" class="cat-sec-all">Lihat Semua &rarr;</a>
         </div>
@@ -168,7 +168,7 @@
 {{-- ============ JASA PEMASANGAN ============ --}}
 <section class="shopee-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
     <div data-reveal class="shopee-section-head flex flex-wrap items-end justify-between gap-4">
-        <div><p class="eyebrow">Layanan Kami</p><h2 class="h2 mt-2">Jasa Pemasangan Profesional</h2><p class="mt-2 max-w-xl text-sm text-muted">Pemasangan dilakukan di bengkel HITSBAH Transport. Pilih jasa, tentukan jadwal, lalu datang sesuai waktu yang dipilih.</p></div>
+        <div><p class="eyebrow">Layanan Kami</p><h2 class="h2 font-display mt-2 font-bold tracking-tight">Jasa Pemasangan Profesional</h2><p class="mt-2 max-w-xl text-sm text-muted">Pemasangan dilakukan di bengkel HITSBAH Transport. Pilih jasa, tentukan jadwal, lalu datang sesuai waktu yang dipilih.</p></div>
         <a href="{{ route('jasa.index') }}" class="btn btn-outline">Lihat Semua Jasa <x-icon name="arrow-right" size="h-4 w-4" /></a>
     </div>
     <div data-stagger="80" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -182,7 +182,7 @@
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="reveal mx-auto max-w-2xl text-center">
             <p class="text-xs font-bold uppercase tracking-widest text-red-400">Mengapa Kami</p>
-            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Keunggulan {{ $site['site_name'] }}</h2>
+            <h2 class="font-display mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Keunggulan {{ $site['site_name'] }}</h2>
         </div>
         <div data-stagger="90" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([['shield', 'Produk Berkualitas', 'Aksesoris dipilih dengan standar kualitas yang jelas.'], ['wrench', 'Pemasangan Profesional', 'Dikerjakan teknisi berpengalaman di bengkel kami.'], ['calendar', 'Booking Mudah', 'Pilih jadwal pemasangan yang tersedia secara online.'], ['credit-card', 'Pembayaran Praktis', 'QRIS & e-wallet dengan verifikasi cepat dari admin.']] as [$ik, $j, $t])
@@ -198,12 +198,12 @@
 
 {{-- ============ PROSES PEMESANAN ============ --}}
 <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="reveal mx-auto max-w-2xl text-center"><p class="eyebrow">Cara Pemesanan</p><h2 class="h2 mt-2">Pesan dalam 5 Langkah</h2></div>
+    <div class="reveal mx-auto max-w-2xl text-center"><p class="eyebrow">Cara Pemesanan</p><h2 class="h2 font-display mt-2 font-bold tracking-tight">Pesan dalam 5 Langkah</h2></div>
     <ol data-stagger="90" class="relative mt-10 grid gap-4 md:grid-cols-5">
         <div class="pointer-events-none absolute left-[10%] right-[10%] top-11 z-0 hidden h-0.5 bg-gradient-to-r from-red-200 via-red-400 to-red-200 lg:block" aria-hidden="true"></div>
         @foreach (['Daftar / Login', 'Pilih Produk atau Jasa', 'Checkout & Pilih Jadwal', 'Bayar & Unggah Bukti', 'Diverifikasi & Diproses'] as $i => $langkah)
             <li class="reveal relative z-10 card p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <span class="font-display tabular-nums mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-red-50">{{ $i + 1 }}</span>
+                <span class="tabular-nums mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-red-50">{{ $i + 1 }}</span>
                 <p class="mt-3 text-sm font-semibold text-fg">{{ $langkah }}</p>
             </li>
         @endforeach
@@ -244,7 +244,7 @@
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div data-reveal class="mx-auto max-w-2xl text-center">
             <p class="ts-eyebrow">Testimoni</p>
-            <h2 class="h2 mt-2">Kata Pelanggan Kami</h2>
+            <h2 class="h2 font-display mt-2 font-bold tracking-tight">Kata Pelanggan Kami</h2>
             <p class="mt-2 text-sm text-muted">Pengalaman nyata pelanggan yang berbelanja aksesoris dan memasang langsung di bengkel kami.</p>
             <div class="ts-rating-pill">
                 <span style="color:#f59e0b;font-size:15px;line-height:1;">&#9733;</span>
@@ -303,7 +303,7 @@
         <h2 class="font-display italic relative z-10 pr-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Siap Upgrade Mobil Anda?</h2>
         <p class="relative z-10 mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">Pilih aksesoris favorit dan booking jadwal pemasangan sekarang juga.</p>
         <div class="relative z-10 mt-7 flex flex-wrap justify-center gap-3">
-            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 font-bold italic transition-all duration-300 hover:-translate-y-0.5">Belanja Sekarang</a>
+            <a href="{{ route('produk.index') }}" class="btn btn-primary px-6 py-3 transition-all duration-300 hover:-translate-y-0.5">Belanja Sekarang</a>
             @guest<a href="{{ route('register') }}" class="btn border border-white/30 bg-transparent px-6 py-3 text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">Buat Akun Gratis</a>@endguest
         </div>
     </div>

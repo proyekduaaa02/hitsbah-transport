@@ -52,7 +52,7 @@
 
     <div class="cat-head flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="cat-title section-title">{{ $kategoriAktif ? $kategoriAktif->nama : 'Katalog Produk' }}</h1>
+            <h1 class="cat-title section-title font-display font-bold tracking-tight">{{ $kategoriAktif ? $kategoriAktif->nama : 'Katalog Produk' }}</h1>
             <p class="cat-desc mt-1 text-sm text-ink-500">{{ $kategoriAktif?->deskripsi ?? 'Temukan aksesoris mobil terbaik untuk kendaraan Anda.' }}</p>
         </div>
         <p class="cat-count text-sm text-ink-500">{{ $produk->count() }} produk ditemukan</p>
