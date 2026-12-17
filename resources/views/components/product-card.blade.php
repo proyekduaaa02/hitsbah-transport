@@ -6,21 +6,21 @@
     $placeholder = file_exists(public_path("images/placeholders/{$slug}.svg")) ? $slug : 'default';
 @endphp
 
-<article class="product-card group relative flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200/70 hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] sm:p-3.5">
-    <a href="{{ route('produk.show', $produk) }}" class="relative mb-3 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 p-4 sm:p-5" aria-label="Lihat detail {{ $produk->nama }}">
+<article class="product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200/70 hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)]">
+    <a href="{{ route('produk.show', $produk) }}" class="relative aspect-[4/3] w-full overflow-hidden bg-slate-100" aria-label="Lihat detail {{ $produk->nama }}">
         @if ($produk->stok > 0 && $produk->stok <= 5)
             <span class="absolute right-2 top-2 z-10 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
                 Sisa {{ $produk->stok }}
             </span>
         @endif
         @if ($produk->gambar_url)
-            <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama }}" loading="lazy" decoding="async" class="h-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply drop-shadow-[0_10px_14px_rgba(15,23,42,0.12)] transition-transform duration-300 group-hover:scale-105">
+            <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105">
         @else
-            <img src="{{ asset("images/placeholders/{$placeholder}.svg") }}" alt="Ilustrasi {{ $produk->nama }}" loading="lazy" decoding="async" class="h-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply drop-shadow-[0_10px_14px_rgba(15,23,42,0.12)] transition-transform duration-300 group-hover:scale-105">
+            <img src="{{ asset("images/placeholders/{$placeholder}.svg") }}" alt="Ilustrasi {{ $produk->nama }}" loading="lazy" decoding="async" class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105">
         @endif
     </a>
 
-    <div class="flex flex-1 flex-col">
+    <div class="flex flex-1 flex-col p-3.5 sm:p-4">
         <h3 class="line-clamp-2 min-h-[2.6rem] text-left text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-red-600 sm:text-[15px] lg:text-center lg:text-base">
             <a href="{{ route('produk.show', $produk) }}">{{ $produk->nama }}</a>
         </h3>
