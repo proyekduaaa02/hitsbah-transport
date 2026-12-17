@@ -31,7 +31,7 @@
     <section class="card">
         <div class="border-b border-ink-100 px-5 py-4"><h2 class="font-semibold text-ink-900">Stok Menipis</h2></div>
         @forelse ($stokMenipis as $p)
-            <a href="{{ route('superadmin.products.edit', $p) }}" class="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3 last:border-0 hover:bg-ink-50"><div class="min-w-0"><p class="truncate text-sm font-semibold text-ink-900">{{ $p->nama }}</p><p class="text-xs text-ink-500">{{ $p->kategori->nama }}</p></div><span class="rounded-full {{ $p->stok == 0 ? 'bg-accent-soft text-accent' : 'bg-accent-soft text-accent' }} px-2.5 py-0.5 text-xs font-bold">{{ $p->stok }}</span></a>
+            <a href="{{ route('superadmin.products.edit', $p) }}" class="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3 last:border-0 hover:bg-ink-50"><div class="min-w-0"><p class="truncate text-sm font-semibold text-ink-900">{{ $p->nama }}</p><p class="text-xs text-ink-500">{{ $p->kategori->nama }}</p></div><span class="rounded-full {{ $p->stok <= 0 ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700' }} px-2.5 py-0.5 text-xs font-bold">{{ $p->stok }}</span></a>
         @empty
             <x-empty-state icon="check" title="Stok aman" text="Tidak ada produk dengan stok menipis." class="py-8!" />
         @endforelse

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ManageController;
 use App\Http\Requests\ProductRequest;
 use App\Models\Kategori;
 use App\Models\Produk;
+use App\Services\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -54,7 +55,8 @@ class SuperAdminProductController extends ManageController
             $data['gambar'] = $this->storeAsWebp($request->file('gambar'));
         }
 
-        Produk::create($data);
+        $product = Produk::create($data);
+        AdminNotificationService::checkAndNotifyStock($product);
         Produk::clearCache();
         Kategori::clearCache();
         Cache::forget('superadmin_dashboard_stats');
@@ -82,6 +84,8 @@ class SuperAdminProductController extends ManageController
         }
 
         $product->update($data);
+        $product->refresh();
+        AdminNotificationService::checkAndNotifyStock($product);
         Produk::clearCache();
         Kategori::clearCache();
         Cache::forget('superadmin_dashboard_stats');

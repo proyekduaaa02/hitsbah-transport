@@ -117,6 +117,8 @@
         .adm-cat-payment{background:#ecfdf5;color:#059669}
         .adm-cat-booking{background:#f5f3ff;color:#7c3aed}
         .adm-cat-review{background:#fffbeb;color:#d97706}
+        .adm-cat-stock-empty{background:#fef2f2;color:#dc2626}
+        .adm-cat-stock-low{background:#fffbeb;color:#d97706}
         .adm-notif-body{min-width:0;flex:1}
         .adm-notif-title{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.35}
         .adm-notif-msg{margin-top:2px;font-size:12px;color:#475569;line-height:1.4}
@@ -234,6 +236,8 @@
                                             'admin_payment' => 'adm-cat-payment',
                                             'admin_booking' => 'adm-cat-booking',
                                             'admin_review' => 'adm-cat-review',
+                                            'stock_empty' => 'adm-cat-stock-empty',
+                                            'stock_low' => 'adm-cat-stock-low',
                                             default => 'adm-cat-order',
                                         };
                                     @endphp
@@ -245,6 +249,10 @@
                                                 <x-icon name="calendar" size="h-4 w-4" />
                                             @elseif ($an->type === 'admin_review')
                                                 <x-icon name="chat" size="h-4 w-4" />
+                                            @elseif ($an->type === 'stock_empty')
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>
+                                            @elseif ($an->type === 'stock_low')
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
                                             @else
                                                 <x-icon name="list" size="h-4 w-4" />
                                             @endif
@@ -360,6 +368,12 @@
                 }
                 if (type === 'admin_review') {
                     return { cls: 'adm-cat-review', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' };
+                }
+                if (type === 'stock_empty') {
+                    return { cls: 'adm-cat-stock-empty', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>' };
+                }
+                if (type === 'stock_low') {
+                    return { cls: 'adm-cat-stock-low', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>' };
                 }
                 return { cls: 'adm-cat-order', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>' };
             }

@@ -89,6 +89,8 @@ class OrderService
                 ]);
 
                 $produk->decrement('stok', $cartItem->jumlah);
+                $produk->refresh();
+                AdminNotificationService::checkAndNotifyStock($produk);
                 $total += $subtotal;
             }
 
