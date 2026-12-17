@@ -6,7 +6,7 @@
 
 <style>
     .auth-wrapper{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;padding:48px 16px;min-height:640px;width:100%;background:#020617}
-    .auth-container{position:relative;z-index:10;width:100%;max-width:900px;min-height:560px;background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.45);color:#111827;opacity:1 !important;visibility:visible !important}
+    .auth-container{position:relative;z-index:10;width:100%;max-width:900px;min-height:560px;background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.35);color:#111827;opacity:1 !important;visibility:visible !important}
     .auth-form-box{position:absolute;top:0;left:0;width:50%;height:100%;min-height:560px;overflow-y:auto;transition:transform .6s ease-in-out,opacity .6s ease-in-out}
     .auth-form-box form{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:36px 48px}
     .auth-signin{z-index:2;opacity:1}
@@ -83,10 +83,8 @@
 </style>
 
 <div class="auth-wrapper">
-    <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-35 blur-[2px]">
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-red-950/60" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-red-600/20 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-slate-700/20 blur-3xl" aria-hidden="true"></div>
+    <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full scale-100 object-cover object-center opacity-85">
+    <div class="pointer-events-none absolute inset-0 bg-slate-950/45" style="background-image: radial-gradient(circle at center, transparent 35%, rgba(2, 6, 23, 0.55) 100%);" aria-hidden="true"></div>
     <div id="auth-container" class="auth-container {{ $daftar ? 'right-panel-active' : '' }}" data-url-login="{{ route('login') }}" data-url-register="{{ route('register') }}">
         <div class="auth-tabs">
             <a href="{{ route('login') }}" class="auth-tab" data-auth-switch="login">MASUK</a>
