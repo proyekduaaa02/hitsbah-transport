@@ -3,7 +3,6 @@
         ['Home', route('home'), request()->routeIs('home'), 'home'],
         ['Produk', route('produk.index'), request()->routeIs('produk.*', 'kategori.*'), 'produk'],
         ['Jasa Pemasangan', route('jasa.index'), request()->routeIs('jasa.*'), 'jasa'],
-        ['Tentang', route('home').'#tentang', false, 'tentang'],
     ];
     $user = auth()->user();
     $notifList = $navNotifications ?? [];

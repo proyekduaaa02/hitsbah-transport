@@ -35,11 +35,10 @@
             ['Home', route('home'), request()->routeIs('home'), 'home'],
             ['Produk', route('produk.index'), request()->routeIs('produk.*', 'kategori.*'), 'produk'],
             ['Jasa', route('jasa.index'), request()->routeIs('jasa.*'), 'jasa'],
-            ['Tentang', route('home').'#tentang', false, 'tentang'],
         ];
     @endphp
     <div id="mobile-bottom-nav" class="fixed bottom-4 left-4 right-4 z-50 flex justify-center pointer-events-none md:hidden">
-        <nav aria-label="Navigasi Bawah" class="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full shadow-[0_12px_32px_-4px_rgba(15,23,42,0.18)] px-2.5 py-1.5 grid grid-cols-4 items-end">
+        <nav aria-label="Navigasi Bawah" class="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full shadow-[0_12px_32px_-4px_rgba(15,23,42,0.18)] px-2.5 py-1.5 grid grid-cols-3 items-end">
             @foreach ($bottomNavItems as [$bLabel, $bUrl, $bAktif, $bIkon])
                 @if ($bAktif)
                     <a href="{{ $bUrl }}" class="relative flex flex-col items-center justify-end pb-1.5 text-center no-underline" aria-current="page">
