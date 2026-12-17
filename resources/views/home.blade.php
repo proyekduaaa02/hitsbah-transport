@@ -66,13 +66,13 @@
             <span class="h-[2px] flex-1 bg-gradient-to-l from-transparent via-red-300 to-red-500/70"></span>
         </div>
 
-        <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+        <div data-stagger="70" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             @foreach ($kategori as $k)
                 @php $namaLower = \Illuminate\Support\Str::lower($k->nama); @endphp
-                <a href="{{ route('kategori.show', $k) }}" class="group flex flex-col items-center text-center">
-                    <span class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-100/75 p-3 transition-colors duration-200 group-hover:bg-slate-200/60">
+                <a href="{{ route('kategori.show', $k) }}" class="group flex flex-col items-center rounded-2xl border border-transparent bg-slate-50/70 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-red-200/80 hover:bg-white hover:shadow-lg hover:shadow-slate-900/5 sm:p-3">
+                    <span class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-white p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.04)] sm:aspect-[5/4] sm:p-5">
                         @if (! empty($k->preview_gambar_url))
-                            <img src="{{ $k->preview_gambar_url }}" alt="{{ $k->nama }}" loading="lazy" decoding="async" class="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105">
+                            <img src="{{ $k->preview_gambar_url }}" alt="{{ $k->nama }}" loading="lazy" decoding="async" class="h-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110">
                         @elseif (str_contains($namaLower, 'audio') || str_contains($namaLower, 'elektronik'))
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
                         @elseif (str_contains($namaLower, 'eksterior'))
@@ -87,7 +87,8 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
                         @endif
                     </span>
-                    <span class="mt-3 text-center text-sm font-bold text-slate-900 transition-colors group-hover:text-red-600">{{ $k->nama }}</span>
+                    <span class="mt-3 line-clamp-2 text-center text-xs font-bold leading-snug text-slate-800 transition-colors group-hover:text-red-600 sm:text-sm">{{ $k->nama }}</span>
+                    <span class="mt-1.5 h-[2px] w-6 scale-x-0 rounded-full bg-red-500 opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100"></span>
                 </a>
             @endforeach
         </div>
