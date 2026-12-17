@@ -97,12 +97,13 @@
 
 {{-- ============ PRODUK UNGGULAN ============ --}}
 <section class="mx-auto max-w-7xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
-    <div data-reveal class="mb-5 flex items-center justify-between gap-3 sm:mb-6">
-        <div class="flex items-center gap-3">
-            <h2 class="font-display text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">Produk Unggulan</h2>
-            <span class="hidden h-[2px] w-12 rounded-full bg-gradient-to-r from-red-500 to-transparent sm:inline-block"></span>
+    <div data-reveal class="mb-5 flex items-center justify-between gap-3 sm:mb-6 lg:relative lg:justify-center">
+        <div class="flex items-center gap-3 lg:w-full lg:max-w-md lg:justify-center">
+            <span class="hidden h-px flex-1 bg-slate-200 lg:block"></span>
+            <h2 class="font-display shrink-0 text-lg font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-center">Produk Unggulan</h2>
+            <span class="hidden h-px flex-1 bg-slate-200 lg:block"></span>
         </div>
-        <a href="{{ route('produk.index') }}" class="shrink-0 whitespace-nowrap text-xs font-semibold text-red-600 transition hover:text-red-700 sm:text-sm">Lihat Semua &rarr;</a>
+        <a href="{{ route('produk.index') }}" class="shrink-0 whitespace-nowrap text-xs font-semibold text-red-600 transition hover:text-red-700 sm:text-sm lg:absolute lg:right-0">Lihat Semua &rarr;</a>
     </div>
     @if ($produkUnggulan->isEmpty())
         <x-empty-state class="mt-8" icon="cube" title="Produk belum tersedia" text="Katalog produk akan segera ditampilkan." />

@@ -21,11 +21,11 @@
     </a>
 
     <div class="flex flex-1 flex-col">
-        <h3 class="line-clamp-2 min-h-[2.4rem] text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-red-600 sm:text-sm">
+        <h3 class="line-clamp-2 min-h-[2.4rem] text-left text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-red-600 sm:text-sm lg:text-center">
             <a href="{{ route('produk.show', $produk) }}">{{ $produk->nama }}</a>
         </h3>
 
-        <div class="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500 sm:text-xs">
+        <div class="mt-1.5 flex items-center justify-start gap-1.5 text-[11px] text-slate-500 sm:text-xs lg:justify-center">
             <span class="text-amber-500">&#9733;</span>
             <span class="font-semibold text-slate-700">{{ $ratingNilai }}</span>
             <span>&bull;</span>
@@ -37,7 +37,7 @@
         </div>
 
         <div class="mt-auto flex flex-col gap-2.5 border-t border-slate-100 pt-3">
-            <p class="text-sm font-extrabold tabular-nums text-slate-900 sm:text-base">{{ rupiah($produk->harga) }}</p>
+            <p class="text-left text-sm font-extrabold tabular-nums text-slate-900 sm:text-base lg:text-center">{{ rupiah($produk->harga) }}</p>
 
             @if ($bisaBeli)
                 @auth
