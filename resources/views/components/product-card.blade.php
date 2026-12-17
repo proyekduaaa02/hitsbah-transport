@@ -46,7 +46,7 @@
         <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
             <div class="min-w-0">
                 <span class="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Harga</span>
-                <p class="whitespace-nowrap text-base font-extrabold tracking-tight tabular-nums text-red-600 sm:text-lg">{{ rupiah($produk->harga) }}</p>
+                <p class="font-display whitespace-nowrap text-base font-extrabold tracking-tight tabular-nums text-red-600 sm:text-lg">{{ rupiah($produk->harga) }}</p>
             </div>
             @if ($bisaBeli)
                 @auth

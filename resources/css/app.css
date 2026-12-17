@@ -1,4 +1,3 @@
-@import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -29,7 +28,8 @@
 }
 
 @theme inline {
-    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
     /* token semantik */
     --color-primary: var(--primary);
@@ -80,12 +80,19 @@
     body {
         background: var(--background);
         color: var(--text);
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        -webkit-font-smoothing: antialiased;
         @apply font-sans antialiased;
     }
 
-    h1, h2, h3, h4 {
-        letter-spacing: -0.02em;
+    h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.025em;
         text-wrap: balance;
+    }
+
+    h1, h2 {
+        letter-spacing: -0.03em;
     }
 
     img {

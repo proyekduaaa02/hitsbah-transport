@@ -20,5 +20,8 @@
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
 <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script>document.documentElement.classList.add('js');</script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

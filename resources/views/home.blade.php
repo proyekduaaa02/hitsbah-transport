@@ -203,7 +203,7 @@
         <div class="pointer-events-none absolute left-[10%] right-[10%] top-11 z-0 hidden h-0.5 bg-gradient-to-r from-red-200 via-red-400 to-red-200 lg:block" aria-hidden="true"></div>
         @foreach (['Daftar / Login', 'Pilih Produk atau Jasa', 'Checkout & Pilih Jadwal', 'Bayar & Unggah Bukti', 'Diverifikasi & Diproses'] as $i => $langkah)
             <li class="reveal relative z-10 card p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-red-50">{{ $i + 1 }}</span>
+                <span class="font-display tabular-nums mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-red-50">{{ $i + 1 }}</span>
                 <p class="mt-3 text-sm font-semibold text-fg">{{ $langkah }}</p>
             </li>
         @endforeach
