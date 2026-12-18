@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'fintar/webhook',
+            'midtrans/notification',
         ]);
 
         // Pengguna yang sudah login diarahkan ke dashboard sesuai role-nya.

@@ -59,6 +59,13 @@
                 <h2 class="font-semibold text-ink-900">Metode Pembayaran</h2>
                 <div class="mt-3 space-y-3">
                     <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
+                        <input type="radio" name="metode_pembayaran" value="midtrans" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran') === 'midtrans')>
+                        <div class="checkout-pay-text">
+                            <p class="font-semibold text-ink-900">Bayar Online Otomatis via Midtrans (QRIS &amp; E-Wallet)</p>
+                            <p class="mt-0.5 text-xs text-ink-500">Langsung diarahkan ke halaman pembayaran Midtrans dan terverifikasi otomatis.</p>
+                        </div>
+                    </label>
+                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
                         <input type="radio" name="metode_pembayaran" value="fintar" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran') === 'fintar')>
                         <div class="checkout-pay-text">
                             <p class="font-semibold text-ink-900">Bayar Online Otomatis via Fintar (QRIS &amp; Virtual Account)</p>

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Pembayaran extends Model
 {
     public const METODE = [
+        'midtrans' => 'Midtrans (QRIS & E-Wallet)',
         'fintar' => 'Fintar (QRIS & Virtual Account)',
         'qris' => 'QRIS',
         'dana' => 'DANA',

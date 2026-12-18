@@ -36,6 +36,16 @@
                 @error('metode')<p class="form-error">{{ $message }}</p>@enderror
             </fieldset>
 
+            <div x-show="metode === 'midtrans'" x-cloak class="fintar-info-box">
+                <div class="fintar-info-head">
+                    <span class="fintar-info-badge">OTOMATIS</span>
+                    <span class="fintar-info-title">Midtrans (QRIS &amp; E-Wallet)</span>
+                </div>
+                <p class="fintar-info-desc">
+                    Pembayaran otomatis via QRIS &amp; e-wallet (GoPay, ShopeePay) lewat Midtrans. Nominal <strong>Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</strong> terisi otomatis dan status pesanan terverifikasi tanpa unggah bukti manual.
+                </p>
+            </div>
+
             <div x-show="metode === 'fintar'" x-cloak class="fintar-info-box">
                 <div class="fintar-info-head">
                     <span class="fintar-info-badge">OTOMATIS</span>
@@ -46,7 +56,7 @@
                 </p>
             </div>
 
-            <div x-show="metode && metode !== 'tunai' && metode !== 'fintar'" x-cloak class="space-y-4">
+            <div x-show="metode && metode !== 'tunai' && metode !== 'fintar' && metode !== 'midtrans'" x-cloak class="space-y-4">
                 <div class="rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4 text-sm">
                     <p class="font-semibold text-ink-900">Petunjuk Pembayaran</p>
                     <p class="mt-1 whitespace-pre-line text-ink-600">{{ $site['info_pembayaran'] ?? 'Hubungi admin untuk informasi pembayaran.' }}</p>
@@ -54,7 +64,7 @@
                 </div>
                 <div>
                     <label for="bukti_pembayaran" class="form-label">Bukti Pembayaran <span class="text-brand-600">*</span></label>
-                    <input id="bukti_pembayaran" type="file" name="bukti_pembayaran" accept="image/png,image/jpeg,image/webp" :required="metode !== '' && metode !== 'tunai' && metode !== 'fintar'" @change="pilih($event)" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-700">
+                    <input id="bukti_pembayaran" type="file" name="bukti_pembayaran" accept="image/png,image/jpeg,image/webp" :required="metode !== '' && metode !== 'tunai' && metode !== 'fintar' && metode !== 'midtrans'" @change="pilih($event)" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-700">
                     <p class="mt-1 text-xs text-ink-500">Format JPG, PNG, atau WEBP. Maksimal 3 MB.</p>
                     @error('bukti_pembayaran')<p class="form-error">{{ $message }}</p>@enderror
                     <img x-show="preview" :src="preview" alt="Pratinjau bukti pembayaran" class="mt-3 max-h-64 rounded-lg border border-ink-100">
@@ -63,7 +73,7 @@
 
             <div x-show="metode === 'tunai'" x-cloak><x-alert type="info">Anda akan membayar langsung di <strong>{{ $site['alamat'] }}</strong>. Admin akan memverifikasi pembayaran setelah uang diterima.</x-alert></div>
 
-            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode" x-text="metode === 'fintar' ? 'Lanjutkan Bayar via Fintar (QRIS Dinamis) →' : 'Kirim Pembayaran'">Kirim Pembayaran</button>
+            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode" x-text="metode === 'midtrans' ? 'Lanjutkan Bayar via Midtrans →' : (metode === 'fintar' ? 'Lanjutkan Bayar via Fintar (QRIS Dinamis) →' : 'Kirim Pembayaran')">Kirim Pembayaran</button>
         </form>
 
         <aside class="card h-fit p-5">

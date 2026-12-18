@@ -7,6 +7,7 @@ use App\Models\Pembayaran;
 use App\Models\UserNotification;
 use App\Services\AdminNotificationService;
 use App\Services\FintarService;
+use App\Services\MidtransService;
 use App\Services\PaymentService;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +21,8 @@ class PaymentController extends Controller
 {
     public function __construct(
         private PaymentService $payments,
-        private FintarService $fintar
+        private FintarService $fintar,
+        private MidtransService $midtrans
     ) {
     }
 
@@ -96,6 +98,49 @@ class PaymentController extends Controller
             } catch (Throwable $e) {
                 return redirect()->route('user.payment.show', $order->id_order)
                     ->with('error', 'Gagal membuat pembayaran Fintar: '.$e->getMessage());
+            }
+        }
+
+        if ($request->input('metode') === 'midtrans') {
+            if ($order->pembayaran && ! in_array($order->pembayaran->status, ['ditolak'], true)) {
+                return redirect()->route('user.orders.show', $order->id_order)
+                    ->with('error', 'Pembayaran untuk pesanan ini sudah dibuat.');
+            }
+
+            try {
+                $snap = $this->midtrans->createTransaction($order);
+
+                Pembayaran::updateOrCreate(
+                    ['id_order' => $order->id_order],
+                    [
+                        'metode' => 'midtrans',
+                        'external_id' => $snap['order_id'],
+                        'payment_url' => $snap['redirect_url'],
+                        'gateway_reference' => $snap['token'],
+                        'total_pembayaran' => $order->total_pembayaran,
+                        'status' => 'pending',
+                        'bukti_pembayaran' => null,
+                        'tanggal_bayar' => now(),
+                        'catatan' => null,
+                        'rejection_reason' => null,
+                    ]
+                );
+
+                UserNotification::create([
+                    'user_id' => $request->user()->id_user,
+                    'order_id' => $order->id_order,
+                    'target_url' => route('user.orders.show', $order->id_order),
+                    'title' => 'Pembayaran Non-Tunai #'.$order->kode.' Tercatat',
+                    'message' => 'Pembayaran non-tunai via Midtrans untuk pesanan '.$order->kode.' telah tercatat. Pantau status pesanan Anda di menu Pesanan Saya.',
+                    'type' => 'payment_submitted',
+                    'is_read' => false,
+                ]);
+                Cache::forget('nav_user_'.$request->user()->id_user);
+
+                return redirect()->away($snap['redirect_url']);
+            } catch (Throwable $e) {
+                return redirect()->route('user.payment.show', $order->id_order)
+                    ->with('error', 'Gagal membuat pembayaran Midtrans: '.$e->getMessage());
             }
         }
 
@@ -268,5 +313,40 @@ class PaymentController extends Controller
             return redirect()->route('user.orders.show', $order->id_order)
                 ->with('error', 'Gagal memeriksa status Fintar: '.$e->getMessage());
         }
+    }
+
+    public function checkMidtransStatus(Request $request, int $order): RedirectResponse|JsonResponse
+    {
+        $order = $request->user()->orders()->with('pembayaran')->findOrFail($order);
+        $pembayaran = $order->pembayaran;
+
+        $kembali = fn (string $tipe, string $pesan) => $request->expectsJson()
+            ? response()->json(['status' => $tipe, 'message' => $pesan])
+            : redirect()->route('user.orders.show', $order->id_order)->with($tipe, $pesan);
+
+        if (! $pembayaran || $pembayaran->metode !== 'midtrans' || ! $pembayaran->external_id) {
+            return $kembali('error', 'Pesanan ini tidak menggunakan pembayaran Midtrans.');
+        }
+
+        if (in_array($pembayaran->status, ['diverifikasi', 'berhasil'], true)) {
+            return $kembali('success', 'Pembayaran sudah terverifikasi.');
+        }
+
+        try {
+            $result = $this->midtrans->checkStatus($pembayaran->external_id);
+            $hasil = $this->midtrans->applyStatus(
+                $pembayaran,
+                (string) ($result->transaction_status ?? ''),
+                (string) ($result->fraud_status ?? 'accept')
+            );
+        } catch (Throwable $e) {
+            return $kembali('error', 'Gagal memeriksa status Midtrans: '.$e->getMessage());
+        }
+
+        return match ($hasil) {
+            'paid' => $kembali('success', 'Pembayaran berhasil diverifikasi via Midtrans. Pesanan Anda sedang diproses.'),
+            'failed' => $kembali('error', 'Transaksi Midtrans gagal atau kedaluwarsa. Silakan buat pembayaran ulang.'),
+            default => $kembali('info', 'Pembayaran belum diterima. Selesaikan pembayaran di halaman Midtrans, lalu cek lagi.'),
+        };
     }
 }

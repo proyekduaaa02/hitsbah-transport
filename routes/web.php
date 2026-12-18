@@ -13,6 +13,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\FintarWebhookController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -61,6 +62,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::post('/profile/password-otp', [ProfileController::class, 'sendPasswordOtp'])->middleware(['auth', 'throttle:5,1'])->name('profile.password.otp');
 Route::post('/profile/password-otp/verify', [ProfileController::class, 'verifyPasswordOtp'])->middleware(['auth', 'throttle:10,1'])->name('profile.password.otp.verify');
 Route::post('/fintar/webhook', [FintarWebhookController::class, 'handle'])->name('fintar.webhook');
+Route::post('/midtrans/notification', [MidtransNotificationController::class, 'handle'])->name('midtrans.notification');
 
 /*
 |--------------------------------------------------------------------------
@@ -89,6 +91,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::post('/payment/{order}', [PaymentController::class, 'store'])->name('payment.store');
     Route::get('/payment/{order}/fintar-qris', [PaymentController::class, 'showFintarQris'])->name('payment.fintar.qris');
     Route::match(['get', 'post'], '/payment/{order}/fintar-check', [PaymentController::class, 'checkFintarStatus'])->name('payment.fintar.check');
+    Route::match(['get', 'post'], '/payment/{order}/midtrans-check', [PaymentController::class, 'checkMidtransStatus'])->name('payment.midtrans.check');
 
     // Jasa pemasangan
     Route::get('/services', [ServiceBookingController::class, 'index'])->name('services.index');

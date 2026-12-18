@@ -212,6 +212,16 @@
                                 <button type="submit" class="btn btn-outline w-full justify-center">Cek Status Pembayaran</button>
                             </form>
                         </div>
+                    @elseif ($bayar->metode === 'midtrans' && ! in_array($order->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai'], true) && ! in_array($bayar->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai', 'berhasil', 'lunas', 'diverifikasi'], true))
+                        <div class="mt-4 space-y-2">
+                            @if ($bayar->payment_url)
+                                <a href="{{ $bayar->payment_url }}" class="btn btn-primary w-full justify-center">Lanjutkan Pembayaran</a>
+                            @endif
+                            <form method="POST" action="{{ route('user.payment.midtrans.check', $order->id_order) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-outline w-full justify-center">Cek Status Pembayaran</button>
+                            </form>
+                        </div>
                     @elseif ($bayar->status === 'pending' && ! $isRejected)
                         <p class="mt-3 text-xs text-ink-500">Pembayaran Anda sedang diperiksa admin.</p>
                     @endif
