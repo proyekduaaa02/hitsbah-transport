@@ -10,19 +10,21 @@
         'tahun' => 'Tahun '.$laporan['dari']->year,
     ][$periode];
 @endphp
-<form method="GET" class="card mb-6 flex flex-wrap items-end gap-3 p-4">
-    <div>
-        <span class="form-label">Periode</span>
-        <div class="inline-flex rounded-lg border border-ink-200 bg-white p-1" role="radiogroup" aria-label="Periode laporan">
-            @foreach (\App\Services\SalesReportService::PERIODE as $k => $l)
-                <label class="cursor-pointer"><input type="radio" name="periode" value="{{ $k }}" class="peer sr-only" @checked($periode === $k) onchange="this.form.requestSubmit()"><span class="block rounded-md px-4 py-1.5 text-sm font-semibold text-ink-600 transition peer-checked:bg-accent peer-checked:text-white">{{ $l }}</span></label>
-            @endforeach
+<form method="GET" class="card mb-6 flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-wrap items-end gap-4">
+        <div class="w-full lg:w-auto">
+            <span class="form-label">Periode</span>
+            <div class="flex w-full rounded-lg border border-ink-200 bg-white p-1 lg:inline-flex lg:w-auto" role="radiogroup" aria-label="Periode laporan">
+                @foreach (\App\Services\SalesReportService::PERIODE as $k => $l)
+                    <label class="flex-1 cursor-pointer lg:flex-none"><input type="radio" name="periode" value="{{ $k }}" class="peer sr-only" @checked($periode === $k) onchange="this.form.requestSubmit()"><span class="block rounded-md px-4 py-1.5 text-center text-sm font-semibold text-ink-600 transition peer-checked:bg-accent peer-checked:text-white">{{ $l }}</span></label>
+                @endforeach
+            </div>
         </div>
+        <div class="w-full lg:w-auto"><label for="tanggal" class="form-label">Tanggal acuan</label><input id="tanggal" type="date" name="tanggal" value="{{ $acuan->toDateString() }}" class="form-input w-full lg:w-auto" onchange="this.form.requestSubmit()"></div>
     </div>
-    <div><label for="tanggal" class="form-label">Tanggal acuan</label><input id="tanggal" type="date" name="tanggal" value="{{ $acuan->toDateString() }}" class="form-input" onchange="this.form.requestSubmit()"></div>
-    <div class="ml-auto flex items-center gap-4">
-        <div class="text-right"><p class="text-xs uppercase tracking-wider text-ink-500">Menampilkan</p><p class="font-bold text-ink-900">{{ $label }}</p></div>
-        <a href="{{ route('superadmin.reports.pdf', ['periode' => $periode, 'tanggal' => $acuan->toDateString()]) }}" class="btn btn-outline inline-flex items-center gap-2"><x-icon name="download" size="h-4 w-4" /> Ekspor PDF</a>
+    <div class="flex items-center justify-between gap-3 border-t border-gray-100 pt-3 lg:justify-end lg:border-0 lg:pt-0">
+        <div class="text-left lg:text-right"><p class="text-xs uppercase tracking-wider text-ink-500">Menampilkan</p><p class="font-bold text-ink-900">{{ $label }}</p></div>
+        <a href="{{ route('superadmin.reports.pdf', ['periode' => $periode, 'tanggal' => $acuan->toDateString()]) }}" class="btn btn-outline inline-flex shrink-0 items-center gap-2"><x-icon name="download" size="h-4 w-4" /> Ekspor PDF</a>
     </div>
 </form>
 
