@@ -49,6 +49,10 @@
     .auth-error{margin-top:5px;font-size:12px;color:#dc2626}
     .auth-check{display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer}
     .auth-check input{width:16px;height:16px;accent-color:#dc2626}
+    .auth-remember-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .auth-forgot{font-size:12px;font-weight:700;color:#dc2626;text-decoration:none;white-space:nowrap;transition:color .2s}
+    .auth-forgot:hover{color:#b91c1c;text-decoration:underline}
+    .auth-notice{margin-top:14px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:13px;line-height:1.5}
     .auth-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:20px;border:0;border-radius:10px;background:#dc2626;color:#ffffff;font-size:13px;font-weight:800;letter-spacing:.14em;cursor:pointer;box-shadow:0 10px 20px -10px rgba(220,38,38,.7);transition:background-color .2s,transform .1s}
     .auth-btn:hover{background:#b91c1c}
     .auth-btn:active{transform:scale(.98)}
@@ -98,6 +102,7 @@
                 <span class="auth-brand"><span></span>{{ $site['site_name'] }}</span>
                 <h1 class="auth-title">Masuk ke Akun</h1>
                 <p class="auth-sub">Lanjutkan belanja dan pantau jadwal pemasangan Anda.</p>
+                @if (session('status'))<p class="auth-notice">{{ session('status') }}</p>@endif
                 <div class="auth-fields">
                     <div>
                         <label for="login-email" class="sr-only">Email</label>
@@ -115,7 +120,10 @@
                         </div>
                         @if ($errLogin->has('password'))<p class="auth-error">{{ $errLogin->first('password') }}</p>@endif
                     </div>
-                    <label class="auth-check"><input type="checkbox" name="remember" value="1" @checked(! $daftar && old('remember'))> Ingat saya</label>
+                    <div class="auth-remember-row">
+                        <label class="auth-check"><input type="checkbox" name="remember" value="1" @checked(! $daftar && old('remember'))> Ingat saya</label>
+                        <a href="{{ route('password.request') }}" class="auth-forgot">Lupa password?</a>
+                    </div>
                 </div>
                 <button type="submit" class="auth-btn">MASUK</button>
                 <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}" data-auth-switch="register">Daftar sekarang</a></p>
