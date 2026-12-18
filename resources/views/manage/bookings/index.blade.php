@@ -29,7 +29,13 @@
                         <p class="font-semibold text-slate-900">{{ $b->service_names }}</p>
                         <p class="text-slate-500">{{ $b->user->nama }} &middot; &plusmn; {{ $b->total_durasi_label }}</p>
                         <p class="font-medium text-slate-700">{{ tanggal_id($b->jadwal_pemasangan) }} &middot; {{ $b->jadwal_pemasangan->format('H:i') }} WIB</p>
-                        <div class="pt-1"><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></div>
+                        <div class="pt-1">
+                            @if($b->order)
+                                <x-badge :status="$b->order->status_pembayaran" type="pembayaran" />
+                            @else
+                                <span class="text-xs text-slate-400">-</span>
+                            @endif
+                        </div>
                     </div>
                     <div class="mt-3 border-t border-slate-100 pt-2.5">
                         <button type="button" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600" @click="$dispatch('open-modal', 'booking-{{ $b->id_services_booking }}')"><x-icon name="pencil" size="h-4 w-4" /> Atur Jadwal</button>
@@ -51,7 +57,13 @@
                             <span class="text-gray-400">-</span>
                         @endif
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3">
+                        @if($b->order)
+                            <x-badge :status="$b->order->status_pembayaran" type="pembayaran" />
+                        @else
+                            <span class="text-slate-400">-</span>
+                        @endif
+                    </td>
                     <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td>
                     <td class="whitespace-nowrap px-3 py-2.5 text-right sm:px-4 sm:py-3"><button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-modal', 'booking-{{ $b->id_services_booking }}')"><x-icon name="pencil" size="h-4 w-4" /> Atur</button></td>
                 </tr>
@@ -63,8 +75,7 @@
     <x-modal :name="'booking-'.$b->id_services_booking" title="Atur Jadwal Pemasangan" :show="$errors->any() && (int) old('_booking') === $b->id_services_booking">
         <form method="POST" action="{{ route($prefix.'.bookings.update', $b) }}" class="space-y-4" novalidate>
             @csrf @method('PATCH') <input type="hidden" name="_booking" value="{{ $b->id_services_booking }}">
-            <div class="rounded-lg bg-ink-50 p-3 text-sm"><p class="font-semibold text-ink-900">{{ $b->service_names }}</p><p class="text-ink-600">{{ $b->user->nama }} · {{ $b->order->kode }}</p></div>
-            <div>
+            <div class="rounded-lg bg-ink-50 p-3 text-sm"><p class="font-semibold text-ink-900">{{ $b->service_names }}</p><p class="text-ink-600">{{ $b->user?->nama ?? '-' }} · {{ $b->order?->kode ?? '-' }}</p></div>            <div>
                 <label class="form-label" for="status-{{ $b->id_services_booking }}">Status Pemasangan</label>
                 <select id="status-{{ $b->id_services_booking }}" name="status_pemasangan" class="form-input">@foreach (\App\Support\Status::options('pemasangan') as $k => $l)<option value="{{ $k }}" @selected($b->status_pemasangan === $k)>{{ $l }}</option>@endforeach</select>
             </div>
