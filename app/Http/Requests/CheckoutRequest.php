@@ -19,6 +19,7 @@ class CheckoutRequest extends FormRequest
             'tanggal' => ['nullable', 'required_with:services', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(60)->toDateString()],
             'jam' => ['nullable', 'required_with:services', 'date_format:H:i'],
             'metode_pembayaran' => ['nullable', 'in:manual,midtrans'],
+            'midtrans_channel' => ['nullable', 'in:qris,gopay,va_bca,va_bri,va_bni'],
         ];
     }
 

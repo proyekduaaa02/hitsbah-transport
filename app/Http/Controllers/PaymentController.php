@@ -108,15 +108,16 @@ class PaymentController extends Controller
             }
 
             try {
-                $snap = $this->midtrans->createTransaction($order);
+                $channel = (string) $request->input('midtrans_channel', 'qris');
+                $charge = $this->midtrans->charge($order, $channel);
 
                 Pembayaran::updateOrCreate(
                     ['id_order' => $order->id_order],
                     [
                         'metode' => 'midtrans',
-                        'external_id' => $snap['order_id'],
-                        'payment_url' => $snap['redirect_url'],
-                        'gateway_reference' => $snap['token'],
+                        'external_id' => $charge['order_id'],
+                        'payment_url' => $charge['payment_url'],
+                        'gateway_reference' => $charge['gateway_reference'],
                         'total_pembayaran' => $order->total_pembayaran,
                         'status' => 'pending',
                         'bukti_pembayaran' => null,
@@ -131,13 +132,16 @@ class PaymentController extends Controller
                     'order_id' => $order->id_order,
                     'target_url' => route('user.orders.show', $order->id_order),
                     'title' => 'Pembayaran Non-Tunai #'.$order->kode.' Tercatat',
-                    'message' => 'Pembayaran non-tunai via Midtrans untuk pesanan '.$order->kode.' telah tercatat. Pantau status pesanan Anda di menu Pesanan Saya.',
+                    'message' => 'Kode pembayaran untuk pesanan '.$order->kode.' telah dibuat. Silakan selesaikan pembayaran dan pantau statusnya di menu Pesanan Saya.',
                     'type' => 'payment_submitted',
                     'is_read' => false,
                 ]);
                 Cache::forget('nav_user_'.$request->user()->id_user);
 
-                return redirect()->away($snap['redirect_url']);
+                return redirect()->route('user.orders.show', $order->id_order)
+                    ->with('success', 'Kode pembayaran berhasil dibuat. Silakan selesaikan pembayaran di bawah ini.')
+                    ->with('checkout_selesai', true)
+                    ->with('payment_submitted', true);
             } catch (Throwable $e) {
                 return redirect()->route('user.payment.show', $order->id_order)
                     ->with('error', 'Gagal membuat pembayaran Midtrans: '.$e->getMessage());

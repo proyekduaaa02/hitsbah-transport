@@ -21,7 +21,7 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <form method="POST" action="{{ route('user.payment.store', $order->id_order) }}" enctype="multipart/form-data" novalidate class="card space-y-6 p-5 sm:p-6"
-              x-data="{ metode: @js(old('metode', 'midtrans')), preview: null, pilih(e) { const f = e.target.files[0]; this.preview = f ? URL.createObjectURL(f) : null; } }">
+              x-data="{ metode: @js(old('metode', 'midtrans')), channel: @js(old('midtrans_channel', 'qris')), preview: null, pilih(e) { const f = e.target.files[0]; this.preview = f ? URL.createObjectURL(f) : null; } }">
             @csrf
             <fieldset>
                 <legend class="form-label">Pilih Metode Pembayaran</legend>
@@ -37,14 +37,28 @@
                 @error('metode')<p class="form-error">{{ $message }}</p>@enderror
             </fieldset>
 
-            <div x-show="metode === 'midtrans'" x-cloak class="fintar-info-box">
-                <div class="fintar-info-head">
-                    <span class="fintar-info-badge">OTOMATIS</span>
-                    <span class="fintar-info-title">Midtrans (QRIS &amp; E-Wallet)</span>
+            <div x-show="metode === 'midtrans'" x-cloak class="fintar-info-box space-y-4">
+                <div>
+                    <div class="fintar-info-head">
+                        <span class="fintar-info-badge">OTOMATIS</span>
+                        <span class="fintar-info-title">Pembayaran Instan (QRIS, GoPay, Virtual Account)</span>
+                    </div>
+                    <p class="fintar-info-desc">
+                        Kode QRIS atau nomor Virtual Account langsung tampil di halaman pesanan Anda dengan nominal <strong>Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</strong> dan terverifikasi otomatis.
+                    </p>
                 </div>
-                <p class="fintar-info-desc">
-                    Pembayaran otomatis via QRIS &amp; e-wallet (GoPay, ShopeePay) lewat Midtrans. Nominal <strong>Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</strong> terisi otomatis dan status pesanan terverifikasi tanpa unggah bukti manual.
-                </p>
+                <div>
+                    <p class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700">Pilih Channel</p>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        @foreach (\App\Services\MidtransService::CHANNELS as $chKey => $chLabel)
+                            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2.5 text-xs font-semibold transition sm:text-sm" :class="channel === '{{ $chKey }}' ? 'border-red-600 text-red-700 ring-1 ring-red-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'">
+                                <input type="radio" name="midtrans_channel" value="{{ $chKey }}" x-model="channel" class="shrink-0 accent-red-600">
+                                <span>{{ $chLabel }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('midtrans_channel')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
             </div>
 
             <div x-show="metode && metode !== 'tunai' && metode !== 'midtrans'" x-cloak class="space-y-4">
@@ -64,7 +78,7 @@
 
             <div x-show="metode === 'tunai'" x-cloak><x-alert type="info">Anda akan membayar langsung di <strong>{{ $site['alamat'] }}</strong>. Admin akan memverifikasi pembayaran setelah uang diterima.</x-alert></div>
 
-            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode" x-text="metode === 'midtrans' ? 'Lanjutkan Bayar via Midtrans →' : 'Kirim Pembayaran'">Kirim Pembayaran</button>
+            <button type="submit" class="btn btn-primary w-full py-3" :disabled="!metode" x-text="metode === 'midtrans' ? 'Buat Kode Pembayaran →' : 'Kirim Pembayaran'">Kirim Pembayaran</button>
         </form>
 
         <aside class="card h-fit p-5">

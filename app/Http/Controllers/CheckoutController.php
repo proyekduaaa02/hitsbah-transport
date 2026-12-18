@@ -83,27 +83,31 @@ class CheckoutController extends Controller
 
         if ($request->input('metode_pembayaran') === 'midtrans') {
             try {
-                $snap = $this->midtrans->createTransaction($order);
+                $channel = (string) $request->input('midtrans_channel', 'qris');
+                $charge = $this->midtrans->charge($order, $channel);
 
                 Pembayaran::updateOrCreate(
                     ['id_order' => $order->id_order],
                     [
                         'metode' => 'midtrans',
-                        'external_id' => $snap['order_id'],
-                        'payment_url' => $snap['redirect_url'],
-                        'gateway_reference' => $snap['token'],
+                        'external_id' => $charge['order_id'],
+                        'payment_url' => $charge['payment_url'],
+                        'gateway_reference' => $charge['gateway_reference'],
                         'total_pembayaran' => $order->total_pembayaran,
                         'status' => 'pending',
                         'bukti_pembayaran' => null,
                         'tanggal_bayar' => now(),
                         'catatan' => null,
+                        'rejection_reason' => null,
                     ]
                 );
 
-                return redirect()->away($snap['redirect_url']);
+                return redirect()->route('user.orders.show', ['order' => $order->id_order, 'baru' => 1])
+                    ->with('success', 'Pesanan & kode pembayaran berhasil dibuat. Silakan selesaikan pembayaran.')
+                    ->with('payment_submitted', true);
             } catch (Throwable $e) {
                 return redirect()->route('user.orders.show', ['order' => $order->id_order, 'baru' => 1])
-                    ->with('error', 'Pesanan berhasil dibuat, namun gagal membuat link pembayaran Midtrans: '.$e->getMessage());
+                    ->with('error', 'Pesanan berhasil dibuat, namun gagal membuat kode pembayaran Midtrans: '.$e->getMessage());
             }
         }
 

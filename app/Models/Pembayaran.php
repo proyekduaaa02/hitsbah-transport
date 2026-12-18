@@ -57,4 +57,15 @@ class Pembayaran extends Model
     {
         return $this->bukti_pembayaran ? asset('storage/'.$this->bukti_pembayaran) : null;
     }
+
+    public function getMidtransDataAttribute(): array
+    {
+        if (! $this->gateway_reference) {
+            return [];
+        }
+
+        $decoded = json_decode((string) $this->gateway_reference, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
 }

@@ -213,9 +213,44 @@
                             </form>
                         </div>
                     @elseif ($bayar->metode === 'midtrans' && ! in_array($order->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai'], true) && ! in_array($bayar->status, ['ditolak', 'dibatalkan', 'rejected', 'cancelled', 'selesai', 'berhasil', 'lunas', 'diverifikasi'], true))
-                        <div class="mt-4 space-y-2">
-                            @if ($bayar->payment_url)
-                                <a href="{{ $bayar->payment_url }}" class="btn btn-primary w-full justify-center">Lanjutkan Pembayaran</a>
+                        @php
+                            $mData = $bayar->midtrans_data;
+                            $mQrUrl = $mData['qr_url'] ?? $bayar->payment_url;
+                            $mDeeplink = $mData['deeplink_url'] ?? null;
+                            $mVaNumber = $mData['va_number'] ?? null;
+                            $mBank = $mData['bank'] ?? null;
+                            $mExpiry = $mData['expiry_time'] ?? null;
+                            $mChannel = $mData['channel'] ?? 'qris';
+                        @endphp
+                        <div class="mt-4 space-y-3">
+                            @if ($mVaNumber)
+                                <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-center">
+                                    <span class="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-700">{{ $mBank ? $mBank.' Virtual Account' : 'Virtual Account' }}</span>
+                                    <p class="mt-3 text-xs text-slate-500">Nomor Virtual Account</p>
+                                    <p id="midtransVaNumber" class="mt-1 select-all text-xl font-extrabold tracking-wide tabular-nums text-slate-900">{{ $mVaNumber }}</p>
+                                    <p class="mt-2 text-xs text-slate-500">Total Tagihan: <strong class="tabular-nums text-slate-900">{{ rupiah($order->total_pembayaran) }}</strong></p>
+                                    @if ($mExpiry)
+                                        <p class="mt-1 text-[11px] text-slate-500">Batas waktu: {{ \Illuminate\Support\Carbon::parse($mExpiry)->translatedFormat('d M Y, H:i') }} WIB</p>
+                                    @endif
+                                    <button type="button" onclick="copyMidtransVa('{{ $mVaNumber }}', this)" class="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">Salin Nomor VA</button>
+                                </div>
+                            @elseif ($mQrUrl)
+                                <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-2xs">
+                                    <span class="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-700">{{ $mChannel === 'gopay' ? 'GoPay QR' : 'QRIS Pembayaran' }}</span>
+                                    <div class="mt-3 flex justify-center">
+                                        <img src="{{ $mQrUrl }}" alt="QRIS Pembayaran" class="h-52 w-52 rounded-xl border border-slate-200 bg-white p-2 object-contain">
+                                    </div>
+                                    <p class="mt-3 text-sm font-extrabold tabular-nums text-slate-900">{{ rupiah($order->total_pembayaran) }}</p>
+                                    @if ($mExpiry)
+                                        <p class="mt-1 text-[11px] text-slate-500">Batas waktu: {{ \Illuminate\Support\Carbon::parse($mExpiry)->translatedFormat('d M Y, H:i') }} WIB</p>
+                                    @endif
+                                    <div class="mt-3 flex flex-col gap-2">
+                                        <a href="{{ $mQrUrl }}" download="QRIS-{{ $order->kode }}.png" target="_blank" rel="noopener" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">Download QR</a>
+                                        @if ($mDeeplink)
+                                            <a href="{{ $mDeeplink }}" target="_blank" rel="noopener" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">Buka Aplikasi GoPay</a>
+                                        @endif
+                                    </div>
+                                </div>
                             @endif
                             <form method="POST" action="{{ route('user.payment.midtrans.check', $order->id_order) }}">
                                 @csrf
@@ -366,5 +401,24 @@
             timer = setInterval(pollOrderDetail, 4000);
         }
     })();
+
+    function copyMidtransVa(va, btn) {
+        if (!va) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(va);
+        } else {
+            var tmp = document.createElement('input');
+            tmp.value = va;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+        }
+        if (btn) {
+            var prev = btn.textContent;
+            btn.textContent = 'Nomor VA Tersalin!';
+            setTimeout(function () { btn.textContent = prev; }, 2000);
+        }
+    }
 </script>
 @endsection

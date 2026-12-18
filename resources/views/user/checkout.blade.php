@@ -55,18 +55,29 @@
                 @include('user.partials.schedule-picker', ['jasa' => $jasa, 'opsional' => true])
             </section>
 
-            <section class="checkout-card card p-5 text-sm text-ink-600">
+            <section class="checkout-card card p-5 text-sm text-ink-600" x-data="{ metodeBayar: @js(old('metode_pembayaran', 'manual')), channel: @js(old('midtrans_channel', 'qris')) }">
                 <h2 class="font-semibold text-ink-900">Metode Pembayaran</h2>
                 <div class="mt-3 space-y-3">
-                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
-                        <input type="radio" name="metode_pembayaran" value="midtrans" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran') === 'midtrans')>
+                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition" :class="metodeBayar === 'midtrans' ? 'border-red-500 bg-red-50/40 ring-1 ring-red-500' : 'border-ink-200 hover:border-brand-600'">
+                        <input type="radio" name="metode_pembayaran" value="midtrans" x-model="metodeBayar" class="mt-1 shrink-0 accent-red-600">
                         <div class="checkout-pay-text">
-                            <p class="font-semibold text-ink-900">Bayar Online Otomatis via Midtrans (QRIS &amp; E-Wallet)</p>
-                            <p class="mt-0.5 text-xs text-ink-500">Langsung diarahkan ke halaman pembayaran Midtrans dan terverifikasi otomatis.</p>
+                            <p class="font-semibold text-ink-900">Bayar Online Otomatis (QRIS, GoPay, Virtual Account)</p>
+                            <p class="mt-0.5 text-xs text-ink-500">Kode QRIS atau nomor Virtual Account langsung tampil di halaman pesanan Anda dan terverifikasi otomatis.</p>
                         </div>
                     </label>
-                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
-                        <input type="radio" name="metode_pembayaran" value="manual" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran', 'manual') === 'manual')>
+                    <div x-show="metodeBayar === 'midtrans'" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                        <p class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-600">Pilih Channel Pembayaran</p>
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            @foreach (\App\Services\MidtransService::CHANNELS as $chKey => $chLabel)
+                                <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border bg-white px-3 py-2.5 text-xs font-semibold transition" :class="channel === '{{ $chKey }}' ? 'border-red-600 text-red-700 ring-1 ring-red-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'">
+                                    <input type="radio" name="midtrans_channel" value="{{ $chKey }}" x-model="channel" class="shrink-0 accent-red-600">
+                                    <span>{{ $chLabel }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition" :class="metodeBayar === 'manual' ? 'border-red-500 bg-red-50/40 ring-1 ring-red-500' : 'border-ink-200 hover:border-brand-600'">
+                        <input type="radio" name="metode_pembayaran" value="manual" x-model="metodeBayar" class="mt-1 shrink-0 accent-red-600">
                         <div class="checkout-pay-text">
                             <p class="font-semibold text-ink-900">Bayar di Tempat (Tunai) / Transfer Manual</p>
                             <p class="mt-0.5 text-xs text-ink-500">Pilih metode tunai atau unggah bukti pembayaran manual setelah pesanan dibuat.</p>
