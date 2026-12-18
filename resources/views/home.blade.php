@@ -6,6 +6,7 @@
 @section('content')
 <style>
     .hero-section{overflow-x:clip}
+    .hero-media{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 60%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 60%,transparent 100%)}
     @media (max-width:400px){
         .hero-cta{flex-direction:column}
         .hero-cta a{width:100%;justify-content:center}
@@ -15,8 +16,8 @@
     .kategori-glass{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
     @media (min-width:640px){.kategori-glass{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
 </style>
-<section class="hero-section relative -mb-px flex min-h-[520px] items-center bg-slate-950 text-white lg:min-h-[600px]">
-    <div class="pointer-events-none absolute inset-x-0 top-0 bottom-[-100px] z-0 sm:bottom-[-140px]">
+<section class="hero-section relative z-10 -mb-px flex min-h-[520px] items-center bg-slate-950 text-white lg:min-h-[600px]">
+    <div class="hero-media pointer-events-none absolute inset-x-0 top-0 bottom-[-100px] z-0 -mb-[2px] overflow-hidden sm:bottom-[-140px]">
         <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 z-0 h-full w-full scale-105 object-cover object-center" loading="eager" fetchpriority="high">
         <div class="hero-media-shade absolute inset-0 z-[1]" aria-hidden="true"></div>
         <div class="hero-media-fade absolute inset-x-0 bottom-0 z-[2] h-[clamp(180px,30vh,280px)] sm:h-[clamp(260px,40vh,420px)]" aria-hidden="true"></div>
