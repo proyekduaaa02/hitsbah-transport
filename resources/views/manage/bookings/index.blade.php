@@ -18,7 +18,11 @@
             @foreach ($bookings as $b)
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
                     <div class="flex items-start justify-between gap-2">
-                        <a href="{{ route($prefix.'.orders.show', $b->order) }}" class="text-sm font-bold text-red-600 hover:underline">{{ $b->order->kode }}</a>
+                        @if($b->order)
+                            <a href="{{ route($prefix.'.orders.show', $b->order) }}" class="text-sm font-bold text-red-600 hover:underline">{{ $b->order->kode }}</a>
+                        @else
+                            <span class="text-sm font-bold text-gray-400">-</span>
+                        @endif
                         <x-badge :status="$b->status_pemasangan" type="pemasangan" />
                     </div>
                     <div class="mt-2 space-y-1 text-xs text-slate-600">
@@ -40,7 +44,13 @@
                     <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><p class="font-semibold text-ink-900">{{ tanggal_id($b->jadwal_pemasangan) }}</p><p class="text-xs text-ink-500">{{ $b->jadwal_pemasangan->format('H:i') }} WIB</p></td>
                     <td class="px-3 py-2.5 sm:px-4 sm:py-3"><p class="font-medium">{{ $b->service_names }}</p><p class="text-xs text-ink-500">± {{ $b->total_durasi_label }}</p></td>
                     <td class="px-3 py-2.5 sm:px-4 sm:py-3"><p>{{ $b->user->nama }}</p><p class="text-xs text-ink-500">{{ $b->user->email }}</p></td>
-                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><a href="{{ route($prefix.'.orders.show', $b->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3">
+                        @if($b->order)
+                            <a href="{{ route($prefix.'.orders.show', $b->order) }}" class="font-semibold text-brand-600 hover:underline">{{ $b->order->kode }}</a>
+                        @else
+                            <span class="text-gray-400">-</span>
+                        @endif
+                    </td>
                     <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->order->status_pembayaran" type="pembayaran" /></td>
                     <td class="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3"><x-badge :status="$b->status_pemasangan" type="pemasangan" /></td>
                     <td class="whitespace-nowrap px-3 py-2.5 text-right sm:px-4 sm:py-3"><button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-modal', 'booking-{{ $b->id_services_booking }}')"><x-icon name="pencil" size="h-4 w-4" /> Atur</button></td>
