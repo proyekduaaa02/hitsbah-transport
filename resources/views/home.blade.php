@@ -5,19 +5,22 @@
 
 @section('content')
 <style>
-    .hero-section{overflow-x:hidden}
+    .hero-section{overflow-x:clip}
     @media (max-width:400px){
         .hero-cta{flex-direction:column}
         .hero-cta a{width:100%;justify-content:center}
     }
+    .hero-media-shade{background:radial-gradient(circle at 0% 100%,rgba(220,0,20,0.35),transparent 55%),linear-gradient(to bottom,rgba(8,10,28,0.5),transparent 35%),linear-gradient(to right,rgba(8,10,28,0.92) 0%,rgba(8,10,28,0.78) 40%,rgba(8,10,28,0.6) 100%)}
+    .hero-media-fade{background:linear-gradient(to bottom,transparent 0%,rgba(241,243,245,0.08) 15%,rgba(241,243,245,0.25) 35%,rgba(241,243,245,0.55) 55%,rgba(241,243,245,0.85) 78%,#f1f3f5 100%)}
     .kategori-glass{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
     @media (min-width:640px){.kategori-glass{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
 </style>
-<section class="hero-section relative -mb-px flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-[5] after:h-[140px] after:bg-[linear-gradient(to_bottom,transparent_0%,rgba(241,243,245,0.1)_20%,rgba(241,243,245,0.35)_45%,rgba(241,243,245,0.7)_70%,rgba(241,243,245,0.92)_88%,#f1f3f5_100%)] after:content-[''] sm:after:h-[clamp(180px,30vh,320px)] lg:min-h-[600px]">
-    <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 h-full w-full scale-105 object-cover object-center" loading="eager" fetchpriority="high">
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(10,12,18,0.88)_0%,rgba(10,12,18,0.55)_45%,rgba(10,12,18,0.15)_100%)]" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/20 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -left-10 bottom-0 h-48 w-48 rounded-full bg-[radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.28)_0%,rgba(220,38,38,0.08)_35%,transparent_70%)]" aria-hidden="true"></div>
+<section class="hero-section relative -mb-px flex min-h-[520px] items-center bg-slate-950 text-white lg:min-h-[600px]">
+    <div class="pointer-events-none absolute inset-x-0 top-0 bottom-[-100px] z-0 sm:bottom-[-140px]">
+        <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 z-0 h-full w-full scale-105 object-cover object-center" loading="eager" fetchpriority="high">
+        <div class="hero-media-shade absolute inset-0 z-[1]" aria-hidden="true"></div>
+        <div class="hero-media-fade absolute inset-x-0 bottom-0 z-[2] h-[clamp(180px,30vh,280px)] sm:h-[clamp(260px,40vh,420px)]" aria-hidden="true"></div>
+    </div>
 
     <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 pt-14 pb-24 sm:px-6 md:pb-32 lg:flex-row lg:items-end lg:px-8 lg:pt-20">
         <div class="max-w-2xl">
