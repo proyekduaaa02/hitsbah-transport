@@ -18,7 +18,7 @@ class CheckoutRequest extends FormRequest
             'services.*' => ['integer', 'distinct', 'exists:installation_services,id_services'],
             'tanggal' => ['nullable', 'required_with:services', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(60)->toDateString()],
             'jam' => ['nullable', 'required_with:services', 'date_format:H:i'],
-            'metode_pembayaran' => ['nullable', 'in:manual,fintar,midtrans'],
+            'metode_pembayaran' => ['nullable', 'in:manual,midtrans'],
         ];
     }
 

@@ -66,13 +66,6 @@
                         </div>
                     </label>
                     <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
-                        <input type="radio" name="metode_pembayaran" value="fintar" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran') === 'fintar')>
-                        <div class="checkout-pay-text">
-                            <p class="font-semibold text-ink-900">Bayar Online Otomatis via Fintar (QRIS &amp; Virtual Account)</p>
-                            <p class="mt-0.5 text-xs text-ink-500">Langsung diarahkan ke halaman pembayaran Fintar Sandbox dan terverifikasi otomatis.</p>
-                        </div>
-                    </label>
-                    <label class="checkout-pay-option flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3.5 transition hover:border-brand-600">
                         <input type="radio" name="metode_pembayaran" value="manual" class="mt-1 shrink-0 accent-red-600" @checked(old('metode_pembayaran', 'manual') === 'manual')>
                         <div class="checkout-pay-text">
                             <p class="font-semibold text-ink-900">Bayar di Tempat (Tunai) / Transfer Manual</p>

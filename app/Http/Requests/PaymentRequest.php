@@ -16,9 +16,9 @@ class PaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'metode' => ['required', Rule::in(array_keys(Pembayaran::METODE))],
+            'metode' => ['required', Rule::in(array_values(array_diff(array_keys(Pembayaran::METODE), ['fintar'])))],
             'bukti_pembayaran' => [
-                Rule::requiredIf(fn () => ! in_array($this->input('metode'), ['tunai', 'fintar', 'midtrans'], true)),
+                Rule::requiredIf(fn () => ! in_array($this->input('metode'), ['tunai', 'midtrans'], true)),
                 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072',
             ],
         ];
