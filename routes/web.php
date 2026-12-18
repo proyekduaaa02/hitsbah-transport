@@ -192,6 +192,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
     Route::put('/admins/{admin}', [SuperAdminAdminController::class, 'update'])->name('admins.update');
     Route::delete('/admins/{admin}', [SuperAdminAdminController::class, 'destroy'])->name('admins.destroy');
 
+    Route::get('/reports/pdf', [SalesReportController::class, 'pdf'])->name('reports.pdf');
     Route::get('/reports', [SalesReportController::class, 'index'])->name('reports.index');
     Route::get('/settings', [SystemSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [SystemSettingController::class, 'update'])->name('settings.update');

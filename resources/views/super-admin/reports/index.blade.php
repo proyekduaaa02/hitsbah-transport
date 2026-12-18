@@ -20,7 +20,10 @@
         </div>
     </div>
     <div><label for="tanggal" class="form-label">Tanggal acuan</label><input id="tanggal" type="date" name="tanggal" value="{{ $acuan->toDateString() }}" class="form-input" onchange="this.form.requestSubmit()"></div>
-    <div class="ml-auto text-right"><p class="text-xs uppercase tracking-wider text-ink-500">Menampilkan</p><p class="font-bold text-ink-900">{{ $label }}</p></div>
+    <div class="ml-auto flex items-center gap-4">
+        <div class="text-right"><p class="text-xs uppercase tracking-wider text-ink-500">Menampilkan</p><p class="font-bold text-ink-900">{{ $label }}</p></div>
+        <a href="{{ route('superadmin.reports.pdf', ['periode' => $periode, 'tanggal' => $acuan->toDateString()]) }}" class="btn btn-outline inline-flex items-center gap-2"><x-icon name="download" size="h-4 w-4" /> Ekspor PDF</a>
+    </div>
 </form>
 
 <div data-stagger="80" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
