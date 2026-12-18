@@ -10,8 +10,10 @@
         .hero-cta{flex-direction:column}
         .hero-cta a{width:100%;justify-content:center}
     }
+    .kategori-glass{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+    @media (min-width:640px){.kategori-glass{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
 </style>
-<section class="hero-section relative flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white lg:min-h-[600px]">
+<section class="hero-section relative -mb-px flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-[5] after:h-[140px] after:bg-[linear-gradient(to_bottom,transparent_0%,rgba(241,243,245,0.1)_20%,rgba(241,243,245,0.35)_45%,rgba(241,243,245,0.7)_70%,rgba(241,243,245,0.92)_88%,#f1f3f5_100%)] after:content-[''] sm:after:h-[clamp(180px,30vh,320px)] lg:min-h-[600px]">
     <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 h-full w-full scale-105 object-cover object-center" loading="eager" fetchpriority="high">
     <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(10,12,18,0.88)_0%,rgba(10,12,18,0.55)_45%,rgba(10,12,18,0.15)_100%)]" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/20 blur-3xl" aria-hidden="true"></div>
@@ -58,7 +60,7 @@
 <div class="bg-[#f1f3f5]">
 {{-- ============ KATEGORI PRODUK ============ --}}
 <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative z-20 -mt-16 rounded-3xl bg-white px-6 py-7 shadow-[0_18px_45px_rgba(0,0,0,0.08)] md:-mt-24 sm:px-8 sm:py-8 lg:px-10">
+    <div class="kategori-glass relative z-20 -mt-16 rounded-3xl border border-white/60 bg-white/[0.82] px-6 py-7 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:-mt-24 sm:px-8 sm:py-8 lg:px-10">
         <div class="flex items-center justify-center gap-4">
             <span class="h-[2px] flex-1 bg-gradient-to-r from-transparent via-red-300 to-red-500/70"></span>
             <h2 class="font-display shrink-0 text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Kategori Produk</h2>
