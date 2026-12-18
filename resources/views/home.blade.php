@@ -11,14 +11,13 @@
         .hero-cta a{width:100%;justify-content:center}
     }
 </style>
-<section class="hero-section relative flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white lg:min-h-[600px]">
+<section class="hero-section relative flex min-h-[520px] items-center overflow-hidden bg-slate-950 text-white after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-[5] after:h-[clamp(120px,18vh,220px)] after:bg-[linear-gradient(to_bottom,transparent_0%,rgba(241,243,245,0.65)_55%,#f1f3f5_100%)] after:content-[''] lg:min-h-[600px]">
     <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=80" onerror="this.onerror=null;this.src='{{ asset('images/login-car.webp') }}';" alt="HITSBAH Transport Mobil & Aksesoris" class="absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-55 lg:opacity-65" loading="eager" fetchpriority="high">
     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/30" aria-hidden="true"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 lg:hidden" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/15 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-44 -translate-x-1/2 bg-gradient-to-r from-transparent via-red-500/70 to-transparent" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-red-600/20 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute bottom-0 left-1/2 z-[6] h-0.5 w-44 -translate-x-1/2 bg-gradient-to-r from-transparent via-red-500/70 to-transparent" aria-hidden="true"></div>
 
-    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 pt-14 pb-16 sm:px-6 sm:pb-20 lg:flex-row lg:items-end lg:px-8 lg:pt-20 lg:pb-24">
+    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 pt-14 pb-20 sm:px-6 sm:pb-24 lg:flex-row lg:items-end lg:px-8 lg:pt-20 lg:pb-28">
         <div class="max-w-2xl">
             <span class="anim-up inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-red-400" style="--d: 0ms">
                 <span class="text-red-500">///</span>
