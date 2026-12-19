@@ -63,6 +63,26 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| EMAIL VERIFICATION
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email-notice');
+    })->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', \Illuminate\Auth\Verification\VerifyEmailController::class)
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    Route::post('/email/verification-notification', \Illuminate\Auth\Verification\EmailVerificationNotificationController::class)
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
 Route::post('/profile/password-otp', [ProfileController::class, 'sendPasswordOtp'])->middleware(['auth', 'throttle:5,1'])->name('profile.password.otp');
 Route::post('/profile/password-otp/verify', [ProfileController::class, 'verifyPasswordOtp'])->middleware(['auth', 'throttle:10,1'])->name('profile.password.otp.verify');
 Route::post('/fintar/webhook', [FintarWebhookController::class, 'handle'])->name('fintar.webhook');
@@ -73,7 +93,7 @@ Route::post('/midtrans/notification', [MidtransNotificationController::class, 'h
 | USER (pelanggan)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:user'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
 
     // Keranjang

@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -122,10 +123,12 @@ class AuthController extends Controller
         $user->role = User::ROLE_USER; // role tidak bisa diisi dari input pengguna
         $user->save();
 
+        event(new Registered($user));
+
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('user.dashboard')->with('success', 'Akun berhasil dibuat. Selamat berbelanja!');
+        return redirect()->route('verification.notice')->with('info', 'Akun berhasil dibuat. Silakan verifikasi email Anda sebelum melanjutkan.');
     }
 
     public function logout(Request $request): RedirectResponse
