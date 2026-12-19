@@ -111,8 +111,10 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications/latest', [UserNotificationController::class, 'latest'])->name('notifications.latest');
     Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('notifications.open');
-    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
-    Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
+Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
+Route::delete('/notifications/{notification}/delete', [UserNotificationController::class, 'delete'])->name('notifications.delete');
+Route::post('/notifications/read-all', [UserNotificationController::class, 'readAll'])->name('notifications.read_all');
+Route::delete('/notifications/delete-all', [UserNotificationController::class, 'deleteAll'])->name('notifications.delete_all');
 });
 
 /*
@@ -148,7 +150,10 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications/poll', [AdminNotificationController::class, 'poll'])->name('notifications.poll');
     Route::get('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [AdminNotificationController::class, 'read'])->name('notifications.read');
+    Route::delete('/notifications/{notification}/delete', [AdminNotificationController::class, 'delete'])->name('notifications.delete');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read_all');
+Route::delete('/notifications/delete-all', [AdminNotificationController::class, 'deleteAll'])->name('notifications.delete_all');
 });
 
 /*
@@ -201,5 +206,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications/poll', [AdminNotificationController::class, 'poll'])->name('notifications.poll');
     Route::get('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{notification}/read', [AdminNotificationController::class, 'read'])->name('notifications.read');
+    Route::delete('/notifications/{notification}/delete', [AdminNotificationController::class, 'delete'])->name('notifications.delete');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read_all');
+Route::delete('/notifications/delete-all', [AdminNotificationController::class, 'deleteAll'])->name('notifications.delete_all');
 });

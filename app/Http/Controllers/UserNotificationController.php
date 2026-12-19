@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpFoundation\Response;
 
 class UserNotificationController extends Controller
 {
@@ -93,5 +94,25 @@ class UserNotificationController extends Controller
         }
 
         return back();
+    }
+
+    public function delete(Request $request, UserNotification $notification): JsonResponse|RedirectResponse
+    {
+        abort_unless((int) $notification->user_id === (int) $request->user()->id_user, 403);
+
+        $notification->delete();
+
+        Cache::forget('nav_user_'.$request->user()->id_user);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function deleteAll(Request $request): JsonResponse|RedirectResponse
+    {
+        $request->user()->userNotifications()->delete();
+
+        Cache::forget('nav_user_'.$request->user()->id_user);
+
+        return response()->json(['ok' => true]);
     }
 }

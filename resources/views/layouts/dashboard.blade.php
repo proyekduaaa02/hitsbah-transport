@@ -49,6 +49,7 @@
     $adminUnread = $pengguna->userNotifications()->where('is_read', false)->count();
     $adminPollUrl = route($panel === 'superadmin' ? 'superadmin.notifications.poll' : 'admin.notifications.poll');
     $adminReadAllUrl = route($panel === 'superadmin' ? 'superadmin.notifications.read_all' : 'admin.notifications.read_all');
+    $adminDeleteAllUrl = str_replace('read-all', 'delete-all', $adminReadAllUrl);
     $adminOpenRoute = $panel === 'superadmin' ? 'superadmin.notifications.open' : 'admin.notifications.open';
 @endphp
 <!DOCTYPE html>
@@ -106,6 +107,10 @@
         .adm-notif-count-pill{padding:2px 8px;border-radius:999px;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700}
         .adm-notif-readall{border:0;background:transparent;color:#dc2626;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px}
         .adm-notif-readall:hover{text-decoration:underline}
+        .adm-notif-deleteall{border:0;background:transparent;color:#dc2626;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px;margin-left:8px}
+        .adm-notif-deleteall:hover{text-decoration:underline}
+        .adm-notif-delete-item{border:0;background:transparent;color:#cbd5e1;cursor:pointer;padding:2px 4px;margin-left:auto;flex-shrink:0}
+        .adm-notif-delete-item:hover{color:#dc2626;background:#fef2f2;border-radius:6px}
         .adm-notif-list{max-height:340px;overflow-y:auto}
         .adm-notif-item{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border-bottom:1px solid #f1f5f9;text-decoration:none;transition:background-color .16s ease}
         .adm-notif-item:last-child{border-bottom:0}
@@ -227,7 +232,15 @@
                                     <span class="adm-notif-head-title whitespace-nowrap shrink-0">Notifikasi Admin</span>
                                     <span id="adminNotifHeaderCount" class="adm-notif-count-pill px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread }} baru</span>
                                 </div>
-                                <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading text-xs font-semibold whitespace-nowrap text-right shrink-0" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading text-xs font-semibold whitespace-nowrap text-right shrink-0" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                                    @if (count($adminNotifs) > 0)
+                                        <form id="adminNotifDeleteAll" method="POST" action="{{ str_replace('read-all', 'delete-all', $adminReadAllUrl) }}" onsubmit="return confirm('Yakin ingin menghapus semua notifikasi?')" style="display:inline;">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="adm-notif-deleteall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Hapus semua</button>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
                             <div id="adminNotifList" class="adm-notif-list">
                                 @forelse ($adminNotifs as $an)
@@ -241,29 +254,37 @@
                                             default => 'adm-cat-order',
                                         };
                                     @endphp
-                                    <a href="{{ route($adminOpenRoute, $an->id) }}" class="adm-notif-item {{ $an->is_read ? '' : 'is-unread' }}">
-                                        <span class="adm-notif-cat {{ $catClass }}">
-                                            @if ($an->type === 'admin_payment')
-                                                <x-icon name="credit-card" size="h-4 w-4" />
-                                            @elseif ($an->type === 'admin_booking')
-                                                <x-icon name="calendar" size="h-4 w-4" />
-                                            @elseif ($an->type === 'admin_review')
-                                                <x-icon name="chat" size="h-4 w-4" />
-                                            @elseif ($an->type === 'stock_empty')
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>
-                                            @elseif ($an->type === 'stock_low')
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
-                                            @else
-                                                <x-icon name="list" size="h-4 w-4" />
-                                            @endif
-                                        </span>
-                                        <span class="adm-notif-body">
-                                            <span class="adm-notif-title block">{{ $an->title }}</span>
-                                            <span class="adm-notif-msg block">{{ $an->message }}</span>
-                                            <span class="adm-notif-time block">{{ $an->created_at?->diffForHumans() }}</span>
-                                        </span>
-                                        @if (! $an->is_read)<span class="adm-notif-dot"></span>@endif
-                                    </a>
+                                    <div class="adm-notif-item {{ $an->is_read ? '' : 'is-unread' }}">
+                                        <a href="{{ route($adminOpenRoute, $an->id) }}" class="flex-1 min-w-0">
+                                            <span class="adm-notif-cat {{ $catClass }}">
+                                                @if ($an->type === 'admin_payment')
+                                                    <x-icon name="credit-card" size="h-4 w-4" />
+                                                @elseif ($an->type === 'admin_booking')
+                                                    <x-icon name="calendar" size="h-4 w-4" />
+                                                @elseif ($an->type === 'admin_review')
+                                                    <x-icon name="chat" size="h-4 w-4" />
+                                                @elseif ($an->type === 'stock_empty')
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>
+                                                @elseif ($an->type === 'stock_low')
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+                                                @else
+                                                    <x-icon name="list" size="h-4 w-4" />
+                                                @endif
+                                            </span>
+                                            <span class="adm-notif-body">
+                                                <span class="adm-notif-title block">{{ $an->title }}</span>
+                                                <span class="adm-notif-msg block">{{ $an->message }}</span>
+                                                <span class="adm-notif-time block">{{ $an->created_at?->diffForHumans() }}</span>
+                                            </span>
+                                            @if (! $an->is_read)<span class="adm-notif-dot"></span>@endif
+                                        </a>
+                                        <form method="POST" action="{{ route(str_replace('.open', '.delete', $adminOpenRoute), $an->id) }}" onsubmit="return confirm('Hapus notifikasi ini?')" class="ml-2">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="adm-notif-delete-item no-loading" data-no-loading="true" aria-label="Hapus notifikasi">
+                                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 @empty
                                     <div class="adm-notif-empty">Belum ada notifikasi aktivitas pelanggan.</div>
                                 @endforelse
@@ -312,6 +333,7 @@
 
             var pollUrl = @js($adminPollUrl);
             var readAllUrl = @js($adminReadAllUrl);
+            var deleteAllUrl = @js($adminDeleteAllUrl);
             var storageKey = 'hitsbah_admin_last_notif_' + @js($pengguna->id_user);
             var lastKnownId = Number(localStorage.getItem(storageKey) || @js($adminNotifs->first()?->id ?? 0));
             var csrf = document.querySelector('meta[name="csrf-token"]');
@@ -424,15 +446,25 @@
 
                 listEl.innerHTML = items.map(function (n) {
                     var cat = categoryIcon(n.type);
-                    return '<a href="' + escapeHtml(n.open_url) + '" class="adm-notif-item ' + (n.is_read ? '' : 'is-unread') + '">' +
-                        '<span class="adm-notif-cat ' + cat.cls + '">' + cat.svg + '</span>' +
-                        '<span class="adm-notif-body">' +
-                            '<span class="adm-notif-title block">' + escapeHtml(n.title) + '</span>' +
-                            '<span class="adm-notif-msg block">' + escapeHtml(n.message) + '</span>' +
-                            '<span class="adm-notif-time block">' + escapeHtml(n.created_at_human) + '</span>' +
-                        '</span>' +
-                        (n.is_read ? '' : '<span class="adm-notif-dot"></span>') +
-                    '</a>';
+                    var delUrl = deleteAllUrl.replace('/delete-all', '/' + n.id + '/delete');
+                    return '<div class="adm-notif-item ' + (n.is_read ? '' : 'is-unread') + '">' +
+                        '<a href="' + escapeHtml(n.open_url) + '" class="flex-1 min-w-0">' +
+                            '<span class="adm-notif-cat ' + cat.cls + '">' + cat.svg + '</span>' +
+                            '<span class="adm-notif-body">' +
+                                '<span class="adm-notif-title block">' + escapeHtml(n.title) + '</span>' +
+                                '<span class="adm-notif-msg block">' + escapeHtml(n.message) + '</span>' +
+                                '<span class="adm-notif-time block">' + escapeHtml(n.created_at_human) + '</span>' +
+                            '</span>' +
+                            (n.is_read ? '' : '<span class="adm-notif-dot"></span>') +
+                        '</a>' +
+                        '<form method="POST" action="' + escapeHtml(delUrl) + '" style="display:inline;" class="ml-2">' +
+                            '<input type="hidden" name="_method" value="DELETE">' +
+                            '<input type="hidden" name="_token" value="' + escapeHtml(csrf ? csrf.getAttribute('content') : '') + '">' +
+                            '<button type="submit" class="adm-notif-delete-item no-loading" data-no-loading="true" aria-label="Hapus notifikasi">' +
+                                '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+                            '</button>' +
+                        '</form>' +
+                    '</div>';
                 }).join('');
             }
 
@@ -471,6 +503,47 @@
                     }).catch(function () {});
                 });
             }
+
+            var deleteAllForm = document.getElementById('adminNotifDeleteAll');
+            if (deleteAllForm) {
+                deleteAllForm.addEventListener('submit', function (e) {
+                    if (!confirm('Yakin ingin menghapus semua notifikasi?')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    e.preventDefault();
+                    fetch(deleteAllUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+                        },
+                        credentials: 'same-origin'
+                    }).then(function (r) {
+                        if (r.ok) pollAdminNotifications();
+                    }).catch(function () {});
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var delBtn = e.target.closest('.adm-notif-delete-item');
+                if (!delBtn) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (!confirm('Hapus notifikasi ini?')) return;
+                var form = delBtn.closest('form');
+                if (!form) return;
+                fetch(form.action, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+                    },
+                    credentials: 'same-origin'
+                }).then(function (r) {
+                    if (r.ok) pollAdminNotifications();
+                }).catch(function () {});
+            });
 
             var adminInFlight = false;
 
