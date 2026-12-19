@@ -91,13 +91,21 @@ class AdminNotificationController extends Controller
 
         $notification->delete();
 
-        return response()->json(['ok' => true]);
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('success', 'Notifikasi berhasil dihapus.');
     }
 
     public function deleteAll(Request $request): JsonResponse|RedirectResponse
     {
         $request->user()->userNotifications()->delete();
 
-        return response()->json(['ok' => true]);
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('success', 'Semua notifikasi berhasil dihapus.');
     }
 }
