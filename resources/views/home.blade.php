@@ -58,15 +58,7 @@
 </section>
 
 <div class="bg-[#f1f3f5]">
-{{-- ============ BEFORE & AFTER PEMASANGAN ============ --}}
-<x-before-after-slider
-    beforeImage="{{ asset('images/products/karpet-mobil.webp') }}"
-    afterImage="{{ asset('images/products/karpet-mobil.webp') }}"
-    title="Before &amp; After Pemasangan"
-    subtitle="Lihat perbedaan hasil pemasangan aksesoris mobil sebelum dan setelah ditangani tim teknisi kami."
-/>
-
-{-- ============ KATEGORI PRODUK ============ --}}
+{{-- ============ KATEGORI PRODUK ============ --}}
 <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="kategori-glass relative z-20 -mt-16 rounded-3xl border border-white/70 bg-white/[0.94] px-6 py-7 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:-mt-24 sm:px-8 sm:py-8 lg:px-10">
         <div class="flex items-center justify-center gap-4">
