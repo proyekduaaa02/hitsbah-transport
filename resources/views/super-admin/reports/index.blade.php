@@ -28,7 +28,7 @@
     </div>
 </form>
 
-<div data-stagger="80" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div data-stagger="80" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <x-stat-card label="Total Transaksi" :count="$laporan['total_transaksi']" icon="list" tone="dark" />
     <x-stat-card label="Total Pendapatan" :count="$laporan['total_pendapatan']" format="rupiah" icon="money" tone="green" />
     <x-stat-card label="Produk Terjual" :count="$laporan['produk_terjual']" icon="cube" tone="blue" />
