@@ -35,6 +35,8 @@ use App\Http\Controllers\SuperAdmin\SuperAdminReviewController;
 use App\Http\Controllers\SuperAdmin\SuperAdminServiceController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUserController;
 use App\Http\Controllers\SuperAdmin\SystemSettingController;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -74,13 +76,30 @@ Route::middleware('auth')->group(function () {
         return view('auth.verify-email-notice');
     })->name('verification.notice');
 
-    Route::get('/email/verify/{id}/{hash}', \Illuminate\Auth\Verification\VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
+    Route::get('/email/verify/{id}/{hash}', function (Request $request, string $id, string $hash) {
+        if (! $request->hasValidSignature()) {
+            abort(401, 'Tautan verifikasi tidak valid atau sudah kadaluarsa.');
+        }
 
-    Route::post('/email/verification-notification', \Illuminate\Auth\Verification\EmailVerificationNotificationController::class)
-        ->middleware('throttle:6,1')
-        ->name('verification.send');
+        $user = User::findOrFail($id);
+
+        if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+            abort(401, 'Tautan verifikasi tidak valid.');
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            event(new \Illuminate\Auth\Events\Verified($user));
+        }
+
+        return redirect()->route('user.dashboard')->with('success', 'Email Anda telah diverifikasi. Selamat berbelanja!');
+    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
+    Route::post('/email/verification-notification', function (Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('status', 'Link verifikasi email telah dikirim ulang ke ' . $request->user()->email . '.');
+    })->middleware('throttle:6,1')->name('verification.send');
 });
 
 Route::post('/profile/password-otp', [ProfileController::class, 'sendPasswordOtp'])->middleware(['auth', 'throttle:5,1'])->name('profile.password.otp');
