@@ -22,7 +22,7 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff', true);
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin', true);
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', true);
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:;", true);
+        $response->headers->set('Content-Security-Policy', "default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';", true);
         $response->headers->remove('X-Powered-By');
 
         return $response;

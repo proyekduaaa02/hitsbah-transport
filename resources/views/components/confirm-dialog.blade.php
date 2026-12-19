@@ -1,7 +1,7 @@
 <div x-data="{ buka: false, pesan: '', form: null }"
      x-on:konfirmasi.window="buka = true; pesan = $event.detail.pesan; form = $event.detail.form"
      x-on:keydown.escape.window="buka = false"
-     x-show="buka" x-cloak style="display:none;"
+     x-show="buka" x-cloak
      x-transition:enter="transition duration-250 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
      x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
      class="fixed inset-0 z-[95] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-label="Konfirmasi">
