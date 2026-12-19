@@ -45,7 +45,7 @@
     .nb-notif-btn:hover{background:#f1f5f9}
     .nb-notif-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(220,38,38,.4)}
     .nb-notif-menu{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px -12px rgba(15,23,42,.2);overflow:hidden}
-    .nb-notif-head{border-bottom:1px solid #f1f5f9;background:#f8fafc}
+    .nb-notif-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
     .nb-notif-title{font-size:13px;font-weight:700;color:#0f172a}
     .nb-notif-readall{border:0;background:transparent;color:#dc2626;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px}
     .nb-notif-readall:hover{text-decoration:underline}
@@ -100,22 +100,26 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                         <span id="nb-notif-badge" class="nb-notif-badge" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">{{ $notifUnread > 99 ? '99+' : $notifUnread }}</span>
                     </button>
-                    <div x-show="notifOpen" x-cloak class="nb-notif-menu fixed inset-x-4 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 z-50">
-                        <div class="nb-notif-head flex items-center justify-between gap-2 px-4 py-3">
-                            <div class="flex items-center gap-2 shrink-0">
+                    <div x-show="notifOpen" x-cloak class="nb-notif-menu fixed inset-x-4 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[92vw] z-50">
+                        <div class="nb-notif-head flex flex-col gap-2 px-4 py-3">
+                            <div class="flex items-center gap-2 shrink-0 w-full">
                                 <span class="nb-notif-title whitespace-nowrap shrink-0">Notifikasi</span>
                                 <span id="nb-notif-header-count" class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-semibold whitespace-nowrap shrink-0" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">{{ $notifUnread }} baru</span>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                @if (count($notifList) > 0)
+                            <div class="flex items-center justify-between w-full gap-2 text-xs">
+                                <div class="shrink-0">
                                     <form id="nb-notif-readall-wrap" method="POST" action="{{ route('user.notifications.read_all') }}" style="{{ $notifUnread > 0 ? '' : 'display:none;' }}">
                                         @csrf
                                         <button type="submit" class="nb-notif-readall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Tandai semua dibaca</button>
                                     </form>
-                                    <form id="nb-notif-deleteall-wrap" method="POST" action="{{ route('user.notifications.delete_all') }}" onsubmit="return confirm('Yakin ingin menghapus semua notifikasi?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="nb-notif-deleteall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Hapus semua</button>
-                                    </form>
+                                </div>
+                                @if (count($notifList) > 0)
+                                    <div class="shrink-0 text-right whitespace-nowrap">
+                                        <form id="nb-notif-deleteall-wrap" method="POST" action="{{ route('user.notifications.delete_all') }}" onsubmit="return confirm('Yakin ingin menghapus semua notifikasi?')" style="display:inline;">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="nb-notif-deleteall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Hapus semua</button>
+                                        </form>
+                                    </div>
                                 @endif
                             </div>
                         </div>

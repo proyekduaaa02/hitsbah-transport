@@ -101,7 +101,7 @@
         @keyframes admNotifPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
         .adm-notif-dropdown{border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 18px 40px rgba(15,23,42,.14);overflow:hidden;display:none}
         .adm-notif-dropdown.is-open{display:block}
-        .adm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
+        .adm-notif-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:13px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
         .adm-notif-head-left{display:inline-flex;align-items:center;gap:8px}
         .adm-notif-head-title{font-size:13.5px;font-weight:800;color:#0f172a}
         .adm-notif-count-pill{padding:2px 8px;border-radius:999px;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700}
@@ -226,19 +226,23 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span id="adminNotifBadge" class="adm-notif-badge {{ $adminUnread > 0 ? 'is-pulsing' : '' }}" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread > 99 ? '99+' : $adminUnread }}</span>
                         </button>
-                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed inset-x-3 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 z-50" role="region" aria-label="Notifikasi Admin">
-                            <div class="adm-notif-head flex items-center justify-between gap-2 px-4 py-3 border-b">
-                                <div class="adm-notif-head-left flex items-center gap-2 shrink-0">
+                        <div id="adminNotifDropdown" class="adm-notif-dropdown fixed inset-x-3 top-16 w-auto max-w-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[92vw] z-50" role="region" aria-label="Notifikasi Admin">
+                            <div class="adm-notif-head flex flex-col gap-2 px-4 py-3 border-b">
+                                <div class="adm-notif-head-left flex items-center gap-2 shrink-0 w-full">
                                     <span class="adm-notif-head-title whitespace-nowrap shrink-0">Notifikasi Admin</span>
                                     <span id="adminNotifHeaderCount" class="adm-notif-count-pill px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">{{ $adminUnread }} baru</span>
                                 </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading text-xs font-semibold whitespace-nowrap text-right shrink-0" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                                <div class="flex items-center justify-between w-full gap-3 text-xs">
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" id="adminNotifReadAll" class="adm-notif-readall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true" style="{{ $adminUnread > 0 ? '' : 'display:none;' }}">Tandai semua dibaca</button>
+                                    </div>
                                     @if (count($adminNotifs) > 0)
-                                        <form id="adminNotifDeleteAll" method="POST" action="{{ str_replace('read-all', 'delete-all', $adminReadAllUrl) }}" onsubmit="return confirm('Yakin ingin menghapus semua notifikasi?')" style="display:inline;">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="adm-notif-deleteall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Hapus semua</button>
-                                        </form>
+                                        <div class="shrink-0 text-right whitespace-nowrap">
+                                            <form id="adminNotifDeleteAll" method="POST" action="{{ str_replace('read-all', 'delete-all', $adminReadAllUrl) }}" onsubmit="return confirm('Yakin ingin menghapus semua notifikasi?')" style="display:inline;">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="adm-notif-deleteall no-loading text-xs font-semibold whitespace-nowrap shrink-0" data-no-loading="true">Hapus semua</button>
+                                            </form>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
