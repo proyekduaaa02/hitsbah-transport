@@ -134,6 +134,7 @@
             <form method="POST" action="{{ route('register.store') }}" novalidate>
                 @csrf
                 <input type="hidden" name="auth_form" value="register">
+                <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
                 <span class="auth-brand"><span></span>{{ $site['site_name'] }}</span>
                 <h1 class="auth-title">Buat Akun Baru</h1>
                 <p class="auth-sub">Daftar gratis untuk belanja aksesoris dan booking pemasangan.</p>

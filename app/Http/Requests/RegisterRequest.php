@@ -14,10 +14,10 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email:rfc', 'max:150', 'unique:users,email'],
+            'nama' => ['required', 'string', 'min:3', 'max:100', 'regex:/^[\p{L}\s.\']+$/u'],
+            'email' => ['required', 'email:rfc,dns', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'alamat' => ['required', 'string', 'max:500'],
+            'alamat' => ['required', 'string', 'min:10', 'max:500'],
         ];
     }
 }

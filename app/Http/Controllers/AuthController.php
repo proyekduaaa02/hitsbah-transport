@@ -113,6 +113,10 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
+        if ($request->filled('website')) {
+            return back()->withErrors(['website' => 'Input tidak valid.'])->withInput();
+        }
+
         $user = new User($request->only('nama', 'email', 'alamat'));
         $user->password = Hash::make($request->input('password'));
         $user->role = User::ROLE_USER; // role tidak bisa diisi dari input pengguna
